@@ -150,6 +150,35 @@ export async function getActiveCollections(): Promise<PublicCollectionDTO[]> {
     }));
 }
 
+/** Precio final más bajo y más alto de una sección, para el deslizador de precios. */
+export async function getPriceBounds(
+  filters: { categorySlug?: string; collectionSlug?: string } = {}
+): Promise<{ min: number; max: number }> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CACHE_TAGS.catalog);
+
+  const conditions: Prisma.Sql[] = [Prisma.sql`p."status" = 'ACTIVE'`];
+  if (filters.categorySlug) {
+    conditions.push(Prisma.sql`(c."slug" = ${filters.categorySlug} OR c."parent_id" IN (
+      SELECT pc."id" FROM "categories" pc WHERE pc."slug" = ${filters.categorySlug}
+    ))`);
+  }
+  if (filters.collectionSlug) {
+    conditions.push(Prisma.sql`p."collection_id" IN (
+      SELECT col."id" FROM "collections" col WHERE col."slug" = ${filters.collectionSlug}
+    )`);
+  }
+  const price = Prisma.sql`ROUND(p."base_price" * (100 - p."discount_percentage") / 100.0)`;
+  const [row] = await db.$queryRaw<{ min: number | null; max: number | null }[]>`
+    SELECT MIN(${price})::int AS min, MAX(${price})::int AS max
+    FROM "products" p
+    JOIN "categories" c ON c."id" = p."category_id"
+    WHERE ${Prisma.join(conditions, " AND ")}
+  `;
+  return { min: row?.min ?? 0, max: row?.max ?? 0 };
+}
+
 export async function getAvailableSizes(): Promise<PublicSizeDTO[]> {
   "use cache";
   cacheLife("days");

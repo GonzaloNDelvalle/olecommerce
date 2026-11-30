@@ -65,6 +65,8 @@ describe("computeOrderTotals", () => {
     ).toEqual({
       subtotal: 100000,
       discountAmount: 0,
+      couponDiscount: 0,
+      transferDiscount: 0,
       shippingCost: 9500,
       totalAmount: 109500,
     });

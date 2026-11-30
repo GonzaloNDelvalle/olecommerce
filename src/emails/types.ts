@@ -27,6 +27,8 @@ export interface EmailOrderData {
   isBankTransfer: boolean;
   /** Efectivo al retirar en el local. */
   isCash?: boolean;
+  couponCode?: string | null;
+  couponDiscount?: number;
   subtotal: number;
   discountAmount: number;
   shippingCost: number;

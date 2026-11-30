@@ -1,5 +1,8 @@
 "use client";
 
+import { previewCoupon } from "@/modules/coupons/coupon.actions";
+import { couponAmount } from "@/modules/coupons/coupon-rules";
+import type { ValidCoupon } from "@/modules/coupons/coupon-service";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -178,6 +181,27 @@ export function CheckoutForm({
     setValue("deliveryType", next?.type ?? "HOME_DELIVERY");
   }
 
+  const [couponInput, setCouponInput] = useState("");
+  const [coupon, setCoupon] = useState<ValidCoupon | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [checkingCoupon, setCheckingCoupon] = useState(false);
+
+  async function applyCoupon() {
+    if (!couponInput.trim()) return;
+    setCouponError(null);
+    setCheckingCoupon(true);
+    const result = await previewCoupon({ code: couponInput, subtotal: Math.round(getSubtotal()) });
+    setCheckingCoupon(false);
+    if (result.success) setCoupon(result.coupon);
+    else setCouponError(result.error);
+  }
+
+  function removeCoupon() {
+    setCoupon(null);
+    setCouponInput("");
+    setCouponError(null);
+  }
+
   async function onSubmit(values: CheckoutFormValues) {
     setServerError(null);
 
@@ -187,6 +211,7 @@ export function CheckoutForm({
     }
 
     const response = await processCheckoutOrder({
+      couponCode: coupon?.code,
       customer: values,
       items: items.map((item) => ({
         variantId: item.variantId,
@@ -248,6 +273,8 @@ export function CheckoutForm({
 
   const subtotal = getSubtotal();
   const subtotalForShipping = subtotal;
+  // El monto del cupón sigue al carrito; la compra mínima se revalida al confirmar
+  const appliedAmount = coupon ? couponAmount(coupon, subtotal) : 0;
   const isCash = selectedPaymentMethod === "CASH";
   const cashAvailable = selectedMethod?.type === "PICKUP";
   // Transferencia y efectivo comparten el descuento
@@ -259,8 +286,9 @@ export function CheckoutForm({
     shippingCost,
     isBankTransfer,
     bankTransferDiscountPercentage: bankTransfer.discountPercentage,
+    coupon: coupon ? { amount: appliedAmount, combinable: coupon.combinable } : null,
   });
-  const transferDiscountAmount = totals.discountAmount;
+  const transferDiscountAmount = totals.transferDiscount;
   const finalTotal = totals.totalAmount;
 
   return (
@@ -776,6 +804,59 @@ export function CheckoutForm({
                 <span className="text-sm text-ink">
                   {arsFormatter.format(subtotal)}
                 </span>
+              </div>
+
+              <div className="flex flex-col gap-2">
+                {coupon ? (
+                  <div className="flex items-center justify-between gap-3 text-chocolate">
+                    <span>
+                      Cupón <strong>{coupon.code}</strong>{" "}
+                      <button type="button" onClick={removeCoupon} className="ml-1 text-stone-600 underline underline-offset-2">
+                        Quitar
+                      </button>
+                    </span>
+                    <span className="text-sm">-{arsFormatter.format(totals.couponDiscount)}</span>
+                  </div>
+                ) : (
+                  <div className="flex gap-2">
+                    <label htmlFor="coupon-code" className="sr-only">
+                      Código de cupón
+                    </label>
+                    <input
+                      id="coupon-code"
+                      value={couponInput}
+                      onChange={(e) => setCouponInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        // Enter aplica el cupón en vez de confirmar la compra
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          void applyCoupon();
+                        }
+                      }}
+                      placeholder="Código de cupón"
+                      maxLength={40}
+                      className="h-11 min-w-0 flex-1 rounded-full border border-stone-300 bg-white px-4 text-base text-ink uppercase placeholder:normal-case focus:border-ink focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void applyCoupon()}
+                      disabled={checkingCoupon || !couponInput.trim()}
+                      className="pressable inline-flex h-11 items-center rounded-full border border-ink px-5 text-sm font-semibold text-ink disabled:opacity-40"
+                    >
+                      {checkingCoupon ? "Aplicando…" : "Aplicar"}
+                    </button>
+                  </div>
+                )}
+                {couponError && (
+                  <p role="alert" className="text-brick">
+                    {couponError}
+                  </p>
+                )}
+                {coupon && totals.couponDiscount === 0 && (
+                  <p className="text-stone-600">
+                    Este cupón no se suma a este medio de pago y el descuento actual es mayor: no se consume.
+                  </p>
+                )}
               </div>
 
               {isBankTransfer && transferDiscountAmount > 0 && (

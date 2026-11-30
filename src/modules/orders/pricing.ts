@@ -53,32 +53,42 @@ export function computeShippingCost(
 export interface OrderTotals {
   subtotal: number;
   discountAmount: number;
+  /** Parte de `discountAmount` que viene del cupón. */
+  couponDiscount: number;
+  /** Parte de `discountAmount` que viene de pagar en efectivo o transferencia. */
+  transferDiscount: number;
   shippingCost: number;
   totalAmount: number;
 }
 
 /**
- * Totales de la orden. El descuento por transferencia se aplica sobre las
- * prendas, no sobre el envío.
+ * Totales de la orden. Los descuentos se aplican sobre las prendas, no sobre el
+ * envío. Con cupón: si es combinable, la transferencia descuenta sobre lo que
+ * queda; si no, se aplica solo el descuento más grande de los dos.
  */
 export function computeOrderTotals(params: {
   subtotal: number;
   shippingCost: number;
   isBankTransfer: boolean;
   bankTransferDiscountPercentage: number;
+  coupon?: { amount: number; combinable: boolean } | null;
 }): OrderTotals {
-  const discountAmount = params.isBankTransfer
-    ? Math.round(
-        params.subtotal * (Math.max(0, params.bankTransferDiscountPercentage) / 100)
-      )
-    : 0;
+  const percentage = params.isBankTransfer ? Math.max(0, params.bankTransferDiscountPercentage) / 100 : 0;
+  let couponDiscount = Math.max(0, Math.min(params.coupon?.amount ?? 0, params.subtotal));
+  let transferDiscount = Math.round(
+    (params.subtotal - (params.coupon?.combinable ? couponDiscount : 0)) * percentage
+  );
+  if (couponDiscount > 0 && !params.coupon?.combinable && transferDiscount > 0) {
+    if (couponDiscount >= transferDiscount) transferDiscount = 0;
+    else couponDiscount = 0;
+  }
+  const discountAmount = couponDiscount + transferDiscount;
   return {
     subtotal: params.subtotal,
     discountAmount,
+    couponDiscount,
+    transferDiscount,
     shippingCost: params.shippingCost,
-    totalAmount: Math.max(
-      0,
-      params.subtotal - discountAmount + params.shippingCost
-    ),
+    totalAmount: Math.max(0, params.subtotal - discountAmount + params.shippingCost),
   };
 }

@@ -322,12 +322,21 @@ async function OrderConfirmationContent({
               <span className="font-normal text-stone-800">{arsFormatter.format(order.subtotal)}</span>
             </div>
 
-            {order.discountAmount > 0 && (
+            {order.couponDiscount > 0 && (
+              <div className="flex justify-between text-chocolate">
+                <span className="text-sm">Cupón {order.couponCode}</span>
+                <span className="font-medium">-{arsFormatter.format(order.couponDiscount)}</span>
+              </div>
+            )}
+
+            {order.discountAmount - order.couponDiscount > 0 && (
               <div className="flex justify-between text-chocolate">
                 <span className="text-sm">
                   Descuento {isCash ? "Efectivo" : "Transferencia"} ({store.bankTransferDiscountPercentage}% OFF)
                 </span>
-                <span className="font-medium">-{arsFormatter.format(order.discountAmount)}</span>
+                <span className="font-medium">
+                  -{arsFormatter.format(order.discountAmount - order.couponDiscount)}
+                </span>
               </div>
             )}
 

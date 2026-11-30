@@ -22,6 +22,7 @@ import RevocationReceivedEmail from "@/emails/RevocationReceivedEmail";
 import NewsletterWelcomeEmail from "@/emails/NewsletterWelcomeEmail";
 import NewsletterConfirmEmail from "@/emails/NewsletterConfirmEmail";
 import ContactMessageEmail from "@/emails/ContactMessageEmail";
+import CouponEmail, { type EmailCoupon } from "@/emails/CouponEmail";
 
 /**
  * Envío de emails transaccionales con Resend.
@@ -132,6 +133,8 @@ async function loadOrderForEmail(
     isCash: order.payment?.provider === "CASH",
     subtotal: Number(order.subtotal),
     discountAmount: Number(order.discountAmount),
+    couponCode: order.couponCode,
+    couponDiscount: Number(order.couponDiscount),
     shippingCost: Number(order.shippingCost),
     totalAmount: Number(order.totalAmount),
     shippingAddressLine,
@@ -312,11 +315,23 @@ export function sendNewsletterConfirmEmail(params: {
 export function sendNewsletterWelcomeEmail(params: {
   to: string;
   unsubscribeUrl: string;
+  coupon?: EmailCoupon | null;
 }) {
   return sendEmail({
     to: params.to,
-    subject: "Bienvenida al archivo privado | OL. Indumenti",
-    template: <NewsletterWelcomeEmail unsubscribeUrl={params.unsubscribeUrl} />,
+    subject: params.coupon
+      ? `Tu ${params.coupon.label} de bienvenida | OL. Indumenti`
+      : "Bienvenida al archivo privado | OL. Indumenti",
+    template: <NewsletterWelcomeEmail unsubscribeUrl={params.unsubscribeUrl} coupon={params.coupon} />,
+  });
+}
+
+/** Cupón enviado desde el panel (cumpleaños u otra ocasión). */
+export function sendCouponEmail(params: { to: string; coupon: EmailCoupon; birthday: boolean }) {
+  return sendEmail({
+    to: params.to,
+    subject: params.birthday ? "¡Feliz cumpleaños! | OL. Indumenti" : `${params.coupon.label} para vos | OL. Indumenti`,
+    template: <CouponEmail coupon={params.coupon} birthday={params.birthday} />,
   });
 }
 

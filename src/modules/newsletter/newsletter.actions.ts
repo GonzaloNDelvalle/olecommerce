@@ -11,6 +11,7 @@ import {
   sendNewsletterWelcomeEmail,
 } from "@/lib/email";
 import { getAppUrl } from "@/lib/app-url";
+import { toEmailCoupon } from "@/modules/coupons/coupon-email";
 
 export type NewsletterResult =
   | { success: true; message: string }
@@ -150,9 +151,27 @@ export async function confirmNewsletterSubscription(
   });
 
   const unsubscribeUrl = `${getAppUrl()}/newsletter/baja?token=${subscriber.unsubscribeToken}`;
-  after(() =>
-    sendNewsletterWelcomeEmail({ to: subscriber.email, unsubscribeUrl })
-  );
+  after(async () => {
+    // Cupón de bienvenida vigente (el más nuevo), personal o general
+    const now = new Date();
+    const coupon = await db.coupon.findFirst({
+      where: {
+        kind: "WELCOME",
+        isActive: true,
+        assignedEmail: null,
+        AND: [
+          { OR: [{ startsAt: null }, { startsAt: { lte: now } }] },
+          { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
+        ],
+      },
+      orderBy: { createdAt: "desc" },
+    });
+    await sendNewsletterWelcomeEmail({
+      to: subscriber.email,
+      unsubscribeUrl,
+      coupon: coupon ? toEmailCoupon(coupon) : null,
+    });
+  });
 
   return {
     success: true,

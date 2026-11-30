@@ -18,6 +18,7 @@ import {
   Layers,
   Boxes,
   Type,
+  Ticket,
 } from "lucide-react";
 
 const ADMIN_NAV_ITEMS = [
@@ -73,6 +74,12 @@ const ADMIN_NAV_ITEMS = [
     label: "Outfits",
     href: "/admin/outfits",
     icon: Layers,
+    exact: false,
+  },
+  {
+    label: "Cupones y pop-up",
+    href: "/admin/cupones",
+    icon: Ticket,
     exact: false,
   },
   {

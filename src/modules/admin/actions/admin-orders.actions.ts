@@ -52,6 +52,7 @@ export interface AdminOrderDTO {
   status: OrderStatus;
   subtotal: number;
   discountAmount: number;
+  couponCode?: string | null;
   shippingCost: number;
   totalAmount: number;
   customerDocument: string;
@@ -108,6 +109,7 @@ function mapOrderToDTO(order: {
   status: OrderStatus;
   subtotal: unknown;
   discountAmount: unknown;
+  couponCode?: string | null;
   shippingCost: unknown;
   totalAmount: unknown;
   customerDocument: string;
@@ -160,6 +162,7 @@ function mapOrderToDTO(order: {
     status: order.status,
     subtotal: Number(order.subtotal),
     discountAmount: Number(order.discountAmount),
+    couponCode: order.couponCode,
     shippingCost: Number(order.shippingCost),
     totalAmount: Number(order.totalAmount),
     customerDocument: order.customerDocument,

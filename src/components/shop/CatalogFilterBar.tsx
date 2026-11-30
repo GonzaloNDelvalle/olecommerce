@@ -8,16 +8,10 @@ import type { PublicCategoryDTO, PublicSizeDTO } from "@/modules/products/types"
 import { categoryHref } from "@/modules/products/urls";
 import { buildCategoryTree } from "@/modules/products/category-tree";
 import { Sheet } from "@/components/ui/Sheet";
+import { PriceRange } from "@/components/shop/PriceRange";
 import { buttonVariants } from "@/components/ui/button";
 import { formatARS, plural } from "@/lib/format";
 import { cn } from "@/lib/cn";
-
-const PRICE_PRESETS: { id: string; label: string; min?: number; max?: number }[] = [
-  { id: "under-60k", label: "Hasta $60.000", max: 60000 },
-  { id: "60k-120k", label: "$60.000 a $120.000", min: 60000, max: 120000 },
-  { id: "120k-200k", label: "$120.000 a $200.000", min: 120000, max: 200000 },
-  { id: "over-200k", label: "Más de $200.000", min: 200000 },
-];
 
 const SORT_OPTIONS = [
   { value: "recientes", label: "Más nuevos" },
@@ -39,6 +33,8 @@ interface CatalogFilterBarProps {
   categories: PublicCategoryDTO[];
   activeCategorySlug?: string;
   sizes: PublicSizeDTO[];
+  /** Precio más bajo y más alto de la sección. */
+  priceBounds: { min: number; max: number };
   total: number;
   filters: CatalogFilterState;
 }
@@ -59,6 +55,7 @@ export function CatalogFilterBar({
   categories,
   activeCategorySlug,
   sizes,
+  priceBounds,
   total,
   filters,
 }: CatalogFilterBarProps) {
@@ -94,10 +91,6 @@ export function CatalogFilterBar({
     });
   }
 
-  const activePreset = PRICE_PRESETS.find(
-    (p) => String(p.min ?? "") === (filters.precio_min ?? "") && String(p.max ?? "") === (filters.precio_max ?? ""),
-  );
-
   const visibleCategories = categories.filter((c) => c.productsCount > 0);
   const tree = buildCategoryTree(categories);
   const activeCategory = visibleCategories.find((c) => c.slug === activeCategorySlug);
@@ -107,11 +100,12 @@ export function CatalogFilterBar({
   if (filters.q) chips.push({ key: "q", label: `“${filters.q}”`, clear: { q: undefined } });
   if (filters.talle) chips.push({ key: "talle", label: `Talle ${filters.talle}`, clear: { talle: undefined } });
   if (filters.precio_min || filters.precio_max) {
-    const label =
-      activePreset?.label ??
-      [filters.precio_min && `Desde ${formatARS(Number(filters.precio_min))}`, filters.precio_max && `hasta ${formatARS(Number(filters.precio_max))}`]
-        .filter(Boolean)
-        .join(" ");
+    const label = [
+      filters.precio_min && `Desde ${formatARS(Number(filters.precio_min))}`,
+      filters.precio_max && `${filters.precio_min ? "hasta" : "Hasta"} ${formatARS(Number(filters.precio_max))}`,
+    ]
+      .filter(Boolean)
+      .join(" ");
     chips.push({ key: "precio", label, clear: { precio_min: undefined, precio_max: undefined } });
   }
   const activeCount =
@@ -122,36 +116,17 @@ export function CatalogFilterBar({
     <div className="flex flex-col">
       {/* Barra sticky: filtros + orden */}
       <div className="sticky top-[76px] z-30 -mx-4 border-y border-stone-200 bg-paper/80 px-4 py-3 backdrop-blur-md sm:top-[88px] sm:mx-0 sm:px-0">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none]">
-            <button type="button" onClick={() => setSheetOpen(true)} className={cn(pill, glass)} aria-haspopup="dialog">
-              <SlidersHorizontal className="size-4" strokeWidth={1.8} aria-hidden="true" />
-              Filtros
-              {activeCount > 0 && (
-                <span className="tabular rounded-full bg-chocolate px-1.5 text-[11px] font-bold text-paper">{activeCount}</span>
-              )}
-            </button>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <p className={cn("text-sm text-stone-600 transition-opacity", isPending && "opacity-50")} aria-live="polite">
-              <span className="tabular">{total}</span> {plural(total, "resultado", "resultados")}
-            </p>
-            <label className="flex items-center gap-2 text-sm">
-              <span className="hidden text-stone-600 sm:inline">Ordenar</span>
-              <select
-                value={filters.orden ?? "recientes"}
-                onChange={(e) => apply({ orden: e.target.value })}
-                className="glass-light h-10 rounded-full pr-8 pl-4 text-sm font-medium text-ink"
-              >
-                {SORT_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+        <div className="flex items-center justify-between gap-3">
+          <p className={cn("text-sm text-stone-600 transition-opacity", isPending && "opacity-50")} aria-live="polite">
+            <span className="tabular">{total}</span> {plural(total, "resultado", "resultados")}
+          </p>
+          <button type="button" onClick={() => setSheetOpen(true)} className={cn(pill, glass)} aria-haspopup="dialog">
+            <SlidersHorizontal className="size-4" strokeWidth={1.8} aria-hidden="true" />
+            Filtrar
+            {activeCount > 0 && (
+              <span className="tabular rounded-full bg-chocolate px-1.5 text-[11px] font-bold text-paper">{activeCount}</span>
+            )}
+          </button>
         </div>
       </div>
 
@@ -281,36 +256,19 @@ export function CatalogFilterBar({
             </div>
           </fieldset>
 
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-3 text-[15px] font-semibold">Precio</legend>
-            {PRICE_PRESETS.map((preset) => {
-              const active = activePreset?.id === preset.id;
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() =>
-                    apply(
-                      active
-                        ? { precio_min: undefined, precio_max: undefined }
-                        : { precio_min: preset.min?.toString(), precio_max: preset.max?.toString() },
-                    )
-                  }
-                  className={cn(
-                    "flex h-12 items-center justify-between rounded-xl px-4 text-left text-[15px] transition-colors",
-                    active ? "bg-ink font-semibold text-paper" : cn(glass, "hover:bg-paper"),
-                  )}
-                >
-                  {preset.label}
-                  <span
-                    aria-hidden="true"
-                    className={cn("size-5 rounded-full border-[1.5px] border-stone-400", active && "border-[6px] border-paper")}
-                  />
-                </button>
-              );
-            })}
-          </fieldset>
+          {priceBounds.max > priceBounds.min && (
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-3 text-[15px] font-semibold">Precio</legend>
+              <PriceRange
+                // La clave reinicia el deslizador cuando cambian los filtros desde afuera
+                key={`${filters.precio_min ?? ""}-${filters.precio_max ?? ""}-${priceBounds.min}-${priceBounds.max}`}
+                bounds={priceBounds}
+                min={filters.precio_min}
+                max={filters.precio_max}
+                onChange={(precio_min, precio_max) => apply({ precio_min, precio_max })}
+              />
+            </fieldset>
+          )}
 
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-3 text-[15px] font-semibold">Ordenar por</legend>

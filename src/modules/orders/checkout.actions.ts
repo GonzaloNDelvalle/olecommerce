@@ -2,6 +2,8 @@
 
 import { getSession } from "@/auth";
 import { db } from "@/lib/db";
+import { checkCoupon, type ValidCoupon } from "@/modules/coupons/coupon-service";
+import { couponAmount } from "@/modules/coupons/coupon-rules";
 import {
   OrderStatus,
   PaymentProvider,
@@ -323,7 +325,25 @@ export async function processCheckoutOrder(
       const isBankTransfer = customer.paymentMethod === "BANK_TRANSFER";
       const isCash = customer.paymentMethod === "CASH";
       // Efectivo y transferencia comparten el mismo descuento
-      const { discountAmount, shippingCost, totalAmount } = computeOrderTotals({
+      // Cupón: se valida con la cuenta de la compra (un solo uso por cuenta)
+      let coupon: ValidCoupon | null = null;
+      if (parsed.data.couponCode) {
+        const account = await tx.user.findUniqueOrThrow({
+          where: { id: userId },
+          select: { email: true },
+        });
+        const check = await checkCoupon(tx, parsed.data.couponCode, calculatedSubtotal, {
+          userId,
+          email: account.email,
+        });
+        if (!check.ok) throw new CheckoutError(check.error);
+        coupon = check.coupon;
+      }
+
+      const { discountAmount, couponDiscount, shippingCost, totalAmount } = computeOrderTotals({
+        coupon: coupon
+          ? { amount: couponAmount(coupon, calculatedSubtotal), combinable: coupon.combinable }
+          : null,
         subtotal: calculatedSubtotal,
         shippingCost: quote.cost,
         isBankTransfer: isBankTransfer || (isCash && settings.bankTransferEnabled),
@@ -353,6 +373,8 @@ export async function processCheckoutOrder(
           status: OrderStatus.PENDING,
           subtotal: calculatedSubtotal,
           discountAmount,
+          couponCode: coupon && couponDiscount > 0 ? coupon.code : null,
+          couponDiscount,
           shippingCost,
           totalAmount,
           customerDocument: customer.documentNumber,
@@ -386,6 +408,17 @@ export async function processCheckoutOrder(
           totalAmount: true,
         },
       });
+
+      // Se registra el uso solo si el cupón efectivamente descontó
+      if (coupon && couponDiscount > 0) {
+        const key = { couponId_userId: { couponId: coupon.id, userId } };
+        // Si existe es de una compra cancelada (ya verificado): pasa a esta orden
+        await tx.couponRedemption.upsert({
+          where: key,
+          update: { orderId: order.id },
+          create: { couponId: coupon.id, userId, orderId: order.id },
+        });
+      }
 
       return {
         orderId: order.id,

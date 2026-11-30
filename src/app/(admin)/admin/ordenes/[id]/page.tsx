@@ -340,7 +340,7 @@ async function OrderDetailContent({
             </div>
             {order.discountAmount > 0 && (
               <div className="flex justify-between text-emerald-700">
-                <span>Descuento aplicado</span>
+                <span>Descuento aplicado{order.couponCode ? ` (cupón ${order.couponCode})` : ""}</span>
                 <span>-{arsFormatter.format(order.discountAmount)}</span>
               </div>
             )}

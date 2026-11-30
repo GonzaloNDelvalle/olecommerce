@@ -20,6 +20,45 @@ export type CreatePreferenceResult =
       error: string;
     };
 
+interface PreferenceLine {
+  variantSku: string;
+  productName: string;
+  colorName: string;
+  sizeName: string;
+  quantity: number;
+  unitPrice: unknown;
+}
+
+/**
+ * Ítems de la preferencia. Con cupón, el descuento se reparte en proporción a
+ * cada línea (la línea va como 1 unidad para no arrastrar redondeos), así el
+ * total que cobra Mercado Pago es exactamente el de la orden.
+ */
+function buildPreferenceItems(items: PreferenceLine[], couponDiscount: number) {
+  const lines = items.map((item) => Number(item.unitPrice) * item.quantity);
+  const total = lines.reduce((sum, line) => sum + line, 0);
+  let remaining = couponDiscount;
+
+  return items.map((item, index) => {
+    const description = `${item.productName} - Color ${item.colorName} - Talle ${item.sizeName}`;
+    const title = `${item.productName} (${item.colorName} - Talle ${item.sizeName})`;
+    // Datos que recomienda el checklist de calidad de Mercado Pago (mejoran la aprobación y la prevención de fraude)
+    const base = { id: item.variantSku, description, category_id: "fashion", currency_id: "ARS" };
+    if (couponDiscount <= 0) {
+      return { ...base, title, quantity: item.quantity, unit_price: Number(item.unitPrice) };
+    }
+    const share =
+      index === items.length - 1 ? remaining : Math.round((couponDiscount * lines[index]) / total);
+    remaining -= share;
+    return {
+      ...base,
+      title: item.quantity > 1 ? `${item.quantity} x ${title}` : title,
+      quantity: 1,
+      unit_price: Math.round((lines[index] - share) * 100) / 100,
+    };
+  });
+}
+
 /*
  * Esto NO es una Server Action: las funciones de un archivo "use server" son endpoints
  * públicos. Solo se llama desde otras acciones del servidor (checkout y reintento de pago).
@@ -102,16 +141,7 @@ export async function createMercadoPagoPreference(
         external_reference: order.id,
         // Lo que ve la clienta en el resumen de su tarjeta (máx. 22 caracteres)
         statement_descriptor: "OL INDUMENTI",
-        items: order.items.map((item) => ({
-          id: item.variantSku,
-          title: `${item.productName} (${item.colorName} - Talle ${item.sizeName})`,
-          // Datos que recomienda el checklist de calidad de Mercado Pago (mejoran la aprobación y la prevención de fraude)
-          description: `${item.productName} - Color ${item.colorName} - Talle ${item.sizeName}`,
-          category_id: "fashion",
-          quantity: item.quantity,
-          unit_price: Number(item.unitPrice),
-          currency_id: "ARS",
-        })),
+        items: buildPreferenceItems(order.items, Number(order.couponDiscount)),
         payer: {
           name: order.user.firstName,
           surname: order.user.lastName,

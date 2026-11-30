@@ -28,6 +28,7 @@ export interface CustomerOrderDTO {
   status: OrderStatus;
   subtotal: number;
   discountAmount: number;
+  couponCode?: string | null;
   shippingCost: number;
   totalAmount: number;
   createdAt: string;
@@ -119,6 +120,7 @@ export async function getCurrentCustomerProfile(): Promise<CustomerAccountProfil
       status: order.status,
       subtotal: Number(order.subtotal),
       discountAmount: Number(order.discountAmount),
+      couponCode: order.couponCode,
       shippingCost: Number(order.shippingCost),
       totalAmount: Number(order.totalAmount),
       createdAt: order.createdAt.toISOString(),

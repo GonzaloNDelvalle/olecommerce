@@ -50,6 +50,8 @@ export interface ConfirmationOrderDTO {
   status: OrderStatus;
   subtotal: number;
   discountAmount: number;
+  couponCode: string | null;
+  couponDiscount: number;
   shippingCost: number;
   totalAmount: number;
   customerName: string;
@@ -113,6 +115,8 @@ export async function getConfirmationOrderDetails(
     status: order.status,
     subtotal: Number(order.subtotal),
     discountAmount: Number(order.discountAmount),
+    couponCode: order.couponCode,
+    couponDiscount: Number(order.couponDiscount),
     shippingCost: Number(order.shippingCost),
     totalAmount: Number(order.totalAmount),
     customerName: `${order.user.firstName} ${order.user.lastName}`,

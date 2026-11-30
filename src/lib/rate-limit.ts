@@ -26,6 +26,7 @@ export const RATE_LIMITS = {
   // Cotización de envío: la pantalla consulta al cambiar el CP o el carrito (con debounce)
   shippingQuote: { scope: "shipping-quote", max: 60, windowSeconds: 10 * 60 },
   installments: { scope: "installments", max: 60, windowSeconds: 10 * 60 },
+  coupon: { scope: "coupon", max: 20, windowSeconds: 10 * 60 },
   paymentRetry: { scope: "payment-retry", max: 10, windowSeconds: 10 * 60 },
 } satisfies Record<string, RateLimitRule>;
 

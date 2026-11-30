@@ -10,6 +10,8 @@ import {
 } from "@/modules/products/queries";
 import { getSiteContent } from "@/modules/content/site-content";
 import { getSiteTexts } from "@/modules/content/site-texts";
+import { getPopup } from "@/modules/content/popup";
+import { WelcomePopup } from "@/components/shop/home/WelcomePopup";
 import { fillText, type SiteTexts } from "@/modules/content/texts";
 import { NewsletterForm } from "@/modules/newsletter/NewsletterForm";
 import { HeroCarousel } from "@/components/shop/home/HeroCarousel";
@@ -87,11 +89,21 @@ async function OutfitsBlock({ texts }: { texts: SiteTexts }) {
 }
 
 export default async function HomePage() {
-  const [content, texts] = await Promise.all([getSiteContent(), getSiteTexts()]);
+  const [content, texts, popup] = await Promise.all([getSiteContent(), getSiteTexts(), getPopup()]);
   const wildcards = { coleccion: content.collectionName, temporada: content.seasonLabel };
 
   return (
     <main>
+      {popup.enabled && (
+        <WelcomePopup
+          imageUrl={popup.imageUrl}
+          title={popup.title}
+          text={popup.text}
+          buttonLabel={popup.buttonLabel}
+          legalText={texts["home.newsletter.legal"]}
+        />
+      )}
+
       {/* 1. HERO — carrusel de 3 imágenes a pantalla completa (editable en /admin/contenido).
           Se mete debajo del header de vidrio. */}
       <section aria-labelledby="hero-title" className="relative -mt-[68px] h-[100svh] min-h-[620px] overflow-hidden bg-espresso sm:-mt-[76px]">

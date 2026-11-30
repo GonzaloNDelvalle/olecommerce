@@ -313,7 +313,7 @@ async function CustomerAccountContent() {
                   <div className="mt-5 flex items-center justify-between border-t border-stone-100 pt-4">
                     <span className="font-sans text-xs font-normal text-stone-500">
                       {order.discountAmount > 0
-                        ? `Incluye descuento por ${isCash ? "efectivo" : "transferencia"} (-${arsFormatter.format(order.discountAmount)})`
+                        ? `Incluye ${order.couponCode ? `cupón ${order.couponCode}` : `descuento por ${isCash ? "efectivo" : "transferencia"}`} (-${arsFormatter.format(order.discountAmount)})`
                         : "Comprobante digital disponible"}
                     </span>
                     <Link

@@ -103,10 +103,13 @@ export function OrderSummary({ order }: { order: EmailOrderData }) {
 
       <Section style={{ marginTop: "16px" }}>
         <SummaryRow label="Subtotal" value={formatArs(order.subtotal)} />
-        {order.discountAmount > 0 && (
+        {(order.couponDiscount ?? 0) > 0 && (
+          <SummaryRow label={`Cupón ${order.couponCode}`} value={`-${formatArs(order.couponDiscount ?? 0)}`} />
+        )}
+        {order.discountAmount - (order.couponDiscount ?? 0) > 0 && (
           <SummaryRow
             label={order.isCash ? "Descuento por Efectivo" : "Descuento por Transferencia"}
-            value={`-${formatArs(order.discountAmount)}`}
+            value={`-${formatArs(order.discountAmount - (order.couponDiscount ?? 0))}`}
           />
         )}
         <SummaryRow

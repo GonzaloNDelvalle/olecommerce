@@ -133,6 +133,7 @@ export const createOrderPayloadSchema = z.object({
     .array(checkoutCartItemSchema)
     .min(1, "El carrito no puede estar vacío")
     .max(50, "El carrito tiene demasiados productos"),
+  couponCode: z.string().trim().max(40).optional(),
 });
 
 export type CreateOrderPayload = z.infer<typeof createOrderPayloadSchema>;

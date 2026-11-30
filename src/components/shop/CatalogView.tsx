@@ -1,6 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { getActiveCategories, getAvailableSizes, getCatalogPage } from "@/modules/products/queries";
+import {
+  getActiveCategories,
+  getAvailableSizes,
+  getCatalogPage,
+  getPriceBounds,
+} from "@/modules/products/queries";
 import { getStoreSettings, isBankTransferAvailable } from "@/modules/settings/store-settings";
 import { ProductCard } from "@/modules/products/components/ProductCard";
 import { CatalogFilterBar, type CatalogFilterState } from "@/components/shop/CatalogFilterBar";
@@ -35,7 +40,7 @@ export async function CatalogView({
   const { q, talle, orden, precio_min, precio_max, pagina } = searchParams;
   const page = positiveNumber(pagina) ?? 1;
 
-  const [catalog, categories, sizes, settings] = await Promise.all([
+  const [catalog, categories, sizes, settings, priceBounds] = await Promise.all([
     getCatalogPage({
       categorySlug,
       collectionSlug,
@@ -49,6 +54,7 @@ export async function CatalogView({
     getActiveCategories(),
     getAvailableSizes(),
     getStoreSettings(),
+    getPriceBounds({ categorySlug, collectionSlug }),
   ]);
   const transferDiscount = isBankTransferAvailable(settings) ? settings.bankTransferDiscountPercentage : 0;
 
@@ -62,6 +68,7 @@ export async function CatalogView({
         categories={collectionSlug ? [] : categories}
         activeCategorySlug={categorySlug}
         sizes={sizes}
+        priceBounds={priceBounds}
         total={catalog.total}
         filters={filters}
       />
