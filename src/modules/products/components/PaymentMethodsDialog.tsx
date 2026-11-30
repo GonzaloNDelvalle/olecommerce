@@ -3,8 +3,14 @@
 import { useRef, useState } from "react";
 import { Banknote, ChevronRight, CreditCard, Landmark, Loader2, MapPin, X } from "lucide-react";
 import { PAYMENT_LOGOS } from "@/components/layout/payment-logos";
+import { CARD_LOGOS, type CardLogo } from "@/modules/products/components/card-logos";
 import { getInstallmentPlans } from "@/modules/orders/installments.actions";
-import { CARD_BRANDS, type CardBrandId, type InstallmentPlan } from "@/modules/orders/installments";
+import {
+  buildPaymentPlans,
+  CARD_BRANDS,
+  type CardBrandId,
+  type InstallmentPlan,
+} from "@/modules/orders/installments";
 import { applyDiscount } from "@/modules/orders/pricing";
 import { formatARS } from "@/lib/format";
 import { cn } from "@/lib/cn";
@@ -18,7 +24,14 @@ interface PaymentMethodsDialogProps {
   storeAddress: string;
 }
 
-const LOGO_BY_CARD: Partial<Record<CardBrandId, string>> = { visa: "Visa", master: "Mastercard" };
+/** Dibujo de cada tarjeta: Visa y Mastercard son los mismos del pie. */
+function cardLogo(id: CardBrandId): CardLogo {
+  if (id === "visa" || id === "master") {
+    const logo = PAYMENT_LOGOS.find((l) => l.label === (id === "visa" ? "Visa" : "Mastercard"))!;
+    return { viewBox: logo.viewBox, className: logo.className, paths: [{ d: logo.path }] };
+  }
+  return CARD_LOGOS[id];
+}
 
 const sectionTitle = "eyebrow border-b border-stone-200 pb-2 text-chocolate";
 
@@ -34,8 +47,10 @@ export function PaymentMethodsDialog({ price, discount, transferEnabled, storeAd
   const [results, setResults] = useState<Record<string, InstallmentPlan[] | null>>({});
   const amount = Math.round(price);
   const key = `${card}-${amount}`;
-  const plans = results[key];
-  const loading = plans === undefined;
+  const providerPlans = results[key];
+  const loading = providerPlans === undefined;
+  // De 1 a 3 sin interés siempre; las demás dependen de la respuesta de Mercado Pago
+  const plans = buildPaymentPlans(amount, providerPlans ?? []);
   const discounted = discount > 0 ? applyDiscount(amount, discount) : amount;
 
   async function load(brand: CardBrandId) {
@@ -123,7 +138,7 @@ export function PaymentMethodsDialog({ price, discount, transferEnabled, storeAd
                   <p className="text-sm font-bold">Elegí tu tarjeta para ver las cuotas</p>
                   <div className="flex flex-wrap gap-2" role="group" aria-label="Tarjeta">
                     {CARD_BRANDS.map((brand) => {
-                      const logo = PAYMENT_LOGOS.find((l) => l.label === LOGO_BY_CARD[brand.id]);
+                      const logo = cardLogo(brand.id);
                       const active = card === brand.id;
                       return (
                         <button
@@ -137,24 +152,17 @@ export function PaymentMethodsDialog({ price, discount, transferEnabled, storeAd
                             active ? "border-chocolate text-chocolate shadow-[0_0_0_1px_var(--color-chocolate)]" : "border-stone-300",
                           )}
                         >
-                          {logo ? (
-                            <svg viewBox={logo.viewBox} className={logo.className} fill="currentColor" aria-hidden="true">
-                              <path d={logo.path} />
-                            </svg>
-                          ) : (
-                            <span className="text-xs font-extrabold uppercase">{brand.id === "amex" ? "Amex" : brand.label}</span>
-                          )}
+                          <svg viewBox={logo.viewBox} className={logo.className} fill="currentColor" aria-hidden="true">
+                            {logo.paths.map((path) => (
+                              <path key={path.d} d={path.d} transform={path.transform} />
+                            ))}
+                          </svg>
                         </button>
                       );
                     })}
                   </div>
 
                   <div aria-live="polite">
-                    {loading ? (
-                      <p className="flex items-center gap-2 py-4 text-sm text-stone-600">
-                        <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Consultando las cuotas…
-                      </p>
-                    ) : plans ? (
                       <ul className="flex flex-col">
                         {plans.map((plan) => (
                           <li
@@ -176,16 +184,20 @@ export function PaymentMethodsDialog({ price, discount, transferEnabled, storeAd
                           </li>
                         ))}
                       </ul>
-                    ) : (
-                      <p className="bg-cream p-4 text-sm text-stone-700">
-                        No pudimos consultar las cuotas en este momento. Vas a ver todas las opciones, con su costo
-                        financiero, en Mercado Pago antes de pagar.
+                    {loading ? (
+                      <p className="flex items-center gap-2 py-4 text-sm text-stone-600">
+                        <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Consultando más cuotas…
                       </p>
-                    )}
+                    ) : !providerPlans ? (
+                      <p className="mt-3 bg-cream p-4 text-sm text-stone-700">
+                        No pudimos consultar las demás cuotas en este momento. Vas a verlas, con su costo financiero,
+                        en Mercado Pago antes de pagar.
+                      </p>
+                    ) : null}
                   </div>
                   <p className="text-xs leading-relaxed text-stone-600">
-                    Valores informados por Mercado Pago para la tarjeta elegida; pueden variar según el banco emisor. El
-                    envío no está incluido.
+                    En más de 3 cuotas, valores informados por Mercado Pago para la tarjeta elegida; pueden variar según el
+                    banco emisor. El envío no está incluido.
                   </p>
                 </section>
 

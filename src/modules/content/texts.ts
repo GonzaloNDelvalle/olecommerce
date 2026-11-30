@@ -91,12 +91,6 @@ export const TEXT_DEFINITIONS = {
 
   "product.related.title": short(PRODUCT, "Título de relacionados", "Completá el look"),
   "product.freeShipping": short(PRODUCT, "Envío gratis ({monto} = compra mínima)", "Envío gratis en compras desde {monto}", 100),
-  "product.perk1.title": short(PRODUCT, "Recuadro 1: título", "Envíos", 30),
-  "product.perk1.text": short(PRODUCT, "Recuadro 1: texto", "a todo el país", 60),
-  "product.perk2.title": short(PRODUCT, "Recuadro 2: título", "Cambios", 30),
-  "product.perk2.text": short(PRODUCT, "Recuadro 2: texto", "30 días sin cargo", 60),
-  "product.perk3.title": short(PRODUCT, "Recuadro 3: título", "Devolución", 30),
-  "product.perk3.text": short(PRODUCT, "Recuadro 3: texto", "10 días para arrepentirte", 60),
   "product.shipping.title": short(PRODUCT, "Envíos y cambios: título", "Envíos y cambios", 60),
   "product.shipping.text": long(
     PRODUCT,

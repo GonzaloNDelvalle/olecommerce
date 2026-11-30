@@ -373,19 +373,6 @@ export function ProductView({
 
         <ShippingCalculator variantId={variant?.id ?? product.variants[0]?.id ?? null} quantity={qty} />
 
-        <div className="grid grid-cols-3 gap-2 text-[13px] text-stone-700">
-          {([1, 2, 3] as const).map((n) => {
-            const title = texts[`product.perk${n}.title`];
-            const text = texts[`product.perk${n}.text`];
-            return title || text ? (
-              <div key={n} className="flex min-w-0 flex-col gap-1 bg-cream p-3">
-                <span className="font-semibold text-ink">{title}</span>
-                <span>{text}</span>
-              </div>
-            ) : null;
-          })}
-        </div>
-
         <div className="border-t border-stone-200">
           <details open className="group border-b border-stone-200">
             <summary className={summaryClass}>
