@@ -16,11 +16,11 @@ async function CatalogTableContent() {
 
   if (products.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-stone-300 bg-white p-14 text-center">
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-stone-300 bg-white p-14 text-center">
         <div className="flex h-12 w-12 items-center justify-center rounded-full bg-stone-100 text-stone-500">
           <Shirt className="h-6 w-6" />
         </div>
-        <h2 className="mt-4 text-base font-semibold text-stone-900">
+        <h2 className="mt-4 text-base font-semibold text-ink">
           No hay prendas cargadas en el catálogo
         </h2>
         <p className="mt-1 max-w-sm text-xs text-stone-500">
@@ -29,7 +29,7 @@ async function CatalogTableContent() {
         </p>
         <Link
           href="/admin/productos/nuevo"
-          className="mt-6 inline-flex items-center gap-2 rounded-lg bg-stone-900 px-5 py-2.5 text-xs font-semibold tracking-wider text-white uppercase hover:bg-stone-800"
+          className="mt-6 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold r text-paper hover:bg-espresso"
         >
           <Plus className="h-4 w-4" />
           Crear Primer Producto
@@ -39,10 +39,10 @@ async function CatalogTableContent() {
   }
 
   return (
-    <div className="w-full max-w-full overflow-hidden rounded-xl border border-stone-200 bg-white shadow-2xs">
+    <div className="w-full max-w-full overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xs">
       <div className="w-full overflow-x-auto">
         <table className="w-full table-fixed text-left text-sm">
-          <thead className="border-b border-stone-200 bg-stone-50 text-[11px] font-semibold tracking-wider text-stone-500 uppercase">
+          <thead className="border-b border-stone-200 bg-stone-50 text-xs font-semibold text-stone-500 ">
             <tr>
               <th className="w-56 px-4 py-3.5">Prenda</th>
               <th className="w-40 px-4 py-3.5">Categoría</th>
@@ -82,7 +82,7 @@ async function CatalogTableContent() {
                       <div className="flex items-center gap-1.5">
                         <p
                           title={product.name}
-                          className="truncate font-semibold text-stone-900"
+                          className="truncate font-semibold text-ink"
                         >
                           {product.name}
                         </p>
@@ -90,7 +90,7 @@ async function CatalogTableContent() {
                           href={`/productos/${product.slug}`}
                           target="_blank"
                           title="Ver en tienda pública"
-                          className="shrink-0 text-stone-400 transition-colors hover:text-stone-900"
+                          className="shrink-0 text-stone-400 transition-colors hover:text-ink"
                         >
                           <ExternalLink className="h-3.5 w-3.5" />
                         </Link>
@@ -150,7 +150,7 @@ async function CatalogTableContent() {
                 {/* 4. Precio Actual */}
                 <td className="px-4 py-4 whitespace-nowrap">
                   <div className="flex items-center gap-1.5">
-                    <p className="font-semibold text-stone-900">
+                    <p className="font-semibold text-ink">
                       {arsFormatter.format(product.basePrice)}
                     </p>
                     {product.discountPercentage > 0 && (
@@ -183,7 +183,7 @@ async function CatalogTableContent() {
                           className="h-2.5 w-2.5 shrink-0 rounded-full border border-stone-300"
                           style={{ backgroundColor: v.colorHex }}
                         />
-                        <strong className="font-semibold text-stone-900">
+                        <strong className="font-semibold text-ink">
                           {v.sizeName}
                         </strong>
                         <span className="text-stone-400">•</span>
@@ -199,7 +199,7 @@ async function CatalogTableContent() {
                     <span
                       className={`text-sm font-bold ${
                         product.totalAvailableStock > 0
-                          ? "text-stone-900"
+                          ? "text-ink"
                           : "text-red-600"
                       }`}
                     >
@@ -235,7 +235,7 @@ export default function AdminProductsPage() {
     <div className="min-w-0 space-y-8">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight text-stone-900">
+          <h1 className="display text-[clamp(28px,3vw,44px)] text-ink">
             Catálogo de Productos
           </h1>
           <p className="mt-1 text-sm text-stone-500">
@@ -246,7 +246,7 @@ export default function AdminProductsPage() {
 
         <Link
           href="/admin/productos/nuevo"
-          className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-stone-900 px-5 py-3 text-xs font-semibold tracking-wider text-white uppercase transition-colors hover:bg-stone-800"
+          className="inline-flex shrink-0 items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold r text-paper transition-colors hover:bg-espresso"
         >
           <Plus className="h-4 w-4" />
           Nuevo Producto

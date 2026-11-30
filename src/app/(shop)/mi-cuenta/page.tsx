@@ -18,6 +18,7 @@ const dateFormatter = new Intl.DateTimeFormat("es-AR", {
   day: "2-digit",
   month: "long",
   year: "numeric",
+  timeZone: "America/Argentina/Buenos_Aires",
 });
 
 const EDITORIAL_STATUS_CONFIG: Record<

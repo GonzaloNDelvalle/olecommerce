@@ -49,7 +49,7 @@ export function PopupForm({ initial }: { initial: PopupDTO }) {
         />
         Mostrar el pop-up
       </label>
-      <div className="mt-4 grid gap-6 sm:grid-cols-[220px_minmax(0,1fr)]">
+      <div className="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-[220px_minmax(0,1fr)]">
         <SingleImageDropzone
           label="Imagen"
           helperText="Vertical, ej: 900 × 1100 px"

@@ -33,6 +33,7 @@ const arsFormatter = new Intl.NumberFormat("es-AR", {
 const dateFormatter = new Intl.DateTimeFormat("es-AR", {
   dateStyle: "long",
   timeStyle: "short",
+  timeZone: "America/Argentina/Buenos_Aires",
 });
 
 async function OrderDetailContent({
@@ -50,10 +51,10 @@ async function OrderDetailContent({
   return (
     <div className="space-y-6">
       {/* Cabecera Ejecutiva de la Orden + Acción de Acreditación Manual */}
-      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-stone-200 bg-white p-6 shadow-2xs">
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-stone-200 bg-white p-6 shadow-2xs">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-stone-900">
+            <h1 className="display text-[clamp(28px,3vw,44px)] text-ink">
               Orden #{order.orderNumber}
             </h1>
             <OrderStatusBadge status={order.status} />
@@ -99,8 +100,8 @@ async function OrderDetailContent({
       {/* Grilla de Información: Clienta + Domicilio + Estado de Pago */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* 1. Datos de la Compradora y Facturación */}
-        <section className="rounded-xl border border-stone-200 bg-white p-6 shadow-2xs">
-          <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-stone-900 uppercase">
+        <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-2xs">
+          <div className="flex items-center gap-2 eyebrow text-chocolate">
             <User className="h-4 w-4 text-stone-500" />
             <h2>Datos de la Compradora</h2>
           </div>
@@ -108,7 +109,7 @@ async function OrderDetailContent({
           <dl className="mt-4 space-y-2.5 text-sm text-stone-600">
             <div>
               <dt className="text-xs text-stone-400">Nombre y Apellido</dt>
-              <dd className="font-semibold text-stone-900">
+              <dd className="font-semibold text-ink">
                 {order.user.firstName} {order.user.lastName}
               </dd>
             </div>
@@ -116,7 +117,7 @@ async function OrderDetailContent({
               <dt className="text-xs text-stone-400">
                 DNI / CUIT (Facturación ARCA)
               </dt>
-              <dd className="font-mono font-medium text-stone-900">
+              <dd className="font-mono font-medium text-ink">
                 {order.customerDocument}
               </dd>
             </div>
@@ -134,8 +135,8 @@ async function OrderDetailContent({
         </section>
 
         {/* 2. Dirección de Envío (Snapshot Inmutable) */}
-        <section className="rounded-xl border border-stone-200 bg-white p-6 shadow-2xs">
-          <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-stone-900 uppercase">
+        <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-2xs">
+          <div className="flex items-center gap-2 eyebrow text-chocolate">
             <MapPin className="h-4 w-4 text-stone-500" />
             <h2>
               {order.deliveryType === "PICKUP" ? "Retiro" : "Domicilio de Entrega"}
@@ -149,7 +150,7 @@ async function OrderDetailContent({
               </p>
             )}
             {order.deliveryType === "PICKUP" ? (
-              <p className="font-semibold text-stone-900">
+              <p className="font-semibold text-ink">
                 Retira en showroom
                 {order.shippingAddress.pickupAddress
                   ? ` — ${order.shippingAddress.pickupAddress}`
@@ -160,7 +161,7 @@ async function OrderDetailContent({
               </p>
             ) : (
             <>
-            <p className="font-semibold text-stone-900">
+            <p className="font-semibold text-ink">
               {order.shippingAddress.street} {order.shippingAddress.number}
               {order.shippingAddress.apartment
                 ? ` (${order.shippingAddress.apartment})`
@@ -168,7 +169,7 @@ async function OrderDetailContent({
             </p>
             <p>
               Código Postal:{" "}
-              <strong className="text-stone-900">
+              <strong className="text-ink">
                 {order.shippingAddress.postalCode}
               </strong>
             </p>
@@ -184,7 +185,7 @@ async function OrderDetailContent({
             )}
 
             {order.notes && (
-              <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+              <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
                 <FileText className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>
                   <strong>Indicaciones de entrega:</strong> {order.notes}
@@ -193,10 +194,10 @@ async function OrderDetailContent({
             )}
 
             {order.carrier && order.trackingCode && (
-              <div className="mt-3 flex items-start gap-2.5 rounded-none border border-stone-200 bg-stone-50 p-3 text-xs text-stone-800">
+              <div className="mt-3 flex items-start gap-2.5 rounded-xl border border-stone-200 bg-stone-50 p-3 text-xs text-stone-800">
                 <Truck className="mt-0.5 h-4 w-4 shrink-0 text-stone-700" />
                 <div className="space-y-0.5">
-                  <p className="font-semibold text-stone-900 uppercase">
+                  <p className="font-semibold text-ink uppercase">
                     Despachado vía {order.carrier}
                   </p>
                   <p className="font-mono text-stone-700">
@@ -214,8 +215,8 @@ async function OrderDetailContent({
         </section>
 
         {/* 3. Información Financiera y Pasarela de Pago */}
-        <section className="rounded-xl border border-stone-200 bg-white p-6 shadow-2xs">
-          <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-stone-900 uppercase">
+        <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-2xs">
+          <div className="flex items-center gap-2 eyebrow text-chocolate">
             {order.payment?.provider !== "MERCADOPAGO" ? (
               <Landmark className="h-4 w-4 text-stone-500" />
             ) : (
@@ -228,7 +229,7 @@ async function OrderDetailContent({
             <dl className="mt-4 space-y-2.5 text-sm text-stone-600">
               <div>
                 <dt className="text-xs text-stone-400">Canal / Proveedor</dt>
-                <dd className="font-semibold text-stone-900">
+                <dd className="font-semibold text-ink">
                   {order.payment.provider === "CASH"
                     ? "Efectivo en el local (Validación Manual)"
                     : order.payment.provider === "BANK_TRANSFER"
@@ -240,7 +241,7 @@ async function OrderDetailContent({
                 <dt className="text-xs text-stone-400">
                   Estado de Transacción
                 </dt>
-                <dd className="font-mono font-semibold text-stone-900">
+                <dd className="font-mono font-semibold text-ink">
                   {order.payment.status}
                 </dd>
               </div>
@@ -283,8 +284,8 @@ async function OrderDetailContent({
       </div>
 
       {/* Tabla de Prendas de la Orden y Desglose de Totales */}
-      <section className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-2xs">
-        <div className="flex items-center gap-2 border-b border-stone-200 bg-stone-50 px-6 py-4 text-xs font-semibold tracking-wider text-stone-800 uppercase">
+      <section className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xs">
+        <div className="flex items-center gap-2 border-b border-stone-200 bg-stone-50 px-6 py-4 eyebrow text-chocolate">
           <Package className="h-4 w-4 text-stone-500" />
           <h2>
             Prendas Incluidas en el Pedido ({order.items.length}{" "}
@@ -307,7 +308,7 @@ async function OrderDetailContent({
             <tbody className="divide-y divide-stone-200">
               {order.items.map((item) => (
                 <tr key={item.id} className="hover:bg-stone-50/60">
-                  <td className="px-6 py-4 font-medium text-stone-900">
+                  <td className="px-6 py-4 font-medium text-ink">
                     {item.productName}
                   </td>
                   <td className="px-6 py-4 font-mono text-xs text-stone-500">
@@ -316,13 +317,13 @@ async function OrderDetailContent({
                   <td className="px-6 py-4 text-stone-700">
                     {item.colorName} • Talle {item.sizeName}
                   </td>
-                  <td className="px-6 py-4 text-center font-semibold text-stone-900">
+                  <td className="px-6 py-4 text-center font-semibold text-ink">
                     {item.quantity}
                   </td>
                   <td className="px-6 py-4 text-right text-stone-600">
                     {arsFormatter.format(item.unitPrice)}
                   </td>
-                  <td className="px-6 py-4 text-right font-semibold text-stone-900">
+                  <td className="px-6 py-4 text-right font-semibold text-ink">
                     {arsFormatter.format(item.subtotal)}
                   </td>
                 </tr>
@@ -352,7 +353,7 @@ async function OrderDetailContent({
                   : "Gratis"}
               </span>
             </div>
-            <div className="flex justify-between border-t border-stone-200 pt-2 text-base font-bold text-stone-900">
+            <div className="flex justify-between border-t border-stone-200 pt-2 text-base font-bold text-ink">
               <span>Total de la Orden</span>
               <span>{arsFormatter.format(order.totalAmount)}</span>
             </div>
@@ -371,7 +372,7 @@ export default function AdminOrderDetailPage({
       <div>
         <Link
           href="/admin/ordenes"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 transition-colors hover:text-stone-900"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 transition-colors hover:text-ink"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Volver al listado de órdenes

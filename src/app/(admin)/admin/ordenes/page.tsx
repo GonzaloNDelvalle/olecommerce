@@ -31,6 +31,7 @@ const arsFormatter = new Intl.NumberFormat("es-AR", {
 const dateFormatter = new Intl.DateTimeFormat("es-AR", {
   dateStyle: "medium",
   timeStyle: "short",
+  timeZone: "America/Argentina/Buenos_Aires",
 });
 
 const FILTER_TABS: { label: string; value?: OrderStatus }[] = [
@@ -75,8 +76,8 @@ async function OrdersListContent({
               href={href}
               className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
                 isSelected
-                  ? "bg-stone-900 text-white"
-                  : "border border-stone-200 bg-white text-stone-600 hover:border-stone-400 hover:text-stone-900"
+                  ? "bg-ink text-paper"
+                  : "border border-stone-200 bg-white text-stone-600 hover:border-stone-400 hover:text-ink"
               }`}
             >
               {tab.label}
@@ -87,7 +88,7 @@ async function OrdersListContent({
 
       {/* Listado de Tarjetas Detalladas de Órdenes */}
       {orders.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-stone-300 bg-white p-12 text-center">
+        <div className="rounded-2xl border border-dashed border-stone-300 bg-white p-12 text-center">
           <p className="text-base font-medium text-stone-800">
             No se encontraron órdenes con este filtro.
           </p>
@@ -100,14 +101,14 @@ async function OrdersListContent({
           {orders.map((order) => (
             <article
               key={order.id}
-              className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-2xs"
+              className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xs"
             >
               {/* Cabecera de la Orden */}
               <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 bg-stone-50 px-6 py-4">
                 <div className="flex flex-wrap items-center gap-3">
                   <Link
                     href={`/admin/ordenes/${order.id}`}
-                    className="text-base font-bold text-stone-900 underline-offset-4 hover:underline"
+                    className="text-base font-bold text-ink underline-offset-4 hover:underline"
                   >
                     Orden #{order.orderNumber}
                   </Link>
@@ -119,10 +120,10 @@ async function OrdersListContent({
 
                 <div className="flex flex-wrap items-center gap-4">
                   <div className="flex items-baseline gap-2">
-                    <span className="text-xs tracking-wider text-stone-500 uppercase">
+                    <span className="text-xs text-stone-500 ">
                       Total:
                     </span>
-                    <span className="text-lg font-bold text-stone-900">
+                    <span className="text-lg font-bold text-ink">
                       {arsFormatter.format(order.totalAmount)}
                     </span>
                   </div>
@@ -149,7 +150,7 @@ async function OrdersListContent({
 
                   <Link
                     href={`/admin/ordenes/${order.id}`}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 transition-colors hover:border-stone-900 hover:text-stone-900"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 transition-colors hover:border-chocolate hover:text-ink"
                   >
                     Ver Detalle
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -161,12 +162,12 @@ async function OrdersListContent({
               <div className="grid grid-cols-1 gap-6 border-b border-stone-100 p-6 lg:grid-cols-3">
                 {/* 1. Datos de la Compradora y Facturación */}
                 <div className="space-y-2 text-xs">
-                  <div className="flex items-center gap-2 font-semibold tracking-wider text-stone-900 uppercase">
+                  <div className="flex items-center gap-2 font-semibold text-ink">
                     <User className="h-4 w-4 text-stone-500" />
                     <span>Datos de la Compradora</span>
                   </div>
                   <div className="space-y-1 text-stone-600">
-                    <p className="font-medium text-stone-900">
+                    <p className="font-medium text-ink">
                       {order.user.firstName} {order.user.lastName}
                     </p>
                     <p>
@@ -185,23 +186,31 @@ async function OrdersListContent({
 
                 {/* 2. Dirección de Entrega (Snapshot Inmutable) */}
                 <div className="space-y-2 text-xs">
-                  <div className="flex items-center gap-2 font-semibold tracking-wider text-stone-900 uppercase">
+                  <div className="flex items-center gap-2 font-semibold text-ink">
                     <MapPin className="h-4 w-4 text-stone-500" />
-                    <span>Domicilio de Envío</span>
+                    <span>{order.deliveryType === "PICKUP" ? "Retiro en el local" : "Domicilio de Envío"}</span>
                   </div>
                   <div className="space-y-1 text-stone-600">
-                    <p className="font-medium text-stone-900">
-                      {order.shippingAddress.street}{" "}
-                      {order.shippingAddress.number}
-                      {order.shippingAddress.apartment
-                        ? ` (${order.shippingAddress.apartment})`
-                        : ""}
-                    </p>
-                    <p>
-                      CP {order.shippingAddress.postalCode} —{" "}
-                      {order.shippingAddress.city},{" "}
-                      {order.shippingAddress.state}
-                    </p>
+                    {order.deliveryType === "PICKUP" ? (
+                      <p className="font-medium text-ink">
+                        {order.shippingAddress.recipient ?? "La compradora"} lo retira en el local.
+                      </p>
+                    ) : (
+                      <>
+                        <p className="font-medium text-ink">
+                          {order.shippingAddress.street}{" "}
+                          {order.shippingAddress.number}
+                          {order.shippingAddress.apartment
+                            ? ` (${order.shippingAddress.apartment})`
+                            : ""}
+                        </p>
+                        <p>
+                          CP {order.shippingAddress.postalCode} —{" "}
+                          {order.shippingAddress.city},{" "}
+                          {order.shippingAddress.state}
+                        </p>
+                      </>
+                    )}
                     {order.notes && (
                       <p className="mt-1.5 flex items-start gap-1.5 rounded bg-amber-50 p-2 text-amber-900">
                         <FileText className="mt-0.5 h-3.5 w-3.5 shrink-0" />
@@ -209,10 +218,10 @@ async function OrdersListContent({
                       </p>
                     )}
                     {order.carrier && order.trackingCode && (
-                      <div className="mt-2 flex items-start gap-2 rounded-none border border-stone-200 bg-stone-50 p-2.5 text-stone-800">
+                      <div className="mt-2 flex items-start gap-2 rounded-xl border border-stone-200 bg-stone-50 p-2.5 text-stone-800">
                         <Truck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-stone-700" />
                         <div>
-                          <p className="font-semibold text-stone-900">
+                          <p className="font-semibold text-ink">
                             {order.carrier}
                           </p>
                           <p className="font-mono text-[11px] text-stone-600">
@@ -226,7 +235,7 @@ async function OrdersListContent({
 
                 {/* 3. Estado e Identificadores de MercadoPago */}
                 <div className="space-y-2 text-xs">
-                  <div className="flex items-center gap-2 font-semibold tracking-wider text-stone-900 uppercase">
+                  <div className="flex items-center gap-2 font-semibold text-ink">
                     <CreditCard className="h-4 w-4 text-stone-500" />
                     <span>Pasarela MercadoPago</span>
                   </div>
@@ -234,7 +243,7 @@ async function OrdersListContent({
                     <div className="space-y-1 text-stone-600">
                       <p>
                         <strong>Estado MP:</strong>{" "}
-                        <span className="font-mono font-semibold text-stone-900">
+                        <span className="font-mono font-semibold text-ink">
                           {order.payment.status}
                         </span>
                       </p>
@@ -268,7 +277,7 @@ async function OrdersListContent({
 
               {/* Detalle de Prendas Reservadas / Compradas */}
               <div className="bg-stone-50/50 px-6 py-4">
-                <div className="mb-3 flex items-center gap-2 text-xs font-semibold tracking-wider text-stone-700 uppercase">
+                <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-stone-700 ">
                   <Package className="h-4 w-4 text-stone-500" />
                   <span>
                     Prendas de la Orden ({order.items.length}{" "}
@@ -291,7 +300,7 @@ async function OrdersListContent({
                     <tbody className="divide-y divide-stone-200/60">
                       {order.items.map((item) => (
                         <tr key={item.id}>
-                          <td className="py-2.5 pr-4 font-medium text-stone-900">
+                          <td className="py-2.5 pr-4 font-medium text-ink">
                             {item.productName}
                           </td>
                           <td className="px-4 py-2.5 font-mono text-stone-500">
@@ -300,13 +309,13 @@ async function OrdersListContent({
                           <td className="px-4 py-2.5 text-stone-700">
                             {item.colorName} • Talle {item.sizeName}
                           </td>
-                          <td className="px-4 py-2.5 text-center font-semibold text-stone-900">
+                          <td className="px-4 py-2.5 text-center font-semibold text-ink">
                             {item.quantity}
                           </td>
                           <td className="px-4 py-2.5 text-right text-stone-600">
                             {arsFormatter.format(item.unitPrice)}
                           </td>
-                          <td className="py-2.5 pl-4 text-right font-semibold text-stone-900">
+                          <td className="py-2.5 pl-4 text-right font-semibold text-ink">
                             {arsFormatter.format(item.subtotal)}
                           </td>
                         </tr>
@@ -329,7 +338,7 @@ export default function AdminOrdersPage({
   return (
     <div>
       <header className="mb-8">
-        <h1 className="text-2xl font-semibold tracking-tight text-stone-900">
+        <h1 className="display text-[clamp(28px,3vw,44px)] text-ink">
           Órdenes de Compra
         </h1>
         <p className="mt-1 text-sm text-stone-500">

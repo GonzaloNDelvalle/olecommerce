@@ -197,22 +197,22 @@ function NewProductForm() {
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-8">
       {serverError && (
-        <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
           <p>{serverError}</p>
         </div>
       )}
 
       {successMessage && (
-        <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+        <div className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
           <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
           <p>{successMessage}</p>
         </div>
       )}
 
       {/* SECCIÓN 1: Datos Base, Descuento y Logística */}
-      <section className="rounded-xl border border-stone-200 bg-white p-6 shadow-2xs sm:p-8">
-        <h2 className="text-sm font-semibold tracking-wider text-stone-900 uppercase">
+      <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-2xs sm:p-8">
+        <h2 className="eyebrow text-chocolate">
           1. Información General, Precio y Logística
         </h2>
 
@@ -229,7 +229,7 @@ function NewProductForm() {
               type="text"
               placeholder="Ej: Blazer Sastrero Milán"
               {...register("name")}
-              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
+              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm text-ink focus:border-chocolate focus:outline-none"
             />
             {errors.name && (
               <p className="mt-1 text-xs text-red-600">{errors.name.message}</p>
@@ -246,7 +246,7 @@ function NewProductForm() {
             <select
               id="status"
               {...register("status")}
-              className="mt-1.5 w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
+              className="mt-1.5 w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm text-ink focus:border-chocolate focus:outline-none"
             >
               <option value="ACTIVE">ACTIVE (Publicado en tienda)</option>
               <option value="DRAFT">DRAFT (Borrador oculto)</option>
@@ -264,7 +264,7 @@ function NewProductForm() {
               </label>
               <Link
                 href="/admin/categorias"
-                className="text-[11px] font-semibold text-stone-600 underline underline-offset-2 hover:text-stone-900"
+                className="text-[11px] font-semibold text-stone-600 underline underline-offset-2 hover:text-ink"
               >
                 + Gestionar categorías
               </Link>
@@ -272,7 +272,7 @@ function NewProductForm() {
             <select
               id="categoryId"
               {...register("categoryId")}
-              className="mt-1.5 w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
+              className="mt-1.5 w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm text-ink focus:border-chocolate focus:outline-none"
             >
               <option value="">Seleccionar categoría...</option>
               {catalogs?.categories.map((cat) => (
@@ -298,7 +298,7 @@ function NewProductForm() {
             <select
               id="collectionId"
               {...register("collectionId")}
-              className="mt-1.5 w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
+              className="mt-1.5 w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm text-ink focus:border-chocolate focus:outline-none"
             >
               <option value="">Sin colección específica</option>
               {catalogs?.collections.map((col) => (
@@ -324,7 +324,7 @@ function NewProductForm() {
               min="0"
               placeholder="Ej: 85000"
               {...register("basePrice", { valueAsNumber: true })}
-              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
+              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm text-ink focus:border-chocolate focus:outline-none"
             />
             {errors.basePrice && (
               <p className="mt-1 text-xs text-red-600">
@@ -350,7 +350,7 @@ function NewProductForm() {
               max="100"
               placeholder="0"
               {...register("discountPercentage", { valueAsNumber: true })}
-              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
+              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm text-ink focus:border-chocolate focus:outline-none"
             />
             {effectivePreviewPrice !== null && (
               <p className="mt-1 text-[11px] font-medium text-emerald-700">
@@ -381,7 +381,7 @@ function NewProductForm() {
               min="0"
               placeholder="Ej: 450"
               {...register("weightInGrams", { valueAsNumber: true })}
-              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
+              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm text-ink focus:border-chocolate focus:outline-none"
             />
             {errors.weightInGrams && (
               <p className="mt-1 text-xs text-red-600">
@@ -409,7 +409,7 @@ function NewProductForm() {
                     ? null
                     : Number(v),
               })}
-              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
+              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm text-ink focus:border-chocolate focus:outline-none"
             />
             {errors.compareAtPrice && (
               <p className="mt-1 text-xs text-red-600">
@@ -430,7 +430,7 @@ function NewProductForm() {
               type="text"
               placeholder="Ej: 95% Seda Fría, 5% Elastano"
               {...register("composition")}
-              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
+              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm text-ink focus:border-chocolate focus:outline-none"
             />
           </div>
 
@@ -446,7 +446,7 @@ function NewProductForm() {
               rows={3}
               placeholder="Describí el corte, la caída de la tela y las ocasiones de uso..."
               {...register("description")}
-              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
+              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm text-ink focus:border-chocolate focus:outline-none"
             />
             {errors.description && (
               <p className="mt-1 text-xs text-red-600">
@@ -455,7 +455,7 @@ function NewProductForm() {
             )}
           </div>
 
-          <div className="sm:col-span-2">
+          <div className="col-span-full">
             <label htmlFor="measurements" className="block text-xs font-medium text-stone-700">
               Medidas (se muestran en un desplegable en la ficha)
             </label>
@@ -465,7 +465,7 @@ function NewProductForm() {
               maxLength={2000}
               placeholder={"Talle único\nLargo: 62 cm\nBusto: 96 cm"}
               {...register("measurements")}
-              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
+              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm text-ink focus:border-chocolate focus:outline-none"
             />
           </div>
 
@@ -481,17 +481,17 @@ function NewProductForm() {
               type="text"
               placeholder="Ej: Lavar a mano con agua fría. No usar secadora."
               {...register("careGuide")}
-              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
+              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm text-ink focus:border-chocolate focus:outline-none"
             />
           </div>
         </div>
       </section>
 
       {/* SECCIÓN 2: Galería de Imágenes del Producto (Subida Drag & Drop a Cloudinary) */}
-      <section className="rounded-xl border border-stone-200 bg-white p-6 shadow-2xs sm:p-8">
+      <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-2xs sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 pb-4">
           <div>
-            <h2 className="flex items-center gap-2 text-sm font-semibold tracking-wider text-stone-900 uppercase">
+            <h2 className="flex items-center gap-2 eyebrow text-chocolate">
               <ImageIcon className="h-4 w-4 text-stone-500" />
               2. Galería de Imágenes del Producto (Cloudinary Drag &amp; Drop)
             </h2>
@@ -505,7 +505,7 @@ function NewProductForm() {
           <button
             type="button"
             onClick={() => appendGalleryUrl({ url: "" })}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-stone-900 bg-white px-3.5 py-2 text-xs font-semibold text-stone-900 transition-colors hover:bg-stone-900 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-chocolate bg-white px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-ink hover:text-paper"
           >
             <Plus className="h-3.5 w-3.5" />
             Agregar Espacio de Foto
@@ -565,10 +565,10 @@ function NewProductForm() {
       </section>
 
       {/* SECCIÓN 3: Matriz Dinámica de Variantes (Talle + Color + Stock + Foto de Variante) */}
-      <section className="rounded-xl border border-stone-200 bg-white p-6 shadow-2xs sm:p-8">
+      <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-2xs sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 pb-4">
           <div>
-            <h2 className="text-sm font-semibold tracking-wider text-stone-900 uppercase">
+            <h2 className="eyebrow text-chocolate">
               3. Matriz de Variantes (Talle + Color + Stock + Foto Específica)
             </h2>
             <p className="mt-0.5 text-xs text-stone-500">
@@ -588,7 +588,7 @@ function NewProductForm() {
                 imageUrl: "",
               })
             }
-            className="inline-flex items-center gap-1.5 rounded-lg border border-stone-900 bg-white px-3.5 py-2 text-xs font-semibold text-stone-900 transition-colors hover:bg-stone-900 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-chocolate bg-white px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-ink hover:text-paper"
           >
             <Plus className="h-3.5 w-3.5" />
             Agregar Variante
@@ -612,17 +612,17 @@ function NewProductForm() {
             return (
               <div
                 key={field.id}
-                className="space-y-3 rounded-xl border border-stone-200 bg-stone-50/70 p-4"
+                className="space-y-3 rounded-2xl border border-stone-200 bg-stone-50/70 p-4"
               >
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-12 sm:items-start">
                   {/* Selector de Talle */}
                   <div className="sm:col-span-2">
-                    <label className="block text-[11px] font-semibold tracking-wider text-stone-600 uppercase">
+                    <label className="block text-xs font-semibold text-stone-600 ">
                       Talle *
                     </label>
                     <select
                       {...register(`variants.${index}.sizeId`)}
-                      className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-2.5 py-2 text-xs text-stone-900 focus:border-stone-900 focus:outline-none"
+                      className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-2.5 py-2 text-xs text-ink focus:border-chocolate focus:outline-none"
                     >
                       <option value="">Talle...</option>
                       {catalogs?.sizes.map((size) => (
@@ -640,7 +640,7 @@ function NewProductForm() {
 
                   {/* Selector de Color con muestra cromática */}
                   <div className="sm:col-span-3">
-                    <label className="block text-[11px] font-semibold tracking-wider text-stone-600 uppercase">
+                    <label className="block text-xs font-semibold text-stone-600 ">
                       Color *
                     </label>
                     <div className="mt-1 flex items-center gap-2">
@@ -650,7 +650,7 @@ function NewProductForm() {
                       />
                       <select
                         {...register(`variants.${index}.colorId`)}
-                        className="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-2 text-xs text-stone-900 focus:border-stone-900 focus:outline-none"
+                        className="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-2 text-xs text-ink focus:border-chocolate focus:outline-none"
                       >
                         <option value="">Color...</option>
                         {catalogs?.colors.map((color) => (
@@ -670,13 +670,13 @@ function NewProductForm() {
                   {/* Código SKU + Autogenerador */}
                   <div className="sm:col-span-4">
                     <div className="flex items-center justify-between">
-                      <label className="block text-[11px] font-semibold tracking-wider text-stone-600 uppercase">
+                      <label className="block text-xs font-semibold text-stone-600 ">
                         Código SKU Único *
                       </label>
                       <button
                         type="button"
                         onClick={() => generateSuggestedSku(index)}
-                        className="inline-flex items-center gap-1 text-[11px] font-medium text-stone-600 hover:text-stone-900"
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-stone-600 hover:text-ink"
                       >
                         <Wand2 className="h-3 w-3" />
                         Sugerir SKU
@@ -686,7 +686,7 @@ function NewProductForm() {
                       type="text"
                       placeholder="Ej: BLZ-MIL-NEG-S"
                       {...register(`variants.${index}.sku`)}
-                      className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 font-mono text-xs uppercase text-stone-900 focus:border-stone-900 focus:outline-none"
+                      className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 font-mono text-xs uppercase text-ink focus:border-chocolate focus:outline-none"
                     />
                     {rowErrors?.sku && (
                       <p className="mt-1 text-[11px] text-red-600">
@@ -697,7 +697,7 @@ function NewProductForm() {
 
                   {/* Stock Físico */}
                   <div className="sm:col-span-2">
-                    <label className="block text-[11px] font-semibold tracking-wider text-stone-600 uppercase">
+                    <label className="block text-xs font-semibold text-stone-600 ">
                       Stock Físico *
                     </label>
                     <input
@@ -707,7 +707,7 @@ function NewProductForm() {
                       {...register(`variants.${index}.stock`, {
                         valueAsNumber: true,
                       })}
-                      className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-900 focus:border-stone-900 focus:outline-none"
+                      className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-ink focus:border-chocolate focus:outline-none"
                     />
                     {rowErrors?.stock && (
                       <p className="mt-1 text-[11px] text-red-600">
@@ -761,7 +761,7 @@ function NewProductForm() {
       <div className="flex items-center justify-end gap-4">
         <Link
           href="/admin/productos"
-          className="rounded-lg border border-stone-300 bg-white px-6 py-3.5 text-xs font-semibold tracking-wider text-stone-700 uppercase hover:border-stone-900 hover:text-stone-900"
+          className="rounded-full border border-stone-300 bg-white px-6 py-3.5 text-[13px] font-semibold text-stone-700 hover:border-chocolate hover:text-ink"
         >
           Cancelar
         </Link>
@@ -769,7 +769,7 @@ function NewProductForm() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex items-center gap-2 rounded-lg bg-stone-900 px-8 py-3.5 text-xs font-semibold tracking-wider text-white uppercase transition-colors hover:bg-stone-800 disabled:cursor-not-allowed disabled:bg-stone-400"
+          className="inline-flex items-center gap-2 rounded-full bg-ink px-8 py-3.5 text-sm font-semibold r text-paper transition-colors hover:bg-espresso disabled:cursor-not-allowed disabled:bg-stone-400"
         >
           {isSubmitting ? (
             <>
@@ -792,12 +792,12 @@ export default function AdminNewProductPage() {
       <div>
         <Link
           href="/admin/productos"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 transition-colors hover:text-stone-900"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 transition-colors hover:text-ink"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Volver al catálogo
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-stone-900">
+        <h1 className="mt-2 display text-[clamp(28px,3vw,44px)] text-ink">
           Alta de Nuevo Producto
         </h1>
         <p className="mt-1 text-sm text-stone-500">

@@ -65,7 +65,7 @@ export function FeaturedPicksField({
               <li key={id} className="w-24">
                 <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-stone-100">
                   <Image src={item.url} alt={item.name} fill sizes="96px" className="object-cover" />
-                  <span className="absolute top-1 left-1 rounded-full bg-stone-900 px-1.5 text-[10px] font-semibold text-white">
+                  <span className="absolute top-1 left-1 rounded-full bg-ink px-1.5 text-[10px] font-semibold text-paper">
                     {index + 1}
                   </span>
                   <button
@@ -103,7 +103,7 @@ export function FeaturedPicksField({
         </ol>
       )}
 
-      <div className="max-h-[420px] space-y-5 overflow-y-auto rounded-xl border border-stone-200 p-4">
+      <div className="max-h-[420px] space-y-5 overflow-y-auto rounded-2xl border border-stone-200 p-4">
         {products.length === 0 && (
           <p className="text-xs text-stone-500">Todavía no hay productos activos con fotos.</p>
         )}
@@ -122,12 +122,12 @@ export function FeaturedPicksField({
                     aria-label={`${isSelected ? "Quitar" : "Elegir"} foto de ${product.name}`}
                     className={cn(
                       "relative h-24 w-[72px] overflow-hidden rounded-md bg-stone-100 ring-offset-2 transition",
-                      isSelected ? "ring-2 ring-stone-900" : "hover:opacity-80"
+                      isSelected ? "ring-2 ring-chocolate" : "hover:opacity-80"
                     )}
                   >
                     <Image src={image.url} alt="" fill sizes="72px" className="object-cover" />
                     {isSelected && (
-                      <span className="absolute inset-0 flex items-center justify-center bg-stone-900/40 text-white">
+                      <span className="absolute inset-0 flex items-center justify-center bg-ink/40 text-paper">
                         <Check className="h-5 w-5" />
                       </span>
                     )}

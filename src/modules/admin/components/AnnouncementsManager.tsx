@@ -51,6 +51,9 @@ function toIso(local: string): string | null {
 const dateFormatter = new Intl.DateTimeFormat("es-AR", {
   dateStyle: "short",
   timeStyle: "short",
+  // Reloj de 24 h: "p. m." difiere entre servidor y navegador
+  hourCycle: "h23",
+  timeZone: "America/Argentina/Buenos_Aires",
 });
 
 function scheduleLabel(message: AdminAnnouncementDTO): string | null {
@@ -135,7 +138,7 @@ export function AnnouncementsManager({
       <AdminCard>
         <div className="mb-4 flex items-center justify-between gap-4">
           <div>
-            <h2 className="text-sm font-semibold tracking-wide text-stone-900 uppercase">
+            <h2 className="eyebrow text-chocolate">
               Mensajes de la barra
             </h2>
             <p className="mt-1 text-xs text-stone-500">
@@ -165,7 +168,7 @@ export function AnnouncementsManager({
                 <li key={message.id} className="flex items-center gap-3 py-3">
                   <span className="w-6 text-xs text-stone-400">{message.sortOrder}</span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm text-stone-900">{message.text}</p>
+                    <p className="truncate text-sm text-ink">{message.text}</p>
                     <p className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-stone-500">
                       {message.linkUrl && <span>→ {message.linkUrl}</span>}
                       {schedule && (
@@ -188,7 +191,7 @@ export function AnnouncementsManager({
                     type="button"
                     onClick={() => edit(message)}
                     aria-label={`Editar "${message.text}"`}
-                    className="rounded-lg p-1.5 text-stone-500 hover:bg-stone-100 hover:text-stone-900"
+                    className="rounded-lg p-1.5 text-stone-500 hover:bg-stone-100 hover:text-ink"
                   >
                     <Pencil className="h-4 w-4" />
                   </button>

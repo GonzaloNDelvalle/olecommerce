@@ -44,7 +44,7 @@ export function CancelOrderButton({
         type="button"
         onClick={handleCancelOrder}
         disabled={isPending}
-        className="inline-flex items-center gap-1.5 rounded-none border border-red-300 bg-white px-3.5 py-2 text-xs font-semibold tracking-[0.14em] text-red-700 uppercase transition-colors hover:border-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex items-center gap-1.5 rounded-full border border-red-300 bg-white px-3.5 py-2 text-[13px] font-semibold text-red-700 transition-colors hover:border-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isPending ? (
           <>

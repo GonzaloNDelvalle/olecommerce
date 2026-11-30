@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 
 export const metadata: Metadata = {
-  title: "Backoffice Admin | OLEcommerce",
+  title: "Panel | OL. Indumenti",
   description:
-    "Panel de administración de órdenes, inventario y catálogo de OLEcommerce.",
+    "Panel de administración de órdenes, inventario y catálogo de OL. Indumenti.",
   robots: {
     index: false,
     follow: false,
@@ -14,11 +14,11 @@ export const metadata: Metadata = {
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col bg-stone-100 text-stone-900 lg:flex-row">
+    <div className="flex min-h-screen flex-col bg-bone text-ink lg:flex-row">
       {/* Menú de Navegación Lateral */}
       <Suspense
         fallback={
-          <aside className="h-16 w-full bg-stone-950 lg:h-screen lg:w-64 lg:shrink-0" />
+          <aside className="h-16 w-full bg-espresso lg:h-screen lg:w-64 lg:shrink-0" />
         }
       >
         <AdminSidebar />
@@ -29,7 +29,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         {/* Barra Superior de Contexto */}
         <header className="flex h-16 items-center justify-between border-b border-stone-200 bg-white px-6 lg:px-10">
           <div>
-            <p className="text-xs font-semibold tracking-wider text-stone-500 uppercase">
+            <p className="eyebrow text-chocolate">
               Panel de Control Operativo
             </p>
           </div>

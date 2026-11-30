@@ -68,7 +68,7 @@ export function DispatchOrderModalButton({
       <button
         type="button"
         onClick={handleOpen}
-        className="inline-flex items-center gap-2 rounded-none bg-stone-900 px-4 py-2.5 text-xs font-semibold tracking-[0.16em] text-white uppercase transition-colors hover:bg-stone-800"
+        className="inline-flex items-center gap-2 rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-paper transition-colors hover:bg-espresso"
       >
         <Truck className="h-3.5 w-3.5" />
         <span>Despachar Pedido</span>
@@ -89,7 +89,7 @@ export function DispatchOrderModalButton({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
               onClick={handleClose}
-              className="fixed inset-0 bg-stone-950/50 backdrop-blur-xs"
+              className="fixed inset-0 bg-espresso/50 backdrop-blur-xs"
               aria-hidden="true"
             />
 
@@ -99,16 +99,16 @@ export function DispatchOrderModalButton({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 8 }}
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="relative z-10 w-full max-w-md rounded-none border border-stone-200 bg-white p-6 text-stone-900 shadow-2xl sm:p-8"
+              className="relative z-10 w-full max-w-md rounded-xl border border-stone-200 bg-white p-6 text-ink shadow-2xl sm:p-8"
             >
               <div className="flex items-start justify-between border-b border-stone-200 pb-4">
                 <div>
-                  <p className="text-[10px] font-semibold tracking-[0.24em] text-[#5C4033] uppercase">
+                  <p className="text-xs font-semibold text-chocolate ">
                     Logística &amp; Despacho • Orden #{orderNumber}
                   </p>
                   <h2
                     id={`dispatch-modal-title-${orderId}`}
-                    className="mt-1 font-serif text-2xl font-normal tracking-[0.08em] text-stone-900 uppercase"
+                    className="mt-1 display text-2xl text-ink"
                   >
                     Despachar Pedido
                   </h2>
@@ -118,7 +118,7 @@ export function DispatchOrderModalButton({
                   type="button"
                   onClick={handleClose}
                   aria-label="Cerrar modal"
-                  className="rounded-none p-1 text-stone-400 transition-colors hover:text-stone-900"
+                  className="rounded-xl p-1 text-stone-400 transition-colors hover:text-ink"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -126,7 +126,7 @@ export function DispatchOrderModalButton({
 
               <form onSubmit={handleSubmit} className="mt-6 space-y-6">
                 {errorMessage && (
-                  <div className="flex items-start gap-2 rounded-none border border-red-300 bg-red-50 p-3 text-xs text-red-700">
+                  <div className="flex items-start gap-2 rounded-xl border border-red-300 bg-red-50 p-3 text-xs text-red-700">
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                     <span>{errorMessage}</span>
                   </div>
@@ -134,7 +134,7 @@ export function DispatchOrderModalButton({
 
                 {/* Selector Rápido de Empresa de Envío */}
                 <div>
-                  <label className="block text-[10px] font-semibold tracking-[0.2em] text-stone-600 uppercase">
+                  <label className="block text-xs font-semibold text-stone-600 ">
                     1. Empresa de Envío *
                   </label>
                   <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -145,11 +145,11 @@ export function DispatchOrderModalButton({
                           key={option}
                           type="button"
                           onClick={() => setCarrier(option)}
-                          className={`flex items-center justify-between rounded-none border px-3 py-2.5 text-left text-[11px] tracking-[0.1em] uppercase transition-colors ${
-                            isSelected
-                              ? "border-stone-900 bg-stone-900 font-medium text-white"
-                              : "border-stone-200 bg-white font-normal text-stone-700 hover:border-stone-900"
-                          }`}
+                          className={`flex items-center justify-between rounded-full border px-3 py-2.5 text-left text-[13px] transition-colors ${
+ isSelected
+ ? "border-chocolate bg-ink font-medium text-paper"
+ : "border-stone-200 bg-white font-normal text-stone-700 hover:border-chocolate"
+ }`}
                         >
                           <span>{option}</span>
                           {isSelected && <Check className="h-3 w-3 shrink-0" />}
@@ -163,7 +163,7 @@ export function DispatchOrderModalButton({
                 <div>
                   <label
                     htmlFor={`tracking-code-${orderId}`}
-                    className="block text-[10px] font-semibold tracking-[0.2em] text-stone-600 uppercase"
+                    className="block text-xs font-semibold text-stone-600 "
                   >
                     2. Código de Seguimiento *
                   </label>
@@ -174,7 +174,7 @@ export function DispatchOrderModalButton({
                     value={trackingCode}
                     onChange={(e) => setTrackingCode(e.target.value)}
                     placeholder="Ej: 360001294857120 o CD123456789AR"
-                    className="mt-2 w-full rounded-none border border-stone-300 bg-stone-50 px-3.5 py-2.5 font-mono text-xs text-stone-900 placeholder:font-sans placeholder:text-stone-400 focus:border-stone-900 focus:bg-white focus:outline-none"
+                    className="mt-2 w-full rounded-none border border-stone-300 bg-stone-50 px-3.5 py-2.5 font-mono text-xs text-ink placeholder:font-sans placeholder:text-stone-400 focus:border-chocolate focus:bg-white focus:outline-none"
                   />
                   <p className="mt-1.5 text-[11px] font-light text-stone-500">
                     Al confirmar, la clienta recibirá automáticamente el correo{" "}
@@ -190,7 +190,7 @@ export function DispatchOrderModalButton({
                     type="button"
                     onClick={handleClose}
                     disabled={isPending}
-                    className="rounded-none border border-stone-300 bg-white px-5 py-2.5 text-[11px] font-medium tracking-[0.18em] text-stone-700 uppercase transition-colors hover:border-stone-900 hover:text-stone-900 disabled:opacity-50"
+                    className="rounded-full border border-stone-300 bg-white px-5 py-2.5 text-[13px] font-medium text-stone-700 transition-colors hover:border-chocolate hover:text-ink disabled:opacity-50"
                   >
                     Cancelar
                   </button>
@@ -198,7 +198,7 @@ export function DispatchOrderModalButton({
                   <button
                     type="submit"
                     disabled={isPending}
-                    className="inline-flex items-center gap-2 rounded-none bg-stone-900 px-6 py-2.5 text-[11px] font-semibold tracking-[0.18em] text-white uppercase transition-colors hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="inline-flex items-center gap-2 rounded-xl bg-ink px-6 py-2.5 text-sm font-semibold text-paper transition-colors hover:bg-espresso disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {isPending ? (
                       <>

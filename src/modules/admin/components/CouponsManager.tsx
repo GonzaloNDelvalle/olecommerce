@@ -62,7 +62,7 @@ function toLocalInput(iso: string | null): string {
 
 const toIso = (local: string) => (local ? new Date(local).toISOString() : null);
 
-const dateFormatter = new Intl.DateTimeFormat("es-AR", { dateStyle: "short", timeStyle: "short" });
+const dateFormatter = new Intl.DateTimeFormat("es-AR", { dateStyle: "short", timeStyle: "short", hourCycle: "h23", timeZone: "America/Argentina/Buenos_Aires" });
 
 const STATUS_STYLES = {
   ACTIVE: "bg-emerald-50 text-emerald-800",
@@ -150,7 +150,7 @@ export function CouponsManager({ coupons }: { coupons: AdminCouponDTO[] }) {
           {coupons.map((coupon) => (
             <li key={coupon.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
               <div className="min-w-0 flex-1">
-                <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-stone-900">
+                <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink">
                   <span className="font-mono">{coupon.code}</span>
                   <span>{couponLabel(coupon)}</span>
                   <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", STATUS_STYLES[coupon.status])}>
@@ -193,7 +193,7 @@ export function CouponsManager({ coupons }: { coupons: AdminCouponDTO[] }) {
                   })
                 }
                 aria-label={`Editar ${coupon.code}`}
-                className="rounded-lg p-2 text-stone-500 hover:bg-stone-100 hover:text-stone-900"
+                className="rounded-lg p-2 text-stone-500 hover:bg-stone-100 hover:text-ink"
               >
                 <Pencil className="h-4 w-4" />
               </button>

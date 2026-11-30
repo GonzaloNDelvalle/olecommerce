@@ -68,7 +68,7 @@ export function ProductRowActions({
       <Link
         href={`/admin/productos/${productId}/editar`}
         title="Editar producto y stock"
-        className="inline-flex items-center gap-1 rounded-md border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:border-stone-900 hover:text-stone-900"
+        className="inline-flex items-center gap-1 rounded-md border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:border-chocolate hover:text-ink"
       >
         <Pencil className="h-3.5 w-3.5" />
         <span>Editar</span>

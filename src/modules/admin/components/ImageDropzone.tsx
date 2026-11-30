@@ -135,7 +135,7 @@ export function SingleImageDropzone({
   return (
     <div className="space-y-1.5">
       {label && (
-        <label className="block text-[11px] font-semibold tracking-wider text-stone-600 uppercase">
+        <label className="block text-xs font-semibold text-stone-600 ">
           {label}
         </label>
       )}
@@ -158,7 +158,7 @@ export function SingleImageDropzone({
           onDrop={handleDrop}
           className={`flex items-center justify-between gap-3 rounded-xl border bg-white p-2.5 transition-colors ${
             isDragging
-              ? "border-stone-900 bg-stone-50"
+              ? "border-chocolate bg-stone-50"
               : "border-stone-200 hover:border-stone-300"
           }`}
         >
@@ -187,16 +187,16 @@ export function SingleImageDropzone({
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5">
                 {badgeText && (
-                  <span className="rounded bg-stone-900 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-white uppercase">
+                  <span className="rounded bg-ink px-2 py-0.5 text-[10px] font-semibold r text-paper ">
                     {badgeText}
                   </span>
                 )}
                 <span
-                  className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[10px] font-semibold uppercase ${
-                    isNewUpload
-                      ? "bg-amber-50 text-amber-800"
-                      : "bg-emerald-50 text-emerald-800"
-                  }`}
+                  className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold ${
+ isNewUpload
+ ? "bg-amber-50 text-amber-800"
+ : "bg-emerald-50 text-emerald-800"
+ }`}
                 >
                   {isNewUpload ? (
                     <Loader2 className="h-3 w-3 animate-spin" />
@@ -220,7 +220,7 @@ export function SingleImageDropzone({
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
-              className="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:border-stone-900 hover:bg-white hover:text-stone-900"
+              className="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:border-chocolate hover:bg-white hover:text-ink"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Reemplazar
@@ -257,8 +257,8 @@ export function SingleImageDropzone({
             compact ? "px-4 py-3.5" : "px-6 py-6"
           } ${
             isDragging
-              ? "border-stone-900 bg-stone-100"
-              : "border-stone-300 bg-white hover:border-stone-900 hover:bg-stone-50/70"
+              ? "border-chocolate bg-stone-100"
+              : "border-stone-300 bg-white hover:border-chocolate hover:bg-stone-50/70"
           }`}
         >
           <UploadCloud className="h-5 w-5 text-stone-500" />
@@ -357,8 +357,8 @@ export function GalleryMultiDropzone({
         onDrop={handleDrop}
         className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-7 text-center transition-colors ${
           isDragging
-            ? "border-stone-900 bg-stone-100"
-            : "border-stone-300 bg-stone-50/70 hover:border-stone-900 hover:bg-stone-50"
+            ? "border-chocolate bg-stone-100"
+            : "border-stone-300 bg-stone-50/70 hover:border-chocolate hover:bg-stone-50"
         }`}
       >
         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-stone-700 shadow-2xs">
@@ -368,7 +368,7 @@ export function GalleryMultiDropzone({
             <UploadCloud className="h-5 w-5" />
           )}
         </div>
-        <p className="mt-2.5 text-xs font-semibold text-stone-900">
+        <p className="mt-2.5 text-xs font-semibold text-ink">
           Arrastrá y soltá una o varias fotos para la galería, o hacé clic para
           buscar archivos
         </p>

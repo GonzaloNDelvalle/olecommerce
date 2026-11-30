@@ -32,6 +32,9 @@ const STATUS_STYLES: Record<AdminRevocationDTO["status"], string> = {
 const dateFormatter = new Intl.DateTimeFormat("es-AR", {
   dateStyle: "short",
   timeStyle: "short",
+  // Reloj de 24 h: "p. m." difiere entre servidor y navegador
+  hourCycle: "h23",
+  timeZone: "America/Argentina/Buenos_Aires",
 });
 
 function RevocationRow({ request }: { request: AdminRevocationDTO }) {
@@ -58,7 +61,7 @@ function RevocationRow({ request }: { request: AdminRevocationDTO }) {
   return (
     <tr className="align-top">
       <td className="py-3 pr-4">
-        <span className="font-mono text-xs font-semibold text-stone-900">
+        <span className="font-mono text-xs font-semibold text-ink">
           {request.code}
         </span>
         <span className="block text-xs text-stone-500">
@@ -69,7 +72,7 @@ function RevocationRow({ request }: { request: AdminRevocationDTO }) {
         {request.orderId ? (
           <Link
             href={`/admin/ordenes/${request.orderId}`}
-            className="font-medium text-stone-900 underline-offset-2 hover:underline"
+            className="font-medium text-ink underline-offset-2 hover:underline"
           >
             #{request.orderNumber}
           </Link>
@@ -142,7 +145,7 @@ export function RevocationsTable({ requests }: { requests: AdminRevocationDTO[] 
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left">
-              <thead className="text-[11px] tracking-wider text-stone-500 uppercase">
+              <thead className="text-xs text-stone-500 ">
                 <tr>
                   <th className="py-2 pr-4 font-semibold">Código</th>
                   <th className="py-2 pr-4 font-semibold">Orden</th>

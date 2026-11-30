@@ -97,7 +97,7 @@ export function CollectionsManager({
           {collections.map((collection) => (
             <li key={collection.id} className="flex items-center gap-4 py-3">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-stone-900">{collection.name}</p>
+                <p className="truncate text-sm font-medium text-ink">{collection.name}</p>
                 <p className="text-xs text-stone-500">
                   /coleccion/{collection.slug} · {collection.productIds.length}{" "}
                   {collection.productIds.length === 1 ? "producto" : "productos"} ·{" "}
@@ -116,7 +116,7 @@ export function CollectionsManager({
                   })
                 }
                 aria-label={`Editar ${collection.name}`}
-                className="rounded-lg p-2 text-stone-500 hover:bg-stone-100 hover:text-stone-900"
+                className="rounded-lg p-2 text-stone-500 hover:bg-stone-100 hover:text-ink"
               >
                 <Pencil className="h-4 w-4" />
               </button>
@@ -192,10 +192,10 @@ export function CollectionsManager({
               <span className={adminLabelClass}>Productos de la colección</span>
               <span className="text-[11px] text-stone-400">{draft.productIds.length} elegidos</span>
             </div>
-            <div className="mt-2 max-h-[460px] space-y-5 overflow-y-auto rounded-xl border border-stone-200 p-4">
+            <div className="mt-2 max-h-[460px] space-y-5 overflow-y-auto rounded-2xl border border-stone-200 p-4">
               {[...byCategory.entries()].map(([categoryName, items]) => (
                 <div key={categoryName}>
-                  <p className="mb-2 text-xs font-semibold tracking-wider text-stone-500 uppercase">{categoryName}</p>
+                  <p className="mb-2 text-xs font-semibold text-stone-500 ">{categoryName}</p>
                   <div className="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-6">
                     {items.map((product) => {
                       const selected = draft.productIds.includes(product.id);
@@ -214,14 +214,14 @@ export function CollectionsManager({
                           <span
                             className={cn(
                               "relative block aspect-[3/4] overflow-hidden rounded-md bg-stone-100 ring-offset-2 transition",
-                              selected ? "ring-2 ring-stone-900" : "hover:opacity-80"
+                              selected ? "ring-2 ring-chocolate" : "hover:opacity-80"
                             )}
                           >
                             {product.imageUrl && (
                               <Image src={product.imageUrl} alt="" fill sizes="120px" className="object-cover" />
                             )}
                             {selected && (
-                              <span className="absolute inset-0 flex items-center justify-center bg-stone-900/40 text-white">
+                              <span className="absolute inset-0 flex items-center justify-center bg-ink/40 text-paper">
                                 <Check className="h-5 w-5" />
                               </span>
                             )}

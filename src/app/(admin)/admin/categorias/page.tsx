@@ -99,10 +99,10 @@ function AdminCategoriesManager() {
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
       {/* COLUMNA IZQUIERDA: Formulario de Alta de Categoría (4 columnas) */}
-      <section className="rounded-xl border border-stone-200 bg-white p-6 shadow-2xs lg:col-span-4 lg:self-start">
+      <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-2xs lg:col-span-4 lg:self-start">
         <div className="flex items-center gap-2 border-b border-stone-200 pb-4">
-          <FolderPlus className="h-4 w-4 text-stone-900" />
-          <h2 className="text-sm font-semibold tracking-wider text-stone-900 uppercase">
+          <FolderPlus className="h-4 w-4 text-ink" />
+          <h2 className="eyebrow text-chocolate">
             Nueva Categoría
           </h2>
         </div>
@@ -122,7 +122,7 @@ function AdminCategoriesManager() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Ej: Vestidos de Fiesta"
-              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
+              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm text-ink focus:border-chocolate focus:outline-none"
             />
           </div>
 
@@ -137,7 +137,7 @@ function AdminCategoriesManager() {
               id="category-parent"
               value={parentId}
               onChange={(e) => setParentId(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
+              className="mt-1.5 w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-ink focus:border-chocolate focus:outline-none"
             >
               <option value="">Ninguna (es una categoría principal)</option>
               {categories
@@ -166,14 +166,14 @@ function AdminCategoriesManager() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Descripción breve para organización del catálogo..."
-              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3.5 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
+              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3.5 py-2 text-sm text-ink focus:border-chocolate focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={isPending || !name.trim()}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-stone-900 px-5 py-3 text-xs font-semibold tracking-wider text-white uppercase transition-colors hover:bg-stone-800 disabled:cursor-not-allowed disabled:bg-stone-400"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold r text-paper transition-colors hover:bg-espresso disabled:cursor-not-allowed disabled:bg-stone-400"
           >
             {isPending && !deletingId ? (
               <>
@@ -193,24 +193,24 @@ function AdminCategoriesManager() {
       {/* COLUMNA DERECHA: Listado y Baja de Categorías Activas (8 columnas) */}
       <section className="space-y-4 lg:col-span-8">
         {errorMessage && (
-          <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
             <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
             <p>{errorMessage}</p>
           </div>
         )}
 
         {successMessage && (
-          <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+          <div className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
             <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
             <p>{successMessage}</p>
           </div>
         )}
 
-        <div className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-2xs">
+        <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xs">
           <div className="flex items-center justify-between border-b border-stone-200 bg-stone-50 px-6 py-4">
             <div className="flex items-center gap-2">
               <Tags className="h-4 w-4 text-stone-600" />
-              <h2 className="text-xs font-semibold tracking-wider text-stone-800 uppercase">
+              <h2 className="eyebrow text-chocolate">
                 Categorías Registradas ({categories.length})
               </h2>
             </div>
@@ -228,7 +228,7 @@ function AdminCategoriesManager() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-stone-200 text-xs font-semibold tracking-wider text-stone-500 uppercase">
+                <thead className="border-b border-stone-200 text-xs font-semibold text-stone-500 ">
                   <tr>
                     <th className="px-6 py-3.5">Nombre</th>
                     <th className="px-6 py-3.5">Slug (URL)</th>
@@ -240,7 +240,7 @@ function AdminCategoriesManager() {
                   {categories.map((cat) => (
                     <tr key={cat.id} className="hover:bg-stone-50/70">
                       <td className="px-6 py-4">
-                        <p className={cat.parentId ? "pl-5 font-medium text-stone-800" : "font-semibold text-stone-900"}>
+                        <p className={cat.parentId ? "pl-5 font-medium text-stone-800" : "font-semibold text-ink"}>
                           {cat.parentId && <span className="mr-1.5 text-stone-400">↳</span>}
                           {cat.name}
                           {!cat.parentId && cat.childrenCount > 0 && (
@@ -302,7 +302,7 @@ export default function AdminCategoriesPage() {
   return (
     <div className="space-y-8">
       <header>
-        <h1 className="text-2xl font-semibold tracking-tight text-stone-900">
+        <h1 className="display text-[clamp(28px,3vw,44px)] text-ink">
           Gestión de Categorías
         </h1>
         <p className="mt-1 text-sm text-stone-500">

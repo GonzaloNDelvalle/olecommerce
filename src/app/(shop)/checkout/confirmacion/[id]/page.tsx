@@ -40,6 +40,7 @@ const arsFormatter = new Intl.NumberFormat("es-AR", {
 const dateFormatter = new Intl.DateTimeFormat("es-AR", {
   dateStyle: "medium",
   timeStyle: "short",
+  timeZone: "America/Argentina/Buenos_Aires",
 });
 
 async function OrderConfirmationContent({

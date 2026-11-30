@@ -15,9 +15,10 @@ export default function Icon() {
           justifyContent: "center",
           background: "#2C2119",
           color: "#EFE6D8",
-          fontSize: 34,
+          fontSize: 32,
           fontWeight: 700,
-          fontFamily: "serif",
+          letterSpacing: "0",
+          WebkitTextStroke: "1.2px #EFE6D8",
           borderRadius: 14,
         }}
       >

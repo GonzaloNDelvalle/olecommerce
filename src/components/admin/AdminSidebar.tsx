@@ -112,14 +112,14 @@ export function AdminSidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="flex w-full flex-col border-b border-stone-200 bg-stone-950 text-stone-200 lg:w-64 lg:shrink-0 lg:border-r lg:border-b-0">
+    <aside className="flex w-full flex-col border-b border-stone-200 bg-espresso text-stone-200 lg:w-64 lg:shrink-0 lg:border-r lg:border-b-0">
       {/* Identidad del Backoffice */}
-      <div className="flex h-16 items-center justify-between border-b border-stone-800 px-6">
+      <div className="flex h-16 items-center justify-between border-b border-cream/15 px-6">
         <Link href="/admin" className="flex items-center gap-2.5">
-          <span className="text-base font-bold tracking-[0.2em] text-white">
+          <span className="display text-2xl text-paper">
             OL.
           </span>
-          <span className="rounded bg-stone-800 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-stone-300 uppercase">
+          <span className="rounded bg-cream/10 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-stone-300 uppercase">
             Admin
           </span>
         </Link>
@@ -143,10 +143,10 @@ export function AdminSidebar() {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-medium transition-colors ${
+              className={`flex items-center gap-3 rounded-full px-3.5 py-2.5 text-[13px] font-semibold transition-colors ${
                 isActive
-                  ? "bg-white text-stone-950 shadow-xs"
-                  : "text-stone-400 hover:bg-stone-900 hover:text-white"
+                  ? "bg-white text-ink shadow-xs"
+                  : "text-cream/80 hover:bg-cream/10 hover:text-paper"
               }`}
             >
               <Icon className="h-4 w-4 shrink-0" />
@@ -157,11 +157,11 @@ export function AdminSidebar() {
       </nav>
 
       {/* Pie del Sidebar: Acceso directo a la Tienda Pública */}
-      <div className="border-t border-stone-800 p-4">
+      <div className="border-t border-cream/15 p-4">
         <Link
           href="/"
           target="_blank"
-          className="flex items-center justify-between rounded-lg border border-stone-800 bg-stone-900/60 px-3.5 py-2.5 text-xs font-medium text-stone-300 transition-colors hover:border-stone-700 hover:text-white"
+          className="flex items-center justify-between rounded-lg border border-cream/15 bg-cream/5 px-3.5 py-2.5 text-xs font-medium text-stone-300 transition-colors hover:border-cream/30 hover:text-paper"
         >
           <span>Ver Tienda Pública</span>
           <ExternalLink className="h-3.5 w-3.5 text-stone-400" />

@@ -59,7 +59,7 @@ export function SiteTextsForm({ initial }: { initial: SiteTexts }) {
             <button
               type="button"
               onClick={() => set(definition.default)}
-              className="inline-flex items-center gap-1 text-[11px] text-stone-500 hover:text-stone-900"
+              className="inline-flex items-center gap-1 text-[11px] text-stone-500 hover:text-ink"
             >
               <RotateCcw className="h-3 w-3" /> Volver al original
             </button>

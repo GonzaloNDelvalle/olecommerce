@@ -17,7 +17,8 @@ export default function AppleIcon() {
           color: "#EFE6D8",
           fontSize: 92,
           fontWeight: 700,
-          fontFamily: "serif",
+          letterSpacing: "0",
+          WebkitTextStroke: "3px #EFE6D8",
         }}
       >
         OL.

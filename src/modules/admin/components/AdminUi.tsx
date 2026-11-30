@@ -3,13 +3,13 @@ import type { ReactNode } from "react";
 /** Piezas visuales compartidas por las pantallas nuevas del backoffice. */
 
 export const adminInputClass =
-  "w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-900 focus:outline-none";
+  "w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-stone-400 focus:border-chocolate focus:outline-none";
 export const adminLabelClass =
-  "block text-[11px] font-semibold tracking-wider text-stone-600 uppercase";
+  "block text-[13px] font-semibold text-ink";
 export const adminPrimaryButtonClass =
-  "inline-flex items-center justify-center gap-2 rounded-lg bg-stone-900 px-4 py-2.5 text-xs font-semibold tracking-wider text-white uppercase transition-colors hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-60";
+  "pressable inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-paper transition-colors hover:bg-espresso disabled:cursor-not-allowed disabled:opacity-60";
 export const adminSecondaryButtonClass =
-  "inline-flex items-center justify-center gap-2 rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs font-medium text-stone-700 transition-colors hover:border-stone-900 hover:text-stone-900 disabled:opacity-60";
+  "pressable inline-flex items-center justify-center gap-2 rounded-full border border-stone-300 bg-white px-4 py-2 text-[13px] font-semibold text-ink transition-colors hover:border-ink disabled:opacity-60";
 
 export function AdminPageHeader({
   title,
@@ -20,7 +20,7 @@ export function AdminPageHeader({
 }) {
   return (
     <header className="mb-8">
-      <h1 className="text-2xl font-semibold tracking-tight text-stone-900">
+      <h1 className="display text-[clamp(28px,3vw,44px)] text-ink">
         {title}
       </h1>
       {description && (
@@ -40,10 +40,10 @@ export function AdminCard({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-xl border border-stone-200 bg-white p-6 shadow-2xs">
+    <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-2xs">
       {title && (
         <div className="mb-5">
-          <h2 className="text-sm font-semibold tracking-wide text-stone-900 uppercase">
+          <h2 className="eyebrow text-chocolate">
             {title}
           </h2>
           {description && (

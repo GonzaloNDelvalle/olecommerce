@@ -162,7 +162,7 @@ export function ShippingMethodsManager({
 
       <AdminCard>
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-sm font-semibold tracking-wide text-stone-900 uppercase">
+          <h2 className="eyebrow text-chocolate">
             Métodos de entrega
           </h2>
           <button
@@ -181,7 +181,7 @@ export function ShippingMethodsManager({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="text-[11px] tracking-wider text-stone-500 uppercase">
+              <thead className="text-xs text-stone-500 ">
                 <tr>
                   <th className="py-2 pr-4 font-semibold">Nombre</th>
                   <th className="py-2 pr-4 font-semibold">Tipo</th>
@@ -195,7 +195,7 @@ export function ShippingMethodsManager({
               <tbody className="divide-y divide-stone-100">
                 {methods.map((method) => (
                   <tr key={method.id}>
-                    <td className="py-3 pr-4 font-medium text-stone-900">
+                    <td className="py-3 pr-4 font-medium text-ink">
                       {method.name}
                       {method.estimatedDelivery && (
                         <span className="block text-xs font-normal text-stone-500">
@@ -206,7 +206,7 @@ export function ShippingMethodsManager({
                     <td className="py-3 pr-4 text-stone-600">
                       {method.type === "PICKUP" ? "Retiro" : "Domicilio"}
                     </td>
-                    <td className="py-3 pr-4 text-stone-900">
+                    <td className="py-3 pr-4 text-ink">
                       {method.rateTable
                         ? `Por CP y peso (${method.rateTable.zones.length} zona${method.rateTable.zones.length === 1 ? "" : "s"})`
                         : method.price === 0
@@ -238,7 +238,7 @@ export function ShippingMethodsManager({
                       <button
                         type="button"
                         onClick={() => setDraft(toDraft(method))}
-                        className="rounded-lg p-1.5 text-stone-500 hover:bg-stone-100 hover:text-stone-900"
+                        className="rounded-lg p-1.5 text-stone-500 hover:bg-stone-100 hover:text-ink"
                         aria-label={`Editar ${method.name}`}
                       >
                         <Pencil className="h-4 w-4" />

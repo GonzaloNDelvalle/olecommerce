@@ -111,7 +111,7 @@ export function RateTableEditor({
       </div>
 
       {value.zones.map((zone, zi) => (
-        <div key={zi} className="rounded-xl border border-stone-200 p-4">
+        <div key={zi} className="rounded-2xl border border-stone-200 p-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_2fr_auto]">
             <div>
               <label className={adminLabelClass} htmlFor={`rt-zn-${zi}`}>Zona</label>
@@ -132,7 +132,7 @@ export function RateTableEditor({
           </div>
 
           <table className="mt-4 w-full text-left text-sm">
-            <thead className="text-[11px] tracking-wider text-stone-500 uppercase">
+            <thead className="text-xs text-stone-500 ">
               <tr>
                 <th className="pb-1 font-semibold">Hasta (gramos)</th>
                 <th className="pb-1 font-semibold">Precio (ARS)</th>

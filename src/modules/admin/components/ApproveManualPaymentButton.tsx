@@ -47,7 +47,7 @@ export function ApproveManualPaymentButton({
         type="button"
         onClick={handleApprove}
         disabled={isPending}
-        className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-xs font-semibold tracking-wider text-white uppercase shadow-2xs transition-colors hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex items-center gap-2 rounded-full bg-emerald-700 px-4 py-2.5 text-[13px] font-semibold text-paper shadow-2xs transition-colors hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isPending ? (
           <>

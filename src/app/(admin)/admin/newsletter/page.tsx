@@ -29,12 +29,12 @@ async function NewsletterContent() {
         {stats.map((stat) => (
           <div
             key={stat.label}
-            className="rounded-xl border border-stone-200 bg-white p-5 shadow-2xs"
+            className="rounded-2xl border border-stone-200 bg-white p-5 shadow-2xs"
           >
-            <p className="text-[11px] font-semibold tracking-wider text-stone-500 uppercase">
+            <p className="text-xs font-semibold text-stone-500 ">
               {stat.label}
             </p>
-            <p className="mt-2 text-3xl font-semibold text-stone-900">
+            <p className="mt-2 text-3xl font-semibold text-ink">
               {stat.value.toLocaleString("es-AR")}
             </p>
           </div>
@@ -44,7 +44,7 @@ async function NewsletterContent() {
       <AdminCard>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-sm font-semibold tracking-wide text-stone-900 uppercase">
+            <h2 className="eyebrow text-chocolate">
               Suscriptoras
             </h2>
             <p className="mt-1 text-xs text-stone-500">
@@ -65,7 +65,7 @@ async function NewsletterContent() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="text-[11px] tracking-wider text-stone-500 uppercase">
+              <thead className="text-xs text-stone-500 ">
                 <tr>
                   <th className="py-2 pr-4 font-semibold">Email</th>
                   <th className="py-2 pr-4 font-semibold">Suscripción</th>
@@ -75,7 +75,7 @@ async function NewsletterContent() {
               <tbody className="divide-y divide-stone-100">
                 {overview.subscribers.map((subscriber) => (
                   <tr key={subscriber.id}>
-                    <td className="py-2.5 pr-4 text-stone-900">{subscriber.email}</td>
+                    <td className="py-2.5 pr-4 text-ink">{subscriber.email}</td>
                     <td className="py-2.5 pr-4 text-stone-600">
                       {dateFormatter.format(new Date(subscriber.consentAt))}
                     </td>

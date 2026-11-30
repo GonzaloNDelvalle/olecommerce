@@ -278,7 +278,7 @@ export function SiteContentForm({
           href="/"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-xs text-stone-500 hover:text-stone-900"
+          className="inline-flex items-center gap-1.5 text-xs text-stone-500 hover:text-ink"
         >
           Ver la tienda <ExternalLink className="h-3.5 w-3.5" />
         </a>

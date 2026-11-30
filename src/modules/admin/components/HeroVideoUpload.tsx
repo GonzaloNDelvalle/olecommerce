@@ -114,7 +114,7 @@ export function HeroVideoUpload({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={isUploading}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-stone-300 px-4 py-5 text-xs text-stone-600 hover:border-stone-900"
+          className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-stone-300 px-4 py-5 text-xs text-stone-600 hover:border-chocolate"
         >
           {isUploading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
