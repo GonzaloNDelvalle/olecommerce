@@ -158,6 +158,14 @@ export async function processCheckoutOrder(
     };
   }
 
+  // Efectivo: solo retirando en el local (el método ya se validó contra deliveryType)
+  if (customer.paymentMethod === "CASH" && shippingMethod.type !== "PICKUP") {
+    return {
+      success: false,
+      error: "El pago en efectivo es solo para retiro en el local.",
+    };
+  }
+
   try {
     const txResult = await db.$transaction(async (tx) => {
       const variantIds = items.map((i) => i.variantId);
@@ -313,10 +321,12 @@ export async function processCheckoutOrder(
       }
 
       const isBankTransfer = customer.paymentMethod === "BANK_TRANSFER";
+      const isCash = customer.paymentMethod === "CASH";
+      // Efectivo y transferencia comparten el mismo descuento
       const { discountAmount, shippingCost, totalAmount } = computeOrderTotals({
         subtotal: calculatedSubtotal,
         shippingCost: quote.cost,
-        isBankTransfer,
+        isBankTransfer: isBankTransfer || (isCash && settings.bankTransferEnabled),
         bankTransferDiscountPercentage: settings.bankTransferDiscountPercentage,
       });
 
@@ -356,12 +366,14 @@ export async function processCheckoutOrder(
           },
           payment: {
             create: {
-              provider: isBankTransfer
-                ? PaymentProvider.BANK_TRANSFER
-                : PaymentProvider.MERCADOPAGO,
+              provider: isCash
+                ? PaymentProvider.CASH
+                : isBankTransfer
+                  ? PaymentProvider.BANK_TRANSFER
+                  : PaymentProvider.MERCADOPAGO,
               status: PaymentStatus.PENDING,
-              paymentMethod: isBankTransfer ? "bank_transfer" : null,
-              paymentType: isBankTransfer ? "bank_transfer" : null,
+              paymentMethod: isCash ? "cash" : isBankTransfer ? "bank_transfer" : null,
+              paymentType: isCash ? "cash" : isBankTransfer ? "bank_transfer" : null,
               transactionAmount: totalAmount,
             },
           },
@@ -390,7 +402,7 @@ export async function processCheckoutOrder(
     // 6. Resolver URL de redirección según el medio de pago seleccionado.
     //    Email transaccional "Orden Confirmada" (incluye CBU si es por transferencia):
     //    se envía fuera de la transacción y nunca interrumpe el checkout si falla.
-    if (customer.paymentMethod === "BANK_TRANSFER") {
+    if (customer.paymentMethod === "BANK_TRANSFER" || customer.paymentMethod === "CASH") {
       await sendOrderConfirmedEmail(txResult.orderId);
       return {
         success: true,
@@ -399,7 +411,7 @@ export async function processCheckoutOrder(
         subtotal: txResult.subtotal,
         discountAmount: txResult.discountAmount,
         totalAmount: txResult.totalAmount,
-        paymentMethod: "BANK_TRANSFER",
+        paymentMethod: customer.paymentMethod,
         redirectUrl: `/checkout/confirmacion/${txResult.orderId}`,
       };
     }

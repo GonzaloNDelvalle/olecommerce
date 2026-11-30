@@ -25,6 +25,7 @@ export const RATE_LIMITS = {
   revocationPerEmail: { scope: "revocation-email", max: 3, windowSeconds: 24 * 60 * 60 },
   // Cotización de envío: la pantalla consulta al cambiar el CP o el carrito (con debounce)
   shippingQuote: { scope: "shipping-quote", max: 60, windowSeconds: 10 * 60 },
+  installments: { scope: "installments", max: 60, windowSeconds: 10 * 60 },
   paymentRetry: { scope: "payment-retry", max: 10, windowSeconds: 10 * 60 },
 } satisfies Record<string, RateLimitRule>;
 

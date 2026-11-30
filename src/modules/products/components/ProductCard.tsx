@@ -109,7 +109,7 @@ export function ProductCard({ product, priority = false, sizes, transferDiscount
         </p>
         {transferPrice !== null && (
           <p className="tabular text-[13px] font-semibold text-olive-deep">
-            {formatARS(transferPrice)} <span className="font-normal">con transferencia</span>
+            {formatARS(transferPrice)} <span className="font-normal">efectivo / transf.</span>
           </p>
         )}
         <p className="text-[13px] text-stone-600">

@@ -90,6 +90,7 @@ export const TEXT_DEFINITIONS = {
   ),
 
   "product.related.title": short(PRODUCT, "Título de relacionados", "Completá el look"),
+  "product.freeShipping": short(PRODUCT, "Envío gratis ({monto} = compra mínima)", "Envío gratis en compras desde {monto}", 100),
   "product.perk1.title": short(PRODUCT, "Recuadro 1: título", "Envíos", 30),
   "product.perk1.text": short(PRODUCT, "Recuadro 1: texto", "a todo el país", 60),
   "product.perk2.title": short(PRODUCT, "Recuadro 2: título", "Cambios", 30),
@@ -157,7 +158,7 @@ export const TEXT_DEFINITIONS = {
   "faq.5.a": long(
     FAQ,
     "Respuesta 5",
-    "Cada producto tiene su guía de talles en la ficha. Si seguís con dudas, escribinos con tu altura y talle habitual y te recomendamos."
+    "Cada producto tiene sus medidas en la ficha, en el desplegable «Medidas». Si seguís con dudas, escribinos con tu altura y talle habitual y te recomendamos."
   ),
   "faq.6.q": short(FAQ, "Pregunta 6", "¿Puedo cambiar o devolver una prenda?", 120),
   "faq.6.a": long(

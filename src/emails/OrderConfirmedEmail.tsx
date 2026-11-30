@@ -27,7 +27,20 @@ function BankTransferDetails({ order }: { order: EmailOrderData }) {
           {bank.supportEmail}
         </Link>
         {bank.whatsappNumber ? ` o por WhatsApp al ${bank.whatsappNumber}` : ""}.
-        Reservamos tus prendas por {order.transferReservationHours} hs.
+        Reservamos tus prendas por {order.transferReservationHours} hs hábiles.
+      </Text>
+    </InfoPanel>
+  );
+}
+
+function CashDetails({ order }: { order: EmailOrderData }) {
+  return (
+    <InfoPanel title="Pago en efectivo al retirar">
+      <Text style={{ margin: "10px 0 0", fontSize: "13px", lineHeight: 1.7, color: colors.body }}>
+        Acercate al local y aboná{" "}
+        <strong style={strongStyle}>{formatArs(order.totalAmount)}</strong> en efectivo indicando la orden{" "}
+        <strong style={strongStyle}>#{order.orderNumber}</strong>. La dirección figura abajo. Reservamos tus
+        prendas por {order.transferReservationHours} hs hábiles.
       </Text>
     </InfoPanel>
   );
@@ -43,7 +56,9 @@ export default function OrderConfirmedEmail({ order }: { order: EmailOrderData }
       preview={
         order.isBankTransfer
           ? `Tu pedido #${order.orderNumber} está reservado. Te dejamos los datos para transferir.`
-          : `Recibimos tu pedido #${order.orderNumber}.`
+          : order.isCash
+            ? `Tu pedido #${order.orderNumber} está reservado. Pagás en efectivo al retirarlo.`
+            : `Recibimos tu pedido #${order.orderNumber}.`
       }
       eyebrow={`Orden #${order.orderNumber}`}
       title="Orden Confirmada"
@@ -54,9 +69,12 @@ export default function OrderConfirmedEmail({ order }: { order: EmailOrderData }
         <strong style={strongStyle}>#{order.orderNumber}</strong>.{" "}
         {order.isBankTransfer
           ? "Para confirmarlo, solo resta realizar la transferencia bancaria con los datos que encontrás más abajo."
-          : "Apenas Mercado Pago confirme el pago, comenzaremos a preparar tus prendas."}
+          : order.isCash
+            ? "Para confirmarlo, solo resta abonarlo en efectivo al retirarlo en el local."
+            : "Apenas Mercado Pago confirme el pago, comenzaremos a preparar tus prendas."}
       </Text>
       {order.isBankTransfer && <BankTransferDetails order={order} />}
+      {order.isCash && <CashDetails order={order} />}
       <OrderSummary order={order} />
       <DeliveryAddress order={order} />
       <EmailButton href={`${getAppUrl()}/mi-cuenta`} label="Ver mi pedido" />

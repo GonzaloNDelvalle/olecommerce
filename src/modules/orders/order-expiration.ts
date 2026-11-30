@@ -5,6 +5,7 @@ import {
   PaymentStatus,
 } from "@prisma/client";
 import { releaseReservedStock } from "@/modules/orders/inventory";
+import { addBusinessHours } from "@/modules/orders/business-hours";
 import { revalidateStockForVariants } from "@/lib/cache-tags";
 
 /**
@@ -14,7 +15,8 @@ import { revalidateStockForVariants } from "@/lib/cache-tags";
  *   altura no hay un pago en curso, la orden se cancela. Si hay un pago en
  *   efectivo pendiente (Rapipago / Pago Fácil), se espera hasta
  *   MP_CASH_TTL_HOURS, que coincide con el vencimiento del cupón.
- * - Transferencia: se cancela a las BANK_TRANSFER_TTL_HOURS.
+ * - Transferencia y efectivo en el local: se cancelan a las
+ *   BANK_TRANSFER_TTL_HOURS horas hábiles (lunes a viernes).
  *
  * Si un pago llega después del vencimiento, el webhook (o la acreditación
  * manual desde el panel) reactiva la orden siempre que haya stock disponible.
@@ -26,9 +28,10 @@ function hoursFromEnv(name: string, fallback: number): number {
 
 export const MP_CHECKOUT_TTL_HOURS = hoursFromEnv("MP_CHECKOUT_TTL_HOURS", 24);
 export const MP_CASH_TTL_HOURS = hoursFromEnv("MP_CASH_TTL_HOURS", 72);
+/** Horas HÁBILES de reserva para transferencia y efectivo. */
 export const BANK_TRANSFER_TTL_HOURS = hoursFromEnv(
   "BANK_TRANSFER_TTL_HOURS",
-  72
+  24
 );
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -55,10 +58,10 @@ export async function expireStalePendingOrders(): Promise<ExpireOrdersResult> {
     where: {
       status: OrderStatus.PENDING,
       OR: [
-        // Transferencias sin acreditar
+        // Transferencias y efectivo sin acreditar (las horas hábiles se verifican abajo)
         {
           createdAt: { lt: hoursAgo(BANK_TRANSFER_TTL_HOURS) },
-          payment: { provider: PaymentProvider.BANK_TRANSFER },
+          payment: { provider: { in: [PaymentProvider.BANK_TRANSFER, PaymentProvider.CASH] } },
         },
         // Mercado Pago: link vencido sin pago en curso
         {
@@ -87,7 +90,7 @@ export async function expireStalePendingOrders(): Promise<ExpireOrdersResult> {
         },
       ],
     },
-    select: { id: true, orderNumber: true },
+    select: { id: true, orderNumber: true, createdAt: true, payment: { select: { provider: true } } },
     orderBy: { createdAt: "asc" },
     take: 200,
   });
@@ -95,7 +98,13 @@ export async function expireStalePendingOrders(): Promise<ExpireOrdersResult> {
   const result: ExpireOrdersResult = { cancelled: [], failed: [] };
   const releasedVariantIds = new Set<string>();
 
-  for (const candidate of candidates) {
+  const now = new Date();
+  const expired = candidates.filter((candidate) => {
+    if (candidate.payment?.provider === PaymentProvider.MERCADOPAGO) return true;
+    return addBusinessHours(candidate.createdAt, BANK_TRANSFER_TTL_HOURS) <= now;
+  });
+
+  for (const candidate of expired) {
     try {
       const cancelled = await db.$transaction(async (tx) => {
         const claimed = await tx.order.updateMany({

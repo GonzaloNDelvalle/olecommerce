@@ -67,6 +67,7 @@ function EditProductForm() {
       status: "ACTIVE",
       composition: "",
       careGuide: "",
+      measurements: "",
       galleryUrls: [{ url: "" }],
       variants: [
         {
@@ -145,6 +146,7 @@ function EditProductForm() {
           status: productData.status,
           composition: productData.composition,
           careGuide: productData.careGuide,
+          measurements: productData.measurements,
           galleryUrls:
             productData.galleryUrls.length > 0
               ? productData.galleryUrls
@@ -501,6 +503,20 @@ function EditProductForm() {
                 {errors.description.message}
               </p>
             )}
+          </div>
+
+          <div className="sm:col-span-2">
+            <label htmlFor="measurements" className="block text-xs font-medium text-stone-700">
+              Medidas (se muestran en un desplegable en la ficha)
+            </label>
+            <textarea
+              id="measurements"
+              rows={4}
+              maxLength={2000}
+              placeholder={"Talle único\nLargo: 62 cm\nBusto: 96 cm"}
+              {...register("measurements")}
+              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
+            />
           </div>
 
           <div className="sm:col-span-6">

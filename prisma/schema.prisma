@@ -191,6 +191,8 @@ model Product {
   slug         String  @unique @db.VarChar(220)
   description  String  @db.Text
   careGuide    String? @map("care_guide") @db.Text
+  /// Medidas de la prenda, escritas a mano por producto
+  measurements String? @db.Text
   composition  String? @db.VarChar(255)
   sizeGuideUrl String? @map("size_guide_url") // Imagen o link a la guía de talles
 
@@ -309,6 +311,7 @@ enum OrderStatus {
 enum PaymentProvider {
   MERCADOPAGO
   BANK_TRANSFER // Muy común en indumentaria en Argentina (ej. 15% OFF por transferencia)
+  CASH // Efectivo al retirar en el local (mismo descuento y reserva que la transferencia)
 }
 
 // Estados alineados con la nomenclatura oficial de la API de MercadoPago

@@ -101,6 +101,8 @@ export interface ProductDetailDTO {
   slug: string;
   description: string;
   careGuide: string | null;
+  /** Medidas de la prenda, escritas a mano. */
+  measurements: string | null;
   composition: string | null;
   sizeGuideUrl: string | null;
   basePrice: number;

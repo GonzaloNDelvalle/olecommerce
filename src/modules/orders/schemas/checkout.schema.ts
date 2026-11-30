@@ -30,6 +30,7 @@ export const ARGENTINA_PROVINCES = [
 export const checkoutPaymentMethodSchema = z.enum([
   "MERCADOPAGO",
   "BANK_TRANSFER",
+  "CASH",
 ]);
 
 export type CheckoutPaymentMethod = z.infer<typeof checkoutPaymentMethodSchema>;
@@ -84,6 +85,13 @@ export const checkoutFormSchema = z
     paymentMethod: checkoutPaymentMethodSchema,
   })
   .superRefine((data, ctx) => {
+    if (data.paymentMethod === "CASH" && data.deliveryType !== "PICKUP") {
+      ctx.addIssue({
+        code: "custom",
+        path: ["paymentMethod"],
+        message: "El pago en efectivo es solo para retiro en el local",
+      });
+    }
     if (data.deliveryType !== "HOME_DELIVERY") return;
 
     const requireField = (

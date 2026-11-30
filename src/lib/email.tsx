@@ -129,6 +129,7 @@ async function loadOrderForEmail(
     customerFirstName: order.user.firstName,
     customerEmail: order.user.email,
     isBankTransfer: order.payment?.provider === "BANK_TRANSFER",
+    isCash: order.payment?.provider === "CASH",
     subtotal: Number(order.subtotal),
     discountAmount: Number(order.discountAmount),
     shippingCost: Number(order.shippingCost),

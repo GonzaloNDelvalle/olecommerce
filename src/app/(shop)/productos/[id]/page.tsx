@@ -9,7 +9,7 @@ import { Breadcrumbs } from "@/components/shop/Breadcrumbs";
 import { getSiteTexts } from "@/modules/content/site-texts";
 import { RevealLines } from "@/components/motion/RevealLines";
 import { categoryHref, productHref } from "@/modules/products/urls";
-import { getStoreSettings, isBankTransferAvailable } from "@/modules/settings/store-settings";
+import { getActiveShippingMethods, getStoreSettings, isBankTransferAvailable } from "@/modules/settings/store-settings";
 import { JsonLd } from "@/modules/seo/json-ld";
 import { buttonVariants } from "@/components/ui/button";
 import { formatARS } from "@/lib/format";
@@ -119,7 +119,7 @@ async function RelatedProducts({ product }: { product: ProductDetailDTO }) {
   return (
     <section aria-labelledby="related-title" className="pt-24 pb-8 lg:pt-28">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <RevealLines id="related-title" lines={[texts["product.related.title"]]} className="display text-[clamp(36px,4vw,48px)] text-ink" />
+        <RevealLines id="related-title" lines={[texts["product.related.title"]]} className="display text-[clamp(32px,4vw,60px)] text-ink" />
         <Link href={categoryHref(product.category.slug)} className={buttonVariants({ variant: "secondary", size: "md" })}>
           Más {product.category.name.toLowerCase()}
         </Link>
@@ -137,11 +137,15 @@ async function RelatedProducts({ product }: { product: ProductDetailDTO }) {
 
 async function ProductDetailContent({ paramsPromise }: { paramsPromise: Promise<{ id: string }> }) {
   const { id } = await paramsPromise;
-  const [product, settings, texts] = await Promise.all([
+  const [product, settings, texts, shippingMethods] = await Promise.all([
     getProductByIdOrSlug(id),
     getStoreSettings(),
     getSiteTexts(),
+    getActiveShippingMethods(),
   ]);
+  const thresholds = shippingMethods.flatMap((method) =>
+    method.type === "HOME_DELIVERY" && method.freeShippingThreshold !== null ? [method.freeShippingThreshold] : []
+  );
   if (!product) notFound();
 
   const transferDiscount = isBankTransferAvailable(settings) ? settings.bankTransferDiscountPercentage : 0;
@@ -158,7 +162,12 @@ async function ProductDetailContent({ paramsPromise }: { paramsPromise: Promise<
           ]}
         />
       </div>
-      <ProductView product={product} transferDiscount={transferDiscount} installments={3} texts={texts} />
+      <ProductView product={product} transferDiscount={transferDiscount} installments={3}
+        texts={texts}
+        freeShippingThreshold={thresholds.length ? Math.min(...thresholds) : null}
+        transferEnabled={isBankTransferAvailable(settings)}
+        storeAddress={texts["footer.address"] || settings.showroomAddress || ""}
+      />
       <Suspense fallback={null}>
         <RelatedProducts product={product} />
       </Suspense>

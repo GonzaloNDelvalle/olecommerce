@@ -155,6 +155,10 @@ export function CheckoutForm({
   const isHomeDelivery = selectedMethod?.type !== "PICKUP";
 
   function selectShippingMethod(method: ShippingRule) {
+    // El efectivo es solo para retiro: al pasar a envío se vuelve a Mercado Pago
+    if (method.type !== "PICKUP" && selectedPaymentMethod === "CASH") {
+      setValue("paymentMethod", "MERCADOPAGO", { shouldValidate: true });
+    }
     setValue("shippingMethodId", method.id, { shouldValidate: true });
     setValue("deliveryType", method.type, { shouldValidate: false });
   }
@@ -167,6 +171,9 @@ export function CheckoutForm({
     );
     if (stillAvailable) return;
     const next = shippingMethods.find((m) => isShippingAvailableFor(m, province));
+    if (next?.type !== "PICKUP" && selectedPaymentMethod === "CASH") {
+      setValue("paymentMethod", "MERCADOPAGO", { shouldValidate: true });
+    }
     setValue("shippingMethodId", next?.id ?? "", { shouldValidate: true });
     setValue("deliveryType", next?.type ?? "HOME_DELIVERY");
   }
@@ -195,7 +202,7 @@ export function CheckoutForm({
     setIsRedirecting(true);
     clearCart();
 
-    if (response.paymentMethod === "BANK_TRANSFER") {
+    if (response.paymentMethod === "BANK_TRANSFER" || response.paymentMethod === "CASH") {
       router.push(response.redirectUrl);
       return;
     }
@@ -241,7 +248,10 @@ export function CheckoutForm({
 
   const subtotal = getSubtotal();
   const subtotalForShipping = subtotal;
-  const isBankTransfer = selectedPaymentMethod === "BANK_TRANSFER";
+  const isCash = selectedPaymentMethod === "CASH";
+  const cashAvailable = selectedMethod?.type === "PICKUP";
+  // Transferencia y efectivo comparten el descuento
+  const isBankTransfer = selectedPaymentMethod === "BANK_TRANSFER" || (isCash && bankTransfer.enabled);
   const selectedQuote = selectedMethod ? quoteFor(selectedMethod, subtotal) : null;
   const shippingCost = selectedQuote?.available ? selectedQuote.cost : 0;
   const totals = computeOrderTotals({
@@ -647,6 +657,36 @@ export function CheckoutForm({
               </button>
               )}
 
+              {/* Efectivo: solo retirando en el local */}
+              <button
+                type="button"
+                disabled={!cashAvailable}
+                aria-pressed={isCash}
+                onClick={() => setValue("paymentMethod", "CASH", { shouldValidate: true })}
+                className={`flex cursor-pointer flex-col justify-between rounded-xl border p-4 text-left transition-[border-color,box-shadow] duration-150 disabled:cursor-not-allowed disabled:opacity-50 sm:order-last ${
+                  isCash
+                    ? "border-ink bg-white shadow-[0_0_0_1px_var(--color-ink)]"
+                    : "border-stone-200 bg-white enabled:hover:border-stone-400"
+                }`}
+              >
+                <div className="flex w-full items-start justify-between gap-2">
+                  <div>
+                    <span className="block text-[15px] font-semibold text-ink">Efectivo en el local</span>
+                    {bankTransfer.enabled && bankTransfer.discountPercentage > 0 && (
+                      <span className="mt-1.5 inline-block border border-chocolate/40 bg-chocolate/10 px-2 py-0.5 text-xs font-medium tracking-[0.18em] text-chocolate uppercase">
+                        {bankTransfer.discountPercentage}% OFF Adicional
+                      </span>
+                    )}
+                  </div>
+                  {isCash && <Check className="h-4 w-4 shrink-0 text-ink" strokeWidth={1.6} />}
+                </div>
+                <p className="mt-4 font-sans text-xs font-normal leading-relaxed text-stone-500">
+                  {cashAvailable
+                    ? "Pagás al retirar. Reservamos tus prendas por 24 hs hábiles."
+                    : "Disponible eligiendo retiro en el local como método de entrega."}
+                </p>
+              </button>
+
               {/* Opción 2: Mercado Pago */}
               <button
                 type="button"
@@ -741,7 +781,7 @@ export function CheckoutForm({
               {isBankTransfer && transferDiscountAmount > 0 && (
                 <div className="flex justify-between text-chocolate">
                   <span className="">
-                    Ahorro Transferencia ({bankTransfer.discountPercentage}%
+                    Ahorro {isCash ? "Efectivo" : "Transferencia"} ({bankTransfer.discountPercentage}%
                     OFF)
                   </span>
                   <span className="text-sm font-normal">
@@ -788,6 +828,8 @@ export function CheckoutForm({
                 </>
               ) : selectedPaymentMethod === "MERCADOPAGO" ? (
                 "Pagar con Mercado Pago"
+              ) : selectedPaymentMethod === "CASH" ? (
+                "Confirmar pedido en efectivo"
               ) : (
                 "Confirmar Pedido por Transferencia"
               )}

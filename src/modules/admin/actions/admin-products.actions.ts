@@ -63,6 +63,7 @@ export interface AdminEditableProductDTO {
   status: "DRAFT" | "ACTIVE" | "ARCHIVED";
   composition: string;
   careGuide: string;
+  measurements: string;
   galleryUrls: { url: string }[];
   variants: {
     id: string;
@@ -279,6 +280,7 @@ export async function getAdminProductById(
     status: product.status,
     composition: product.composition ?? "",
     careGuide: product.careGuide ?? "",
+    measurements: product.measurements ?? "",
     galleryUrls:
       product.images.length > 0
         ? product.images.map((img) => ({ url: img.url }))
@@ -386,6 +388,7 @@ export async function createAdminProduct(
           status: data.status as ProductStatus,
           composition: data.composition || null,
           careGuide: data.careGuide || null,
+          measurements: data.measurements || null,
           variants: {
             create: data.variants.map((variant, idx) => ({
               sizeId: variant.sizeId,
@@ -528,6 +531,7 @@ export async function updateAdminProduct(
           status: data.status as ProductStatus,
           composition: data.composition || null,
           careGuide: data.careGuide || null,
+          measurements: data.measurements || null,
         },
       });
 

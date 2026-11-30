@@ -139,6 +139,7 @@ async function CustomerAccountContent() {
                 EDITORIAL_STATUS_CONFIG.PENDING;
               const isBankTransfer =
                 order.payment?.provider === "BANK_TRANSFER";
+              const isCash = order.payment?.provider === "CASH";
               const isShipped = order.status === "SHIPPED";
               const trackingUrl = resolveCarrierTrackingUrl(
                 order.carrier,
@@ -176,9 +177,11 @@ async function CustomerAccountContent() {
                           Medio de pago
                         </p>
                         <p className="mt-0.5 font-sans text-xs font-normal text-stone-700">
-                          {isBankTransfer
-                            ? "Transferencia Bancaria"
-                            : "Mercado Pago"}
+                          {isCash
+                            ? "Efectivo en el local"
+                            : isBankTransfer
+                              ? "Transferencia Bancaria"
+                              : "Mercado Pago"}
                         </p>
                       </div>
 
@@ -252,6 +255,20 @@ async function CustomerAccountContent() {
                     </div>
                   )}
 
+                  {order.status === "PENDING" && isCash && (
+                    <div className="mt-5 flex flex-col justify-between gap-4 border border-stone-200 bg-paper p-4 sm:flex-row sm:items-center">
+                      <p className="font-sans text-xs font-normal text-stone-600">
+                        Orden pendiente de pago en efectivo: abonala al retirarla en el local.
+                      </p>
+                      <Link
+                        href={`/checkout/confirmacion/${order.id}`}
+                        className="pressable inline-flex h-11 shrink-0 items-center justify-center rounded-full border border-ink bg-white px-5 text-sm font-semibold text-ink hover:bg-ink hover:text-paper"
+                      >
+                        Ver datos del local
+                      </Link>
+                    </div>
+                  )}
+
                   {/* MINIATURAS DE PRENDAS COMPRADAS */}
                   <div className="mt-5">
                     <p className="mb-3 eyebrow text-stone-600">
@@ -296,7 +313,7 @@ async function CustomerAccountContent() {
                   <div className="mt-5 flex items-center justify-between border-t border-stone-100 pt-4">
                     <span className="font-sans text-xs font-normal text-stone-500">
                       {order.discountAmount > 0
-                        ? `Incluye descuento por transferencia (-${arsFormatter.format(order.discountAmount)})`
+                        ? `Incluye descuento por ${isCash ? "efectivo" : "transferencia"} (-${arsFormatter.format(order.discountAmount)})`
                         : "Comprobante digital disponible"}
                     </span>
                     <Link

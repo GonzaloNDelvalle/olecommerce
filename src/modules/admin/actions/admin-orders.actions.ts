@@ -358,10 +358,13 @@ export async function approveManualOrderPayment(
 
       // 3. Registrar / actualizar el registro de Payment como APPROVED (Transferencia / Efectivo)
       const now = new Date();
+      const current = await tx.payment.findUnique({ where: { orderId }, select: { provider: true } });
+      const manualProvider =
+        current?.provider === PaymentProvider.CASH ? PaymentProvider.CASH : PaymentProvider.BANK_TRANSFER;
       await tx.payment.upsert({
         where: { orderId },
         update: {
-          provider: PaymentProvider.BANK_TRANSFER,
+          provider: manualProvider,
           status: PaymentStatus.APPROVED,
           paymentMethod: "transferencia_efectivo",
           paymentType: "manual_validation",

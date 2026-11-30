@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import {
+import { MapPin,
   Check,
   Clock,
   Landmark,
@@ -10,6 +10,7 @@ import {
   Mail,
   ShieldCheck,
 } from "lucide-react";
+import { getSiteTexts } from "@/modules/content/site-texts";
 import { getConfirmationOrderDetails } from "@/modules/orders/order-details";
 import { PurchaseTracker } from "@/components/analytics/PurchaseTracker";
 import { getStoreSettings } from "@/modules/settings/store-settings";
@@ -57,6 +58,10 @@ async function OrderConfirmationContent({
   }
 
   const isBankTransfer = order.paymentProvider === PaymentProvider.BANK_TRANSFER;
+  const isCash = order.paymentProvider === PaymentProvider.CASH;
+  const texts = await getSiteTexts();
+  const storeAddress = texts["footer.address"] || store.showroomAddress;
+  const mapUrl = texts["footer.addressUrl"].startsWith("https://") ? texts["footer.addressUrl"] : null;
   const isPaid =
     order.status === OrderStatus.PAID ||
     order.paymentStatus === PaymentStatus.APPROVED;
@@ -99,7 +104,7 @@ async function OrderConfirmationContent({
         </header>
 
         {/* Conversión: pago acreditado o pedido por transferencia confirmado */}
-        {(isPaid || isBankTransfer) && (
+        {(isPaid || isBankTransfer || isCash) && (
           <PurchaseTracker
             orderId={order.id}
             orderNumber={order.orderNumber}
@@ -138,7 +143,12 @@ async function OrderConfirmationContent({
                 Reserva de Prendas Exitosa
               </h2>
               <p className="font-sans text-xs font-normal tracking-wide text-stone-600 mt-2 max-w-md">
-                Hola {order.customerName}, reservamos tu stock por 24 hs hábiles. Para completar tu orden, realizá la transferencia por el monto exacto detallado a continuación.
+                Hola {order.customerName}, reservamos tu stock por 24 hs hábiles.{" "}
+                {isCash
+                  ? "Para completar tu orden, acercate al local y aboná el total en efectivo al retirarla."
+                  : isBankTransfer
+                    ? "Para completar tu orden, realizá la transferencia por el monto exacto detallado a continuación."
+                    : "Estamos esperando la confirmación de tu pago."}
               </p>
             </div>
           )}
@@ -233,6 +243,32 @@ async function OrderConfirmationContent({
           </section>
         )}
 
+        {/* Efectivo: dónde retirar y pagar */}
+        {isCash && !isPaid && (
+          <section className="py-8 border-b border-stone-200">
+            <h3 className="font-sans text-base font-semibold text-ink mb-3">Pagá y retirá en el local</h3>
+            <p className="flex items-start gap-2 text-sm text-stone-700">
+              <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <span>{storeAddress}</span>
+            </p>
+            <p className="mt-2 text-sm text-stone-700">
+              Total a abonar en efectivo:{" "}
+              <strong className="tabular text-ink">{arsFormatter.format(order.totalAmount)}</strong> · Orden #
+              {order.orderNumber}
+            </p>
+            {mapUrl && (
+              <a
+                href={mapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pressable mt-5 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-ink px-6 text-sm font-semibold text-paper hover:bg-espresso"
+              >
+                Cómo llegar
+              </a>
+            )}
+          </section>
+        )}
+
         {/* Desglose Compacto del Pedido */}
         <section className="py-8 border-b border-stone-200">
           <h3 className="font-sans text-base font-semibold text-ink mb-5">
@@ -289,7 +325,7 @@ async function OrderConfirmationContent({
             {order.discountAmount > 0 && (
               <div className="flex justify-between text-chocolate">
                 <span className="text-sm">
-                  Descuento Transferencia ({store.bankTransferDiscountPercentage}% OFF)
+                  Descuento {isCash ? "Efectivo" : "Transferencia"} ({store.bankTransferDiscountPercentage}% OFF)
                 </span>
                 <span className="font-medium">-{arsFormatter.format(order.discountAmount)}</span>
               </div>
@@ -304,7 +340,7 @@ async function OrderConfirmationContent({
 
             <div className="flex justify-between items-baseline pt-3 border-t border-stone-200 text-ink">
               <span className="text-base font-semibold">
-                Total {isPaid ? "Abonado" : "a Transferir"}
+                Total {isPaid ? "Abonado" : isCash ? "a pagar en efectivo" : isBankTransfer ? "a Transferir" : "a pagar"}
               </span>
               <span className="font-sans text-xl font-normal tracking-tight text-ink">
                 {arsFormatter.format(order.totalAmount)}

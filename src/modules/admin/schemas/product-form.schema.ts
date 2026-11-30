@@ -63,6 +63,7 @@ export const createProductFormSchema = z
     status: z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]),
     composition: z.string().trim().max(255).optional().or(z.literal("")),
     careGuide: z.string().trim().optional().or(z.literal("")),
+    measurements: z.string().trim().max(2000, "Las medidas admiten hasta 2000 caracteres").optional().or(z.literal("")),
     galleryUrls: z.array(productGalleryImageInputSchema),
     variants: z
       .array(productVariantInputSchema)

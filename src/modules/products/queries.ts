@@ -370,6 +370,7 @@ export async function getProductByIdOrSlug(
     slug: product.slug,
     description: product.description,
     careGuide: product.careGuide,
+    measurements: product.measurements,
     composition: product.composition,
     sizeGuideUrl: product.sizeGuideUrl,
     basePrice: Number(product.basePrice),

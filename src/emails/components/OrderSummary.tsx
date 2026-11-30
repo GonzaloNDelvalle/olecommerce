@@ -105,7 +105,7 @@ export function OrderSummary({ order }: { order: EmailOrderData }) {
         <SummaryRow label="Subtotal" value={formatArs(order.subtotal)} />
         {order.discountAmount > 0 && (
           <SummaryRow
-            label="Descuento por Transferencia"
+            label={order.isCash ? "Descuento por Efectivo" : "Descuento por Transferencia"}
             value={`-${formatArs(order.discountAmount)}`}
           />
         )}

@@ -25,6 +25,8 @@ export interface EmailOrderData {
   customerFirstName: string;
   customerEmail: string;
   isBankTransfer: boolean;
+  /** Efectivo al retirar en el local. */
+  isCash?: boolean;
   subtotal: number;
   discountAmount: number;
   shippingCost: number;
@@ -83,5 +85,5 @@ export const PREVIEW_ORDER: EmailOrderData = {
     bankCbu: "0070099320000048192014",
     bankAlias: "OLE.TIENDA.OFICIAL",
   },
-  transferReservationHours: 72,
+  transferReservationHours: 24,
 };

@@ -216,7 +216,7 @@ async function OrderDetailContent({
         {/* 3. Información Financiera y Pasarela de Pago */}
         <section className="rounded-xl border border-stone-200 bg-white p-6 shadow-2xs">
           <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-stone-900 uppercase">
-            {order.payment?.provider === "BANK_TRANSFER" ? (
+            {order.payment?.provider !== "MERCADOPAGO" ? (
               <Landmark className="h-4 w-4 text-stone-500" />
             ) : (
               <CreditCard className="h-4 w-4 text-stone-500" />
@@ -229,9 +229,11 @@ async function OrderDetailContent({
               <div>
                 <dt className="text-xs text-stone-400">Canal / Proveedor</dt>
                 <dd className="font-semibold text-stone-900">
-                  {order.payment.provider === "BANK_TRANSFER"
-                    ? "Transferencia / Efectivo (Validación Manual)"
-                    : "MercadoPago Checkout Pro"}
+                  {order.payment.provider === "CASH"
+                    ? "Efectivo en el local (Validación Manual)"
+                    : order.payment.provider === "BANK_TRANSFER"
+                      ? "Transferencia (Validación Manual)"
+                      : "MercadoPago Checkout Pro"}
                 </dd>
               </div>
               <div>

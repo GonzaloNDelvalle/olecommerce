@@ -1,24 +1,18 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, Minus, Plus, Ruler } from "lucide-react";
+import { Check, ChevronDown, Minus, Plus, Ruler, Truck } from "lucide-react";
 import { trackAddToCart } from "@/lib/analytics";
 import type { ProductDetailDTO } from "@/modules/products/types";
-import { textLines, type SiteTexts } from "@/modules/content/texts";
+import { fillText, textLines, type SiteTexts } from "@/modules/content/texts";
 import { useCartStore } from "@/store/cart.store";
 import { ProductGallery, type GalleryImage } from "@/modules/products/components/ProductGallery";
 import { ShippingCalculator } from "@/modules/products/components/ShippingCalculator";
+import { PaymentMethodsDialog } from "@/modules/products/components/PaymentMethodsDialog";
 import { buttonVariants } from "@/components/ui/button";
 import { formatARS } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
-const REFERENCE_SIZE_TABLE = [
-  { size: "XS", bust: "82 – 85", waist: "62 – 65", hip: "88 – 91" },
-  { size: "S", bust: "86 – 89", waist: "66 – 69", hip: "92 – 95" },
-  { size: "M", bust: "90 – 94", waist: "70 – 74", hip: "96 – 100" },
-  { size: "L", bust: "95 – 99", waist: "75 – 79", hip: "101 – 105" },
-  { size: "XL", bust: "100 – 105", waist: "80 – 85", hip: "106 – 111" },
-];
 
 /** Pocas unidades: avisamos para ayudar a decidir, sin inventar urgencia. */
 const LOW_STOCK = 3;
@@ -31,12 +25,24 @@ interface ProductViewProps {
   installments: number;
   /** Textos editables desde /admin/textos. */
   texts: SiteTexts;
+  /** Compra mínima para envío gratis a domicilio (null = no hay). */
+  freeShippingThreshold: number | null;
+  transferEnabled: boolean;
+  storeAddress: string;
 }
 
 const summaryClass =
   "flex cursor-pointer list-none items-center justify-between py-[18px] text-[15px] font-semibold text-ink [&::-webkit-details-marker]:hidden";
 
-export function ProductView({ product, transferDiscount, installments, texts }: ProductViewProps) {
+export function ProductView({
+  product,
+  transferDiscount,
+  installments,
+  texts,
+  freeShippingThreshold,
+  transferEnabled,
+  storeAddress,
+}: ProductViewProps) {
   const addItem = useCartStore((s) => s.addItem);
   const cartItems = useCartStore((s) => s.items);
 
@@ -192,7 +198,7 @@ export function ProductView({ product, transferDiscount, installments, texts }: 
           <p className="eyebrow text-chocolate">
             {product.collection ? `Colección ${product.collection.name}` : product.category.name}
           </p>
-          <h1 className="display text-[clamp(40px,4.5vw,64px)] text-ink">{product.name}</h1>
+          <h1 className="display text-[clamp(28px,3.2vw,48px)] break-words text-ink">{product.name}</h1>
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <span className={cn("tabular text-[26px] font-semibold", strikethrough && "text-brick")}>{formatARS(finalPrice)}</span>
             {strikethrough && <s className="tabular text-base text-stone-600">{formatARS(strikethrough)}</s>}
@@ -206,10 +212,23 @@ export function ProductView({ product, transferDiscount, installments, texts }: 
           {transferDiscount > 0 && (
             <p className="text-sm text-stone-700">
               <span className="tabular font-semibold text-chocolate">{formatARS(Math.round(finalPrice * (1 - transferDiscount / 100)))}</span>{" "}
-              pagando por transferencia ({transferDiscount}% off)
+              pagando en efectivo o transferencia ({transferDiscount}% off)
+            </p>
+          )}
+          {freeShippingThreshold !== null && texts["product.freeShipping"] && (
+            <p className="flex items-center gap-2 text-sm font-semibold text-chocolate">
+              <Truck className="size-5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
+              {fillText(texts["product.freeShipping"], { monto: formatARS(freeShippingThreshold) })}
             </p>
           )}
         </div>
+
+        <PaymentMethodsDialog
+          price={finalPrice * qty}
+          discount={transferDiscount}
+          transferEnabled={transferEnabled}
+          storeAddress={storeAddress}
+        />
 
         {colors.length > 0 && (
           <fieldset className="flex flex-col gap-3">
@@ -246,10 +265,6 @@ export function ProductView({ product, transferDiscount, installments, texts }: 
             <span>
               <span className="font-semibold">Talle:</span> {sizeName ?? "elegí uno"}
             </span>
-            <a href="#guia-de-talles" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-chocolate underline underline-offset-4">
-              <Ruler className="size-4" strokeWidth={1.8} aria-hidden="true" />
-              Guía de talles
-            </a>
           </legend>
           <div id="size-picker" tabIndex={-1} className="flex flex-wrap gap-2 outline-none" role="radiogroup" aria-label="Talle">
             {sizes.map((size) => {
@@ -288,6 +303,25 @@ export function ProductView({ product, transferDiscount, installments, texts }: 
             </p>
           )}
         </fieldset>
+
+        {product.measurements && (
+          <details className="group glass-light rounded-2xl">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 text-[15px] font-semibold text-ink [&::-webkit-details-marker]:hidden">
+              <span className="inline-flex items-center gap-2.5">
+                <Ruler className="size-5" strokeWidth={1.6} aria-hidden="true" />
+                Medidas
+              </span>
+              <ChevronDown
+                className="size-5 transition-transform duration-200 group-open:rotate-180"
+                strokeWidth={1.8}
+                aria-hidden="true"
+              />
+            </summary>
+            <p className="px-4 pb-4 text-[15px] leading-relaxed whitespace-pre-line text-stone-700">
+              {product.measurements}
+            </p>
+          </details>
+        )}
 
         <div className="flex flex-col gap-3">
           <p className="text-sm font-semibold">Cantidad</p>
@@ -333,9 +367,7 @@ export function ProductView({ product, transferDiscount, installments, texts }: 
                 <button type="button" onClick={() => useCartStore.getState().openCart()} className="pressable inline-flex h-9 items-center rounded-full border border-ink px-4 font-semibold text-ink hover:bg-ink hover:text-paper">
                   Ver carrito
                 </button>
-              ) : (
-                "Envíos a todo el país · Pagá con Mercado Pago"
-              ))}
+              ) : null)}
           </p>
         </div>
 
@@ -377,42 +409,6 @@ export function ProductView({ product, transferDiscount, installments, texts }: 
                 <dd>{product.careGuide || texts["product.care.default"]}</dd>
               </div>
             </dl>
-          </details>
-          <details id="guia-de-talles" className="group scroll-mt-28 border-b border-stone-200">
-            <summary className={summaryClass}>
-              Guía de talles <span aria-hidden="true" className="text-lg group-open:hidden">+</span>
-              <span aria-hidden="true" className="hidden text-lg group-open:inline">−</span>
-            </summary>
-            <div className="flex flex-col gap-3 pb-5 text-sm text-stone-700">
-              <p>Medidas del cuerpo en centímetros.</p>
-              <div className="overflow-x-auto">
-                <table className="tabular w-full border-collapse text-left">
-                  <thead>
-                    <tr className="border-b border-stone-200 text-ink">
-                      <th className="py-2 font-semibold">Talle</th>
-                      <th className="py-2 font-semibold">Busto</th>
-                      <th className="py-2 font-semibold">Cintura</th>
-                      <th className="py-2 font-semibold">Cadera</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-stone-100">
-                    {REFERENCE_SIZE_TABLE.map((row) => (
-                      <tr key={row.size}>
-                        <td className="py-2 font-semibold text-ink">{row.size}</td>
-                        <td className="py-2">{row.bust}</td>
-                        <td className="py-2">{row.waist}</td>
-                        <td className="py-2">{row.hip}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              {product.sizeGuideUrl && (
-                <a href={product.sizeGuideUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-chocolate underline underline-offset-4">
-                  Ver ficha técnica completa
-                </a>
-              )}
-            </div>
           </details>
           <details className="group border-b border-stone-200">
             <summary className={summaryClass}>
