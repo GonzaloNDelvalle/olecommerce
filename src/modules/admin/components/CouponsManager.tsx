@@ -37,7 +37,6 @@ type Draft = {
   startsAt: string;
   expiresAt: string;
   isActive: boolean;
-  combinable: boolean;
   assignedEmail: string;
 };
 
@@ -51,7 +50,6 @@ const EMPTY: Draft = {
   startsAt: "",
   expiresAt: "",
   isActive: true,
-  combinable: false,
   assignedEmail: "",
 };
 
@@ -117,7 +115,6 @@ export function CouponsManager({ coupons }: { coupons: AdminCouponDTO[] }) {
           startsAt: toIso(draft.startsAt),
           expiresAt: toIso(draft.expiresAt),
           isActive: draft.isActive,
-          combinable: draft.combinable,
           assignedEmail: draft.assignedEmail.trim() || null,
         }),
       () => setDraft(null)
@@ -146,7 +143,7 @@ export function CouponsManager({ coupons }: { coupons: AdminCouponDTO[] }) {
 
       <AdminCard
         title="Cupones"
-        description="Cada cuenta puede usar un cupón una sola vez. El de bienvenida se envía por email al confirmar la suscripción al newsletter."
+        description="Se acumulan con los demás descuentos, uno por compra y una sola vez por cuenta. El de bienvenida se envía por email al confirmar la suscripción al newsletter."
       >
         {coupons.length === 0 && !draft && <p className="mb-4 text-sm text-stone-500">Todavía no creaste cupones.</p>}
         <ul className="divide-y divide-stone-200">
@@ -192,7 +189,6 @@ export function CouponsManager({ coupons }: { coupons: AdminCouponDTO[] }) {
                     startsAt: toLocalInput(coupon.startsAt),
                     expiresAt: toLocalInput(coupon.expiresAt),
                     isActive: coupon.isActive,
-                    combinable: coupon.combinable,
                     assignedEmail: coupon.assignedEmail ?? "",
                   })
                 }
@@ -266,10 +262,6 @@ export function CouponsManager({ coupons }: { coupons: AdminCouponDTO[] }) {
             <label className="inline-flex items-center gap-2 text-sm text-stone-700">
               <input type="checkbox" checked={draft.isActive} onChange={(e) => set("isActive", e.target.checked)} className="h-4 w-4 rounded border-stone-300" />
               Activo
-            </label>
-            <label className="inline-flex items-center gap-2 text-sm text-stone-700">
-              <input type="checkbox" checked={draft.combinable} onChange={(e) => set("combinable", e.target.checked)} className="h-4 w-4 rounded border-stone-300" />
-              Se suma al descuento por efectivo / transferencia
             </label>
           </div>
           <div className="mt-6 flex items-center gap-3">

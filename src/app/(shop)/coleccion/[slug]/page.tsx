@@ -75,7 +75,7 @@ async function CollectionContent({
             Colección · <span className="tabular">{collection.productsCount}</span>{" "}
             {plural(collection.productsCount, "producto", "productos")}
           </p>
-          <h1 className="display break-words text-[clamp(48px,9vw,160px)] text-ink">{collection.name}</h1>
+          <h1 className="display break-words text-[clamp(32px,4vw,60px)] text-ink">{collection.name}</h1>
         </div>
         {collection.description && (
           <p className="max-w-[520px] text-base leading-relaxed text-stone-700">{collection.description}</p>

@@ -95,7 +95,7 @@ async function OrderConfirmationContent({
           >
             OL.
           </Link>
-          <h1 className="display mt-6 text-[clamp(36px,5vw,52px)] text-ink">
+          <h1 className="display mt-6 text-[clamp(32px,4vw,60px)] text-ink">
             {isPaid ? "Pago acreditado" : "Pedido confirmado"}
           </h1>
           <p className="mt-2 text-[15px] text-stone-700">
@@ -130,7 +130,7 @@ async function OrderConfirmationContent({
               <h2 className="font-sans text-lg font-semibold text-ink">
                 Pago Acreditado
               </h2>
-              <p className="font-sans text-xs font-normal tracking-wide text-stone-600 mt-2 max-w-md">
+              <p className="mt-2 max-w-md text-sm leading-relaxed text-stone-700">
                 Hola {order.customerName}, confirmamos el cobro de tu compra. Tu pedido está siendo preparado con dedicación en nuestro atelier para ser despachado.
               </p>
             </div>
@@ -142,7 +142,7 @@ async function OrderConfirmationContent({
               <h2 className="font-sans text-lg font-semibold text-ink">
                 Reserva de Prendas Exitosa
               </h2>
-              <p className="font-sans text-xs font-normal tracking-wide text-stone-600 mt-2 max-w-md">
+              <p className="mt-2 max-w-md text-sm leading-relaxed text-stone-700">
                 Hola {order.customerName}, reservamos tu stock por 24 hs hábiles.{" "}
                 {isCash
                   ? "Para completar tu orden, acercate al local y aboná el total en efectivo al retirarla."
@@ -218,7 +218,7 @@ async function OrderConfirmationContent({
 
             {/* Llamados a la acción para enviar el comprobante */}
             <div className="mt-5 space-y-2.5">
-              <p className="text-xs font-normal text-stone-500 text-center tracking-wide">
+              <p className="text-center text-sm text-stone-600">
                 Al transferir, enviá el comprobante indicando tu número de orden:
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
@@ -288,7 +288,7 @@ async function OrderConfirmationContent({
                       className="object-cover"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-xs uppercase tracking-wider text-stone-500">
+                    <div className="w-full h-full flex items-center justify-center text-xs font-bold text-stone-500">
                       OL.
                     </div>
                   )}

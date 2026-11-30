@@ -9,7 +9,6 @@ export interface ValidCoupon {
   code: string;
   type: CouponTypeId;
   value: number;
-  combinable: boolean;
 }
 
 export type CouponCheck = { ok: true; coupon: ValidCoupon } | { ok: false; error: string };
@@ -80,7 +79,6 @@ export async function checkCoupon(
       code: coupon.code,
       type: coupon.type,
       value: Number(coupon.value),
-      combinable: coupon.combinable,
     },
   };
 }

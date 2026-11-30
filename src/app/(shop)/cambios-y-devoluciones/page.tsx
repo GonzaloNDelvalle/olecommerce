@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/cambios-y-devoluciones" },
 };
 
-const h2 = "display text-[clamp(26px,3vw,40px)] text-ink";
+const h2 = "display text-[clamp(22px,2vw,28px)] text-ink";
 const p = "text-[15px] leading-relaxed text-stone-700 max-w-[72ch]";
 const link = "font-semibold text-ink underline underline-offset-4";
 

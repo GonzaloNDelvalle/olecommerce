@@ -20,8 +20,8 @@ export function AuthShell({
     <main className="min-h-[calc(100svh-5rem)] bg-paper">
       <div className="mx-auto max-w-md px-4 pt-14 pb-24">
         <header className="mb-8 text-center">
-          <h1 className="display text-[clamp(40px,6vw,56px)] text-ink">{title}</h1>
-          {subtitle && <p className="mx-auto mt-3 max-w-sm text-[15px] text-stone-700">{subtitle}</p>}
+          <h1 className="display text-[clamp(32px,4vw,60px)] text-ink">{title}</h1>
+          {subtitle && <p className="eyebrow mx-auto mt-3 max-w-sm text-chocolate">{subtitle}</p>}
         </header>
         <div className="rounded-[28px] border border-stone-200 bg-white p-6 shadow-[0_20px_60px_rgba(44,33,25,0.06)] sm:p-9">
           {children}

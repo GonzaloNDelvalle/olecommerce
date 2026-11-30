@@ -238,7 +238,7 @@ export function CheckoutForm({
 
   if (!mounted) {
     return (
-      <main className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      <main className="w-full px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
           <div className="h-96 animate-pulse bg-cream lg:col-span-7" />
           <div className="h-80 animate-pulse bg-cream lg:col-span-5" />
@@ -253,7 +253,7 @@ export function CheckoutForm({
         <div className="mx-auto flex h-16 w-16 items-center justify-center border border-stone-200 bg-cream/50">
           <ShoppingBag className="h-6 w-6 text-stone-500" strokeWidth={1.3} />
         </div>
-        <h1 className="display mt-6 text-[40px] text-ink">
+        <h1 className="display mt-6 text-[clamp(32px,4vw,60px)] text-ink">
           Tu carrito está vacío
         </h1>
         <p className="mt-2 font-sans text-xs font-normal text-stone-500">
@@ -286,23 +286,23 @@ export function CheckoutForm({
     shippingCost,
     isBankTransfer,
     bankTransferDiscountPercentage: bankTransfer.discountPercentage,
-    coupon: coupon ? { amount: appliedAmount, combinable: coupon.combinable } : null,
+    coupon: coupon ? { amount: appliedAmount } : null,
   });
   const transferDiscountAmount = totals.transferDiscount;
   const finalTotal = totals.totalAmount;
 
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+    <main className="w-full px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
       {/* Encabezado Editorial del Checkout */}
       <div className="mb-12 border-b border-stone-200 pb-8">
         <Link
           href="/productos"
-          className="inline-flex items-center gap-2 text-xs font-normal tracking-[0.2em] text-stone-500 uppercase transition-colors hover:text-ink"
+          className="eyebrow inline-flex items-center gap-2 text-chocolate transition-colors hover:text-ink"
         >
           <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.4} />
           Volver al Catálogo
         </Link>
-        <h1 className="display mt-4 text-[clamp(44px,5vw,64px)] text-ink">
+        <h1 className="display mt-4 text-[clamp(32px,4vw,60px)] text-ink">
           Finalizar compra
         </h1>
       </div>
@@ -624,7 +624,7 @@ export function CheckoutForm({
                         <span className="mt-2 block text-xs text-stone-600">Zona {quote.zoneName}</span>
                       )}
                       {method.freeShippingThreshold !== null && cost !== null && cost > 0 && (
-                        <span className="mt-3 block text-xs font-normal tracking-wide text-chocolate">
+                        <span className="mt-3 block text-[13px] text-chocolate">
                           Gratis desde {arsFormatter.format(method.freeShippingThreshold)}
                         </span>
                       )}
@@ -669,7 +669,7 @@ export function CheckoutForm({
                     <span className="block text-[15px] font-semibold text-ink">
                       Transferencia Bancaria
                     </span>
-                    <span className="mt-1.5 inline-block border border-chocolate/40 bg-chocolate/10 px-2 py-0.5 text-xs font-medium tracking-[0.18em] text-chocolate uppercase">
+                    <span className="mt-1.5 inline-block rounded-full bg-cream px-2.5 py-0.5 text-xs font-bold text-chocolate">
                       {bankTransfer.discountPercentage}% OFF Adicional
                     </span>
                   </div>
@@ -701,7 +701,7 @@ export function CheckoutForm({
                   <div>
                     <span className="block text-[15px] font-semibold text-ink">Efectivo en el local</span>
                     {bankTransfer.enabled && bankTransfer.discountPercentage > 0 && (
-                      <span className="mt-1.5 inline-block border border-chocolate/40 bg-chocolate/10 px-2 py-0.5 text-xs font-medium tracking-[0.18em] text-chocolate uppercase">
+                      <span className="mt-1.5 inline-block rounded-full bg-cream px-2.5 py-0.5 text-xs font-bold text-chocolate">
                         {bankTransfer.discountPercentage}% OFF Adicional
                       </span>
                     )}
@@ -734,7 +734,7 @@ export function CheckoutForm({
                     <span className="block text-[15px] font-semibold text-ink">
                       Mercado Pago
                     </span>
-                    <span className="mt-1.5 inline-block border border-stone-200 bg-cream px-2 py-0.5 text-xs font-normal tracking-[0.16em] text-stone-600 uppercase">
+                    <span className="mt-1.5 inline-block rounded-full bg-cream px-2.5 py-0.5 text-xs font-bold text-chocolate">
                       Tarjetas &amp; Dinero en Cuenta
                     </span>
                   </div>
@@ -850,11 +850,6 @@ export function CheckoutForm({
                 {couponError && (
                   <p role="alert" className="text-brick">
                     {couponError}
-                  </p>
-                )}
-                {coupon && totals.couponDiscount === 0 && (
-                  <p className="text-stone-600">
-                    Este cupón no se suma a este medio de pago y el descuento actual es mayor: no se consume.
                   </p>
                 )}
               </div>

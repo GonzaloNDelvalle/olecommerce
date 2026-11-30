@@ -121,7 +121,7 @@ async function CategoryContent({
             <span className="tabular">{category.productsCount}</span>{" "}
             {plural(category.productsCount, "producto", "productos")}
           </p>
-          <h1 className="display break-words text-[clamp(48px,9vw,160px)] text-ink">{category.name}</h1>
+          <h1 className="display break-words text-[clamp(32px,4vw,60px)] text-ink">{category.name}</h1>
         </div>
         {category.description && (
           <p className="max-w-[520px] text-base leading-relaxed text-stone-700">{category.description}</p>

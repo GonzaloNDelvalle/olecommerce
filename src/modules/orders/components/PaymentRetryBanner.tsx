@@ -32,9 +32,9 @@ export function PaymentRetryBanner() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
-      <div className="flex flex-col gap-4 border border-amber-300 bg-amber-50/70 p-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3 text-sm font-normal text-amber-900">
+    <div className="w-full px-4 pt-10 sm:px-6 lg:px-8">
+      <div className="flex flex-col gap-4 rounded-2xl border border-chocolate/30 bg-cream p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3 text-sm text-chocolate">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <div>
             <p className="font-normal">El pago no se completó.</p>
@@ -49,7 +49,7 @@ export function PaymentRetryBanner() {
           type="button"
           onClick={handleRetry}
           disabled={isPending}
-          className="inline-flex h-11 shrink-0 items-center justify-center gap-2 bg-ink px-6 text-xs tracking-[0.2em] text-white uppercase hover:bg-espresso disabled:bg-stone-400"
+          className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-ink px-6 text-sm font-semibold text-paper hover:bg-espresso disabled:bg-stone-400"
         >
           {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
           Reintentar pago

@@ -95,7 +95,7 @@ export default function ForgotPasswordPage() {
       <div className="mt-8 border-t border-stone-200 pt-6 text-center">
         <Link
           href="/login"
-          className="border-b border-ink pb-0.5 font-sans text-xs tracking-[0.15em] text-ink uppercase"
+          className="text-sm font-semibold text-ink underline underline-offset-4 hover:text-chocolate"
         >
           Volver a iniciar sesión
         </Link>

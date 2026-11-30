@@ -16,7 +16,7 @@ export default function RevocationPage() {
         <div className="mb-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 font-sans text-xs tracking-wider uppercase text-stone-500 transition-colors hover:text-ink"
+            className="eyebrow inline-flex items-center gap-2 text-chocolate transition-colors hover:text-ink"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Volver a la tienda
@@ -24,7 +24,7 @@ export default function RevocationPage() {
         </div>
 
         <header className="mb-10 text-center">
-          <h1 className="display mt-4 text-[clamp(40px,6vw,56px)] text-ink">
+          <h1 className="display mt-4 text-[clamp(32px,4vw,60px)] text-ink">
             Botón de Arrepentimiento
           </h1>
           <p className="mx-auto mt-3 max-w-sm text-[15px] text-stone-700">

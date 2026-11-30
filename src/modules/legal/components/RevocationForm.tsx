@@ -68,7 +68,7 @@ export function RevocationForm() {
         <div className="mx-auto flex h-12 w-12 items-center justify-center bg-cream text-ink">
           <CheckCircle2 className="h-6 w-6 text-olive-deep" />
         </div>
-        <h3 className="mt-4 font-serif text-2xl uppercase tracking-wide text-ink">
+        <h3 className="display mt-4 text-2xl text-ink">
           Solicitud Registrada
         </h3>
         <p className="mt-3 font-sans text-xs font-normal leading-relaxed text-stone-600">
@@ -81,7 +81,7 @@ export function RevocationForm() {
           <button
             type="button"
             onClick={() => setSuccessMessage(null)}
-            className="font-sans text-xs tracking-[0.2em] uppercase text-ink underline underline-offset-4 hover:text-stone-600"
+            className="text-sm font-semibold text-ink underline underline-offset-4 hover:text-chocolate"
           >
             Enviar otra solicitud
           </button>

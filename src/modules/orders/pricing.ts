@@ -63,25 +63,19 @@ export interface OrderTotals {
 
 /**
  * Totales de la orden. Los descuentos se aplican sobre las prendas, no sobre el
- * envío. Con cupón: si es combinable, la transferencia descuenta sobre lo que
- * queda; si no, se aplica solo el descuento más grande de los dos.
+ * envío. El cupón (uno por compra) se acumula con los descuentos activos: se
+ * resta primero y la transferencia / efectivo descuenta sobre lo que queda.
  */
 export function computeOrderTotals(params: {
   subtotal: number;
   shippingCost: number;
   isBankTransfer: boolean;
   bankTransferDiscountPercentage: number;
-  coupon?: { amount: number; combinable: boolean } | null;
+  coupon?: { amount: number } | null;
 }): OrderTotals {
   const percentage = params.isBankTransfer ? Math.max(0, params.bankTransferDiscountPercentage) / 100 : 0;
-  let couponDiscount = Math.max(0, Math.min(params.coupon?.amount ?? 0, params.subtotal));
-  let transferDiscount = Math.round(
-    (params.subtotal - (params.coupon?.combinable ? couponDiscount : 0)) * percentage
-  );
-  if (couponDiscount > 0 && !params.coupon?.combinable && transferDiscount > 0) {
-    if (couponDiscount >= transferDiscount) transferDiscount = 0;
-    else couponDiscount = 0;
-  }
+  const couponDiscount = Math.max(0, Math.min(params.coupon?.amount ?? 0, params.subtotal));
+  const transferDiscount = Math.round((params.subtotal - couponDiscount) * percentage);
   const discountAmount = couponDiscount + transferDiscount;
   return {
     subtotal: params.subtotal,

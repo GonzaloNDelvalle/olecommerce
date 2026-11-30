@@ -67,7 +67,7 @@ export default function RegisterPage() {
         <div className="mx-auto max-w-md px-4 py-20">
           <div className="rounded-[28px] border border-stone-200 bg-white p-6 shadow-[0_20px_60px_rgba(44,33,25,0.06)] text-center sm:p-9">
             <MailCheck className="mx-auto h-8 w-8 text-ink" strokeWidth={1.25} />
-            <h1 className="display mt-6 text-[clamp(40px,6vw,56px)] text-ink">
+            <h1 className="display mt-6 text-[clamp(32px,4vw,60px)] text-ink">
               Revisá tu email
             </h1>
             <p className="mt-4 font-sans text-sm leading-relaxed font-normal text-stone-600">
@@ -80,7 +80,7 @@ export default function RegisterPage() {
             </p>
             <Link
               href="/login"
-              className="mt-8 inline-block border-b border-ink pb-0.5 text-xs tracking-[0.15em] text-ink uppercase transition-colors hover:border-stone-500 hover:text-stone-600"
+              className="mt-8 inline-block text-sm font-semibold text-ink underline underline-offset-4 hover:text-chocolate"
             >
               Ir a iniciar sesión
             </Link>
@@ -94,11 +94,11 @@ export default function RegisterPage() {
     <main className="min-h-[calc(100vh-5rem)] bg-paper">
       <div className="mx-auto max-w-md px-4 py-20">
         <header className="mb-10 text-center">
-          <h1 className="display mt-4 text-[clamp(40px,6vw,56px)] text-ink">
+          <h1 className="display mt-4 text-[clamp(32px,4vw,60px)] text-ink">
             Crear cuenta
           </h1>
-          <p className="mx-auto mt-3 max-w-sm text-[15px] text-stone-700">
-            ESPACIO PERSONAL &amp; SEGUIMIENTO DE ENVÍOS
+          <p className="eyebrow mx-auto mt-3 max-w-sm text-chocolate">
+            Espacio personal y seguimiento de envíos
           </p>
         </header>
 
@@ -270,7 +270,7 @@ export default function RegisterPage() {
             <span>¿Ya tenés una cuenta registrada? </span>
             <Link
               href="/login"
-              className="border-b border-ink pb-0.5 text-ink uppercase tracking-[0.15em] text-xs transition-colors hover:border-stone-500 hover:text-stone-600"
+              className="text-sm font-semibold text-ink underline underline-offset-4 hover:text-chocolate"
             >
               Iniciar sesión
             </Link>

@@ -21,7 +21,7 @@ export default function ShopError({
       <p className="eyebrow text-chocolate">
         Algo salió mal
       </p>
-      <h1 className="display text-[clamp(40px,6vw,64px)] text-ink">
+      <h1 className="display text-[clamp(32px,4vw,60px)] text-ink">
         No pudimos cargar esta página
       </h1>
       <p className="max-w-md text-base leading-relaxed text-stone-700">

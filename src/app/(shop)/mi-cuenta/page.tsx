@@ -86,10 +86,10 @@ async function CustomerAccountContent() {
       {/* CABECERA EDITORIAL DE LA CLIENTA */}
       <header className="flex flex-col justify-between gap-6 border-b border-stone-200 pb-10 sm:flex-row sm:items-end">
         <div>
-          <p className="font-sans text-xs tracking-[0.16em] text-stone-500 uppercase">
+          <p className="eyebrow text-chocolate">
             ESPACIO PERSONAL · OL.
           </p>
-          <h1 className="mt-3 font-serif text-3xl tracking-wide text-ink sm:text-4xl">
+          <h1 className="display mt-3 break-words text-[clamp(32px,4vw,60px)] text-ink">
             Hola, {profile.firstName} {profile.lastName}
           </h1>
           <p className="mt-1.5 font-sans text-sm font-normal text-stone-500">
@@ -106,7 +106,7 @@ async function CustomerAccountContent() {
       {/* SECCIÓN MIS PEDIDOS */}
       <section className="mt-12">
         <div className="mb-8 flex items-baseline justify-between">
-          <h2 className="display text-[36px] text-ink">
+          <h2 className="display text-[clamp(24px,2.4vw,34px)] text-ink">
             Mis pedidos
           </h2>
           <span className="text-sm text-stone-600">
@@ -117,7 +117,7 @@ async function CustomerAccountContent() {
 
         {profile.orders.length === 0 ? (
           <div className="rounded-2xl border border-stone-200 bg-white px-6 py-16 text-center">
-            <p className="font-serif text-2xl text-ink">
+            <p className="display text-2xl text-ink">
               Aún no registrás pedidos en tu cuenta
             </p>
             <p className="mx-auto mt-2 max-w-md font-sans text-xs font-normal leading-relaxed text-stone-500">
@@ -158,7 +158,7 @@ async function CustomerAccountContent() {
                         <p className="eyebrow text-stone-600">
                           N° DE ORDEN
                         </p>
-                        <p className="mt-0.5 font-serif text-xl text-ink">
+                        <p className="mt-0.5 text-lg font-bold text-ink">
                           #{order.orderNumber}
                         </p>
                       </div>
@@ -285,7 +285,7 @@ async function CustomerAccountContent() {
                               <Image src={item.imageUrl} alt={item.productName} fill sizes="56px" className="object-cover" />
                             </span>
                           ) : (
-                            <div className="flex aspect-[3/4] w-14 shrink-0 items-center justify-center border border-stone-200 bg-cream font-serif text-xs text-stone-500">
+                            <div className="flex aspect-[3/4] w-14 shrink-0 items-center justify-center border border-stone-200 bg-cream text-xs font-bold text-stone-500">
                               OL.
                             </div>
                           )}

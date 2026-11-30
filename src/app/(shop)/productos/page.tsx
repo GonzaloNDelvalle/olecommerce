@@ -29,7 +29,7 @@ async function CatalogHeading() {
   return (
     <>
       {eyebrow && <p className="eyebrow text-chocolate">{eyebrow}</p>}
-      <h1 className="display text-[clamp(64px,12vw,200px)] text-ink">{texts["shop.title"] || "Shop"}</h1>
+      <h1 className="display text-[clamp(32px,4vw,60px)] text-ink">{texts["shop.title"] || "Shop"}</h1>
     </>
   );
 }

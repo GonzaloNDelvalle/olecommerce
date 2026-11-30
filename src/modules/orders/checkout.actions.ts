@@ -341,9 +341,7 @@ export async function processCheckoutOrder(
       }
 
       const { discountAmount, couponDiscount, shippingCost, totalAmount } = computeOrderTotals({
-        coupon: coupon
-          ? { amount: couponAmount(coupon, calculatedSubtotal), combinable: coupon.combinable }
-          : null,
+        coupon: coupon ? { amount: couponAmount(coupon, calculatedSubtotal) } : null,
         subtotal: calculatedSubtotal,
         shippingCost: quote.cost,
         isBankTransfer: isBankTransfer || (isCash && settings.bankTransferEnabled),

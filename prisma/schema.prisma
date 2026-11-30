@@ -643,7 +643,7 @@ model Coupon {
   startsAt      DateTime?  @map("starts_at")
   expiresAt     DateTime?  @map("expires_at")
   isActive      Boolean    @default(true) @map("is_active")
-  // Se suma al descuento por efectivo / transferencia (si no, se aplica el mayor)
+  // Sin uso: los cupones se acumulan siempre con los demás descuentos
   combinable    Boolean    @default(false)
   // Cupón personal: solo lo puede usar este email
   assignedEmail String?    @map("assigned_email") @db.VarChar(255)

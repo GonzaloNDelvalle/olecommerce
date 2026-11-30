@@ -11,7 +11,7 @@ export default function ShopNotFound() {
   return (
     <main className="mx-auto flex min-h-[70svh] max-w-xl flex-col items-center justify-center gap-5 px-4 py-24 text-center">
       <p className="eyebrow text-chocolate">Error 404</p>
-      <h1 className="display text-[clamp(44px,7vw,72px)] text-ink">No encontramos esta página</h1>
+      <h1 className="display text-[clamp(32px,4vw,60px)] text-ink">No encontramos esta página</h1>
       <p className="max-w-md text-base leading-relaxed text-stone-700">
         Puede que la prenda ya no esté disponible o que el link haya cambiado.
       </p>

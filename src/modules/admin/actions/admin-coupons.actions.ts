@@ -33,7 +33,6 @@ export interface AdminCouponDTO {
   startsAt: string | null;
   expiresAt: string | null;
   isActive: boolean;
-  combinable: boolean;
   assignedEmail: string | null;
   status: CouponStatus;
   uses: number;
@@ -54,7 +53,6 @@ const couponSchema = z
     startsAt: z.string().datetime().nullable(),
     expiresAt: z.string().datetime().nullable(),
     isActive: z.boolean(),
-    combinable: z.boolean(),
     assignedEmail: z.string().trim().toLowerCase().email("El email personal no es válido.").max(255).nullable(),
   })
   .refine((data) => data.type !== "PERCENT" || data.value <= 90, {
@@ -86,7 +84,6 @@ export async function getAdminCoupons(): Promise<AdminCouponDTO[]> {
     startsAt: coupon.startsAt?.toISOString() ?? null,
     expiresAt: coupon.expiresAt?.toISOString() ?? null,
     isActive: coupon.isActive,
-    combinable: coupon.combinable,
     assignedEmail: coupon.assignedEmail,
     status: couponStatus(coupon),
     uses: coupon._count.redemptions,

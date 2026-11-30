@@ -26,7 +26,7 @@ export function InfoPage({
         </Link>
         <header className="mt-8 mb-10 flex flex-col gap-3 sm:mb-14">
           {eyebrow && <p className="eyebrow text-chocolate">{eyebrow}</p>}
-          <h1 className="display text-[clamp(40px,8vw,136px)] break-words text-ink">{title}</h1>
+          <h1 className="display text-[clamp(32px,4vw,60px)] break-words text-ink">{title}</h1>
           {intro && <p className="max-w-xl text-base leading-relaxed text-stone-700">{intro}</p>}
         </header>
         {children}

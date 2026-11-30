@@ -22,17 +22,13 @@ describe("cupones", () => {
 
   const order = { subtotal: 100000, shippingCost: 5000, bankTransferDiscountPercentage: 15 };
 
-  it("combinable: el descuento por transferencia se calcula sobre lo que queda", () => {
-    const totals = computeOrderTotals({ ...order, isBankTransfer: true, coupon: { amount: 10000, combinable: true } });
+  it("se acumula con la transferencia, que descuenta sobre lo que queda", () => {
+    const totals = computeOrderTotals({ ...order, isBankTransfer: true, coupon: { amount: 10000 } });
     expect(totals).toMatchObject({ couponDiscount: 10000, transferDiscount: 13500, discountAmount: 23500, totalAmount: 81500 });
   });
 
-  it("no combinable: se aplica solo el descuento más grande", () => {
-    const small = computeOrderTotals({ ...order, isBankTransfer: true, coupon: { amount: 10000, combinable: false } });
-    expect(small).toMatchObject({ couponDiscount: 0, transferDiscount: 15000, totalAmount: 90000 });
-    const big = computeOrderTotals({ ...order, isBankTransfer: true, coupon: { amount: 20000, combinable: false } });
-    expect(big).toMatchObject({ couponDiscount: 20000, transferDiscount: 0, totalAmount: 85000 });
-    const mp = computeOrderTotals({ ...order, isBankTransfer: false, coupon: { amount: 10000, combinable: false } });
-    expect(mp).toMatchObject({ couponDiscount: 10000, totalAmount: 95000 });
+  it("con Mercado Pago descuenta solo el cupón", () => {
+    const totals = computeOrderTotals({ ...order, isBankTransfer: false, coupon: { amount: 10000 } });
+    expect(totals).toMatchObject({ couponDiscount: 10000, transferDiscount: 0, totalAmount: 95000 });
   });
 });

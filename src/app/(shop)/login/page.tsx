@@ -131,7 +131,7 @@ function LoginForm() {
         <span>¿Todavía no tenés una cuenta? </span>
         <Link
           href="/registro"
-          className="border-b border-ink pb-0.5 text-ink uppercase tracking-[0.15em] text-xs transition-colors hover:border-stone-500 hover:text-stone-600"
+          className="text-sm font-semibold text-ink underline underline-offset-4 hover:text-chocolate"
         >
           Crear una cuenta
         </Link>
@@ -145,11 +145,11 @@ export default function LoginPage() {
     <main className="min-h-[calc(100vh-5rem)] bg-paper">
       <div className="mx-auto max-w-md px-4 py-20">
         <header className="mb-10 text-center">
-          <h1 className="display mt-4 text-[clamp(40px,6vw,56px)] text-ink">
+          <h1 className="display mt-4 text-[clamp(32px,4vw,60px)] text-ink">
             Iniciar sesión
           </h1>
-          <p className="mx-auto mt-3 max-w-sm text-[15px] text-stone-700">
-            ACCESO DE CLIENTAS &amp; SEGUIMIENTO DE PEDIDOS
+          <p className="eyebrow mx-auto mt-3 max-w-sm text-chocolate">
+            Acceso de clientas y seguimiento de pedidos
           </p>
         </header>
 
