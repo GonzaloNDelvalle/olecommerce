@@ -8,6 +8,7 @@ import { CatalogView, CatalogSkeleton, type CatalogSearchParams } from "@/compon
 import { Breadcrumbs } from "@/components/shop/Breadcrumbs";
 import { buttonVariants } from "@/components/ui/button";
 import { plural } from "@/lib/format";
+import { DEFAULT_OG_IMAGE, seoDescription } from "@/modules/seo/metadata";
 
 type Params = { slug: string };
 
@@ -21,15 +22,21 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const collection = await findCollection(slug);
   if (!collection) return { title: "Colección no encontrada", robots: { index: false } };
 
-  const description =
-    collection.description?.slice(0, 155) ??
-    `Colección ${collection.name} de OL. Indumenti: ${collection.productsCount} ${plural(collection.productsCount, "prenda", "prendas")}. Envíos a todo el país.`;
+  const description = seoDescription(
+    collection.description,
+    `Colección ${collection.name} de OL. Indumenti: ${collection.productsCount} ${plural(collection.productsCount, "prenda", "prendas")}. Envíos a todo el país.`
+  );
 
   return {
     title: `Colección ${collection.name}`,
     description,
     alternates: { canonical: collectionHref(collection.slug) },
-    openGraph: { title: `Colección ${collection.name} | OL. Indumenti`, description, url: collectionHref(collection.slug) },
+    openGraph: {
+      title: `Colección ${collection.name} | OL. Indumenti`,
+      description,
+      url: collectionHref(collection.slug),
+      images: [{ url: collection.coverImageUrl || DEFAULT_OG_IMAGE }],
+    },
   };
 }
 

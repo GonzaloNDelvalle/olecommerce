@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { cleanProfileUrl } from "@/modules/seo/metadata";
 import { ShopHeader, type NavLink } from "@/components/layout/ShopHeader";
 import { ShopFooter } from "@/components/layout/ShopFooter";
 import { CartDrawer } from "@/components/shop/CartDrawer";
@@ -101,7 +102,7 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
                 ...(settings.showroomAddress
                   ? { address: { "@type": "PostalAddress", streetAddress: settings.showroomAddress, addressCountry: "AR" } }
                   : {}),
-                ...(settings.instagramUrl ? { sameAs: [settings.instagramUrl] } : {}),
+                ...(settings.instagramUrl ? { sameAs: [cleanProfileUrl(settings.instagramUrl)] } : {}),
                 currenciesAccepted: "ARS",
                 paymentAccepted: "Mercado Pago, transferencia bancaria",
               },

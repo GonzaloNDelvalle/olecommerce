@@ -8,6 +8,7 @@ import { CatalogView, CatalogSkeleton, type CatalogSearchParams } from "@/compon
 import { Breadcrumbs } from "@/components/shop/Breadcrumbs";
 import { buttonVariants } from "@/components/ui/button";
 import { plural } from "@/lib/format";
+import { DEFAULT_OG_IMAGE, seoDescription } from "@/modules/seo/metadata";
 
 type Params = { slug: string };
 
@@ -40,9 +41,10 @@ export async function generateMetadata({
   if (!found) return { title: "Categoría no encontrada", robots: { index: false } };
   const { category } = found;
 
-  const description =
-    category.description?.slice(0, 155) ??
-    `${category.name} de OL. Indumenti: ${category.productsCount} ${plural(category.productsCount, "prenda", "prendas")} en tonos tierra. Envíos a todo el país y 3 cuotas sin interés.`;
+  const description = seoDescription(
+    category.description,
+    `${category.name} de OL. Indumenti: ${category.productsCount} ${plural(category.productsCount, "prenda", "prendas")} en tonos tierra. Envíos a todo el país y 3 cuotas sin interés.`
+  );
 
   return {
     title: page > 1 ? `${category.name} · página ${page}` : category.name,
@@ -52,7 +54,7 @@ export async function generateMetadata({
       title: `${category.name} | OL. Indumenti`,
       description,
       url: categoryHref(category.slug),
-      ...(category.imageUrl ? { images: [{ url: category.imageUrl }] } : {}),
+      images: [{ url: category.imageUrl || DEFAULT_OG_IMAGE }],
     },
   };
 }
