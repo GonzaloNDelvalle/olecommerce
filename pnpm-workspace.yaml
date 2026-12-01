@@ -9,3 +9,4 @@ allowBuilds:
 
 overrides:
   next: 16.4.6
+  "engine.io@<6.6.12": ">=6.6.12 <7"
