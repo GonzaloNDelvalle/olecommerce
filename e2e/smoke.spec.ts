@@ -78,3 +78,17 @@ test("robots y sitemap responden", async ({ request }) => {
   expect(sitemap.status()).toBe(200);
   expect(await sitemap.text()).toContain("/productos/");
 });
+
+test("el pop-up de bienvenida se puede cerrar y no vuelve en la misma visita", async ({ page }) => {
+  await page.goto("/");
+  const popup = page.getByRole("dialog").filter({ has: page.locator("#popup-email") });
+  // Se puede desactivar desde el admin
+  const shown = await popup.waitFor({ timeout: 5_000 }).then(() => true, () => false);
+  test.skip(!shown, "El pop-up está desactivado en esta base");
+
+  await popup.getByRole("button", { name: /cerrar/i }).click();
+  await expect(popup).toBeHidden();
+  await page.reload();
+  await page.waitForTimeout(1_500);
+  await expect(popup).toBeHidden();
+});

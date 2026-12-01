@@ -258,6 +258,8 @@ test.describe("newsletter con doble confirmación", () => {
     const db = await getDb();
     const email = `news-${stamp()}@e2e.test`;
 
+    // El pop-up de bienvenida es modal y taparía el formulario de la portada
+    await page.addInitScript(() => window.sessionStorage.setItem("ol-popup-closed", "1"));
     await page.goto("/");
     const input = page.locator("#newsletter-email");
     await input.scrollIntoViewIfNeeded();
