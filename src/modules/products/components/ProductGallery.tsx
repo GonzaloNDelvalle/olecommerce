@@ -78,7 +78,8 @@ export function ProductGallery({ productId, images, badge }: ProductGalleryProps
             <div key={image.url} className="relative aspect-[4/5] w-full shrink-0 snap-center bg-cream">
               {i === 0 ? (
                 <ViewTransition name={isDesktop ? undefined : morphName} share="morph" default="none">
-                  <Image src={image.url} alt={image.alt} fill priority sizes="100vw" quality={90} className="object-cover" />
+                  {/* Mismo `sizes` que la foto de escritorio: así la precarga es una sola */}
+                  <Image src={image.url} alt={image.alt} fill priority sizes="(max-width: 1024px) 100vw, 55vw" quality={90} className="object-cover" />
                 </ViewTransition>
               ) : (
                 <Image src={image.url} alt={image.alt} fill sizes="100vw" quality={90} className="object-cover" />

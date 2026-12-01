@@ -29,7 +29,27 @@ export function CampaignMedia({
   desktopVideoUrl: string | null;
   mobileVideoUrl: string | null;
 }) {
+  const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  // El video pesa mucho y está más abajo del primer pantallazo: recién se pide
+  // cuando la sección se acerca (con "reducir movimiento" y portada, nunca)
+  const [isNear, setIsNear] = useState(false);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    if (imageUrl && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setIsNear(true);
+        observer.disconnect();
+      },
+      { rootMargin: "300px 0px" }
+    );
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [imageUrl]);
   // En el servidor se asume escritorio; en celulares cambia al hidratar
   const isDesktop = useSyncExternalStore(
     subscribe,
@@ -55,19 +75,20 @@ export function CampaignMedia({
       video.pause();
       video.removeAttribute("autoplay");
     }
-  }, [videoUrl, optimizedUrl]);
+  }, [videoUrl, optimizedUrl, isNear]);
 
   return (
-    <div className="absolute inset-0 overflow-hidden">
+    <div ref={containerRef} className="absolute inset-0 overflow-hidden">
+      {/* La portada queda debajo y se ve hasta que el video tiene su primer cuadro:
+          no hace falta `poster` (descargaría la foto original sin optimizar) */}
       {imageUrl && <Image src={imageUrl} alt="" fill sizes="100vw" quality={90} className="object-cover" />}
-      {videoUrl && (
+      {isNear && videoUrl && (
         <video
           key={videoUrl}
           ref={videoRef}
           className="absolute inset-0 h-full w-full object-cover"
           src={videoUrl}
           onError={() => setFailedUrl(optimizedUrl)}
-          poster={imageUrl ?? undefined}
           autoPlay
           muted
           loop

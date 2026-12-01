@@ -16,6 +16,18 @@ import { AUTO_ADVANCE_MS } from "@/hooks/use-auto-advance";
 export function HeroCarousel({ images, alt }: { images: string[]; alt: string }) {
   const [active, setActive] = useState(0);
   const count = images.length;
+  // Solo la primera imagen (el LCP) compite en la carga; las demás se piden después
+  const [pageLoaded, setPageLoaded] = useState(false);
+
+  useEffect(() => {
+    const markLoaded = () => setPageLoaded(true);
+    if (document.readyState === "complete") {
+      const id = window.setTimeout(markLoaded, 0);
+      return () => window.clearTimeout(id);
+    }
+    window.addEventListener("load", markLoaded, { once: true });
+    return () => window.removeEventListener("load", markLoaded);
+  }, []);
 
   useEffect(() => {
     if (count <= 1) return;
@@ -41,19 +53,21 @@ export function HeroCarousel({ images, alt }: { images: string[]; alt: string })
             index === active ? "opacity-100" : "opacity-0"
           )}
         >
-          <Image
-            src={url}
-            alt={index === 0 ? alt : ""}
-            fill
-            priority={index === 0}
-            fetchPriority={index === 0 ? "high" : "auto"}
-            sizes="100vw"
-            quality={90}
-            className={cn(
-              "object-cover",
-              index === active && "motion-safe:animate-[hero-zoom_7s_ease-out_both]"
-            )}
-          />
+          {(index === 0 || index === active || pageLoaded) && (
+            <Image
+              src={url}
+              alt={index === 0 ? alt : ""}
+              fill
+              priority={index === 0}
+              fetchPriority={index === 0 ? "high" : "auto"}
+              sizes="100vw"
+              quality={90}
+              className={cn(
+                "object-cover",
+                index === active && "motion-safe:animate-[hero-zoom_7s_ease-out_both]"
+              )}
+            />
+          )}
         </div>
       ))}
 

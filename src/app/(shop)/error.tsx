@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import * as Sentry from "@sentry/nextjs";
 import { buttonVariants } from "@/components/ui/button";
+import { loadSentry } from "@/lib/sentry-client";
 
 export default function ShopError({
   error,
@@ -13,7 +13,7 @@ export default function ShopError({
   reset: () => void;
 }) {
   useEffect(() => {
-    Sentry.captureException(error);
+    void loadSentry().then((sentry) => sentry?.captureException(error));
   }, [error]);
 
   return (
