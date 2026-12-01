@@ -13,20 +13,31 @@
 | URLs | Bien | Limpias y descriptivas |
 | Móvil | Aceptable | Pop-up modal inmediato (ver F5-08); áreas táctiles chicas (F4-06) |
 | Datos estructurados | Bien | `ClothingStore`, `WebSite`, `Product` con oferta, envío y devoluciones, `BreadcrumbList`, `FAQPage` |
-| Rendimiento | **Mejorado en esta fase** | Ver tabla |
+| Rendimiento | Home mejorada; resto sin cambios | Ver tabla |
 | Renderizado | Bien | Contenido en el HTML del servidor |
 
-## Rendimiento en celular (laboratorio)
-| Página | Peso antes → después | LCP antes → después |
-|---|---|---|
-| Home | **2.792 KB → 815 KB** | **6,1 s → 2,35 s** |
-| Tienda | 748 → 747 KB | 2,6 → 1,7 s |
-| Ficha | 680 → 657 KB | 3,3 → 3,1 s |
-| Categoría | 546 → 517 KB | 2,6 → 1,6 s |
+## Rendimiento en celular (laboratorio), medido en producción
 
-CLS 0 en todas. **Comparación orientativa:** el "antes" se midió contra el sitio publicado y el "después" contra un build local con los cambios; el tiempo de respuesta del servidor difiere (≈0,3 s contra 0,16 s) y la home publicada tardó 3 s en responder en esa medición (en cinco pedidos posteriores, 0,2 s). El peso transferido sí es comparable en líneas generales. Conviene repetir la medición sobre producción después del deploy.
-**TBT** (bloqueo del hilo principal): 0,8 a 1,3 s antes; en el build local dio valores mayores, no comparables porque el servidor corría en la misma máquina. Queda como pendiente a medir en producción.
-Escritorio, antes de los cambios: LCP < 1 s en las cuatro páginas.
+"Antes": una medición sobre el sitio publicado en `4820f26`. "Después": mediana de tres mediciones sobre el sitio publicado en `8f576c3` (con una pasada previa de calentamiento).
+
+| Página | Peso antes → después | LCP antes → después | TBT antes → después |
+|---|---|---|---|
+| Home | **2.792 → 787 KB** | **6,1 → 2,4 s** | 1,35 → 1,06 s |
+| Tienda | 748 → 684 KB | 2,6 → 2,8 s | 0,85 → 0,91 s |
+| Ficha | 680 → 615 KB | 3,3 → 3,2 s | 0,91 → 1,24 s |
+| Categoría | 546 → 482 KB | 2,6 → 2,6 s | 0,80 → 1,07 s |
+
+**Lectura honesta**
+- La mejora de la **home está confirmada** en la web real y coincide con la estimación local (815 KB, 2,35 s).
+- En las demás páginas **el LCP no cambió**: la estimación local (1,6 a 1,7 s en tienda y categoría) fue **optimista** y no se repite en producción. Solo bajaron unos 60 KB (Sentry).
+- El **TBT no mejoró**; la variación entre corridas (0,75 a 1,6 s) es mayor que la diferencia. Queda pendiente.
+- Dispersión: en una de las tres corridas el LCP subió a 3,4–4,0 s en tienda, ficha y categoría.
+- La ficha (3,2 s) sigue por encima del objetivo de 2,5 s; tienda y categoría, apenas por encima.
+- CLS: entre 0 y 0,033 (límite 0,1). El salto de 0,033 en la home apareció en 2 corridas y no se reprodujo en 4 intentos de diagnóstico.
+
+**Escritorio** (tres corridas): LCP entre 0,5 y 1,7 s en las cuatro páginas, TBT ≤ 0,12 s, CLS ≤ 0,03. Peso de la home: 2.927 → 922 KB.
+
+**Verificado en producción:** el video no se pide al cargar, arranca al llegar a la sección, sin errores de JavaScript, y Sentry ya no viaja en el paquete.
 
 ## Hallazgos y correcciones
 
