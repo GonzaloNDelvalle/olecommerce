@@ -48,6 +48,7 @@ export function HeroCarousel({ images, alt }: { images: string[]; alt: string })
             priority={index === 0}
             fetchPriority={index === 0 ? "high" : "auto"}
             sizes="100vw"
+            quality={90}
             className={cn(
               "object-cover",
               index === active && "motion-safe:animate-[hero-zoom_7s_ease-out_both]"

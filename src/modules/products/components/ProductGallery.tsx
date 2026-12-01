@@ -78,10 +78,10 @@ export function ProductGallery({ productId, images, badge }: ProductGalleryProps
             <div key={image.url} className="relative aspect-[4/5] w-full shrink-0 snap-center bg-cream">
               {i === 0 ? (
                 <ViewTransition name={isDesktop ? undefined : morphName} share="morph" default="none">
-                  <Image src={image.url} alt={image.alt} fill priority sizes="100vw" className="object-cover" />
+                  <Image src={image.url} alt={image.alt} fill priority sizes="100vw" quality={90} className="object-cover" />
                 </ViewTransition>
               ) : (
-                <Image src={image.url} alt={image.alt} fill sizes="100vw" className="object-cover" />
+                <Image src={image.url} alt={image.alt} fill sizes="100vw" quality={90} className="object-cover" />
               )}
             </div>
           ))}
@@ -139,6 +139,7 @@ export function ProductGallery({ productId, images, badge }: ProductGalleryProps
                 fill
                 priority={index === 0}
                 sizes="(max-width: 1024px) 100vw, 55vw"
+                quality={90}
                 className="object-cover transition-transform duration-300 ease-out"
                 style={{ transform: zoom ? "scale(2)" : "scale(1)", transformOrigin: origin }}
               />

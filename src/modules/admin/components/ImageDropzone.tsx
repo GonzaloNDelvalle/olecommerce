@@ -12,24 +12,22 @@ import {
   getCloudinaryUploadSignature,
   type UploadSubfolder,
 } from "@/modules/admin/actions/admin-uploads.actions";
+import { IMAGE_MIME_TYPES, displayableImageUrl, isHeicFile } from "@/lib/media";
 
-const ACCEPTED_MIME_TYPES = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/avif",
-];
+const ACCEPTED_FILES = [...IMAGE_MIME_TYPES, ".heic", ".heif"].join(",");
+const IPHONE_SIZE_HINT =
+  "En iPhone, sacá las fotos en 12 o 24 MP (no 48 MP ni ProRAW).";
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB por imagen
 
 export function validateImageFile(file: File): void {
-  if (!ACCEPTED_MIME_TYPES.includes(file.type)) {
+  if (!IMAGE_MIME_TYPES.includes(file.type) && !isHeicFile(file)) {
     throw new Error(
-      `El archivo "${file.name}" no tiene un formato soportado (usá JPG, PNG, WEBP o AVIF).`
+      `El archivo "${file.name}" no tiene un formato soportado (usá JPG, PNG, WEBP, AVIF o HEIC).`
     );
   }
   if (file.size > MAX_FILE_SIZE_BYTES) {
     throw new Error(
-      `El archivo "${file.name}" supera el tamaño máximo permitido de 10 MB.`
+      `El archivo "${file.name}" supera el tamaño máximo permitido de 10 MB. ${IPHONE_SIZE_HINT}`
     );
   }
 }
@@ -65,10 +63,12 @@ export async function uploadImageToCloudinary(
 
   if (!response.ok || !result?.secure_url) {
     throw new Error(
-      `No se pudo subir "${file.name}" a Cloudinary${result?.error?.message ? `: ${result.error.message}` : "."}`
+      `No se pudo subir "${file.name}" a Cloudinary${result?.error?.message ? `: ${result.error.message}` : "."}${
+        /too large|megapixel/i.test(result?.error?.message ?? "") ? ` ${IPHONE_SIZE_HINT}` : ""
+      }`
     );
   }
-  return result.secure_url;
+  return displayableImageUrl(result.secure_url);
 }
 
 interface SingleImageDropzoneProps {
@@ -90,7 +90,7 @@ export function SingleImageDropzone({
   value,
   onChange,
   label,
-  helperText = "Arrastrá una imagen aquí o hacé clic para seleccionar (JPG, PNG, WEBP)",
+  helperText = "Arrastrá una imagen aquí o hacé clic para seleccionar (JPG, PNG, WEBP o HEIC)",
   compact = false,
   badgeText,
   subfolder = "gallery",
@@ -143,7 +143,7 @@ export function SingleImageDropzone({
       <input
         ref={inputRef}
         type="file"
-        accept={ACCEPTED_MIME_TYPES.join(",")}
+        accept={ACCEPTED_FILES}
         onChange={handleFileChange}
         className="hidden"
       />
@@ -266,7 +266,7 @@ export function SingleImageDropzone({
             {helperText}
           </p>
           <p className="mt-0.5 text-[11px] text-stone-400">
-            Formatos JPG, PNG, WEBP o AVIF (máx. 10 MB)
+            Formatos JPG, PNG, WEBP, AVIF o HEIC (máx. 10 MB)
           </p>
         </div>
       )}
@@ -334,7 +334,7 @@ export function GalleryMultiDropzone({
         ref={inputRef}
         type="file"
         multiple
-        accept={ACCEPTED_MIME_TYPES.join(",")}
+        accept={ACCEPTED_FILES}
         onChange={handleFileChange}
         className="hidden"
       />

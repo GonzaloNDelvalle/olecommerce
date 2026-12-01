@@ -2,6 +2,7 @@
 
 import { v2 as cloudinary } from "cloudinary";
 import { requireAdmin } from "@/lib/auth-guards";
+import { VIDEO_TRANSFORMATIONS, type VideoVariant } from "@/lib/media";
 
 export type UploadSubfolder = "gallery" | "variants" | "hero";
 
@@ -17,6 +18,8 @@ export interface CloudinaryUploadSignature {
   timestamp: number;
   signature: string;
   folder: string;
+  /** Parámetros extra incluidos en la firma: hay que enviarlos tal cual */
+  extraParams: Record<string, string>;
 }
 
 const ROOT_FOLDER = (process.env.CLOUDINARY_FOLDER?.trim() || "olecommerce")
@@ -28,9 +31,11 @@ const ROOT_FOLDER = (process.env.CLOUDINARY_FOLDER?.trim() || "olecommerce")
  * Las imágenes ya no pasan por nuestro servidor (antes viajaban en base64
  * dentro de la Server Action y chocaban con el límite de 4,5 MB de Vercel).
  * La firma solo es válida para la carpeta indicada y por unos minutos.
+ * Para videos, además deja pedida la versión optimizada que usa la tienda.
  */
 export async function getCloudinaryUploadSignature(
-  subfolder: UploadSubfolder
+  subfolder: UploadSubfolder,
+  videoVariant?: VideoVariant
 ): Promise<CloudinaryUploadSignature> {
   await requireAdmin();
 
@@ -45,10 +50,15 @@ export async function getCloudinaryUploadSignature(
 
   const folder = `${ROOT_FOLDER}/${UPLOAD_FOLDERS[subfolder] ?? UPLOAD_FOLDERS.gallery}`;
   const timestamp = Math.round(Date.now() / 1000);
+  const extraParams: Record<string, string> = {};
+  if (videoVariant === "desktop" || videoVariant === "mobile") {
+    extraParams.eager = `${VIDEO_TRANSFORMATIONS[videoVariant]}/mp4`;
+    extraParams.eager_async = "true";
+  }
   const signature = cloudinary.utils.api_sign_request(
-    { folder, timestamp },
+    { folder, timestamp, ...extraParams },
     apiSecret
   );
 
-  return { cloudName, apiKey, timestamp, signature, folder };
+  return { cloudName, apiKey, timestamp, signature, folder, extraParams };
 }

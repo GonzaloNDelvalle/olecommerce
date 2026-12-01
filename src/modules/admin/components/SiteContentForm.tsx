@@ -194,11 +194,13 @@ export function SiteContentForm({
         <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
           <HeroVideoUpload
             label="Video de escritorio (horizontal, 16:9)"
+            variant="desktop"
             value={values.campaignVideoUrl}
             onChange={(url) => update("campaignVideoUrl", url)}
           />
           <HeroVideoUpload
             label="Video de celular (vertical, 9:16)"
+            variant="mobile"
             value={values.campaignMobileVideoUrl}
             onChange={(url) => update("campaignMobileVideoUrl", url)}
           />

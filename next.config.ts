@@ -55,6 +55,12 @@ const nextConfig: NextConfig = {
     "cloudinary",
   ],
   images: {
+    // AVIF primero (conserva mejor las texturas a igual peso); WebP de respaldo
+    formats: ["image/avif", "image/webp"],
+    // 90 para las fotos de producto y los banners; 75 para el resto
+    qualities: [75, 90],
+    // Las URLs de Cloudinary llevan versión: se pueden cachear 31 días
+    minimumCacheTTL: 2678400,
     remotePatterns: [
       {
         protocol: "https",
