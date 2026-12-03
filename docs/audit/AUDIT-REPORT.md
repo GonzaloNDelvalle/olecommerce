@@ -18,15 +18,15 @@ La operación quedó resuelta el 3/12: Sentry y el email de alertas están confi
 
 | Fase | Hallazgos | Corregidos | Abiertos |
 |---|---|---|---|
-| 1. Barrido automático | 6 | 2 | 3 de baja prioridad (+1 se mantiene por decisión) |
+| 1. Barrido automático | 6 | 3 | 2 de baja prioridad (+1 se mantiene por decisión) |
 | 2. Seguridad del código (OWASP) | 8 | 6 | 2 |
-| 3. Pagos y webhooks | 9 | 6 | 3 |
-| 4. Recorrido de compra | 10 | 4 | 3 (+3 informativos) |
+| 3. Pagos y webhooks | 9 | 7 | 2 |
+| 4. Recorrido de compra | 10 | 5 | 2 (+3 informativos) |
 | 5. SEO y rendimiento | 10 | 8 | 2 |
 | Dependencias (re-chequeo del 3/12) | 9 avisos | 6 | 3, solo de desarrollo |
-| **Total** | **52** | **32** | **16** |
+| **Total** | **52** | **35** | **13** |
 
-**Pruebas automáticas:** los tests unitarios pasaron de 86 a 120. Los E2E pasaron de 9 escenarios a 30, en escritorio y celular. Incluyen compras completas contra una base de pruebas aislada en Neon (`e2e-testing`, sin datos de clientas), que nunca cobran ni envían emails reales. Última corrida: 52 pasan y 8 se saltean a propósito (los que escriben datos corren solo en escritorio).
+**Pruebas automáticas:** los tests unitarios pasaron de 86 a 123. Los E2E pasaron de 9 escenarios a 31, en escritorio y celular. Incluyen compras completas contra una base de pruebas aislada en Neon (`e2e-testing`, sin datos de clientas), que nunca cobran ni envían emails reales. Última corrida (Fase 7): 53 pasan y 9 se saltean a propósito (los que escriben datos corren solo en escritorio).
 
 ---
 
@@ -71,13 +71,13 @@ Todos resueltos el 3/12 (detalle en [Seguimiento](#seguimiento-del-312)).
 
 | # | Qué | Ref. |
 |---|---|---|
-| 10 | Guardar solo los datos necesarios del pago en `rawWebhookData` (hoy guarda email, documento y dígitos de tarjeta) | F3-08 |
-| 11 | Áreas táctiles de 44 px en "Seguir comprando", "Volver al catálogo" y el pie | F4-06 |
+| 10 | ~~Guardar solo los datos necesarios del pago en `rawWebhookData`~~ ✅ Fase 7 (los pagos ya guardados conservan el detalle completo: ver Fase 7) | F3-08 |
+| 11 | ~~Áreas táctiles de 44 px en "Seguir comprando", "Volver al catálogo" y el pie~~ ✅ Fase 7 | F4-06 |
 | 12 | Decidir si la firma del webhook pasa a ser obligatoria (hoy es opcional; no permite pagos falsos porque se consulta a Mercado Pago) | F3-07 |
 | 13 | Páginas inexistentes que responden 200 con `noindex` (efecto del streaming; mitigado) | F4-04, F5-09 |
 | 14 | Reintegros y contracargos solo avisan por email: no reponen stock ni cambian la orden | F3-09 |
 | 15 | Si algún día se sale de Vercel, revisar el límite por IP (usa `x-forwarded-for`) | OWASP-A07-001 |
-| 16 | Dependencias de desarrollo: `deepmerge-ts` (requiere actualizar Prisma a una versión mayor) y `minimatch` 10 (ESLint); 3 avisos de lint | F1-01/02/06 |
+| 16 | Dependencias de desarrollo: `deepmerge-ts` (requiere actualizar Prisma a una versión mayor) y `minimatch` 10 (ESLint). Los avisos de lint quedaron en 0 en la Fase 7 | F1-01/02 |
 
 **Decisiones tomadas:** GitHub Actions queda bloqueado y se reemplaza por chequeos locales antes de cada cambio. Se mantienen los dominios de fotos de muestra (Unsplash, iStock) en la configuración de imágenes y en la CSP mientras no estén las fotos reales (F1-04).
 
@@ -119,6 +119,20 @@ Todos resueltos el 3/12 (detalle en [Seguimiento](#seguimiento-del-312)).
 | CSP (F1-03) | Se revisaron 10 páginas en producción con la política en "solo reporte": la única violación era la prueba de `eval` de Zod, desactivada (`jitless`). La política completa pasó a bloqueo; incluye los dominios de Google Analytics por si se activa | Cabecera publicada y sin bloqueos en la consola en home, catálogo, ficha, checkout y contacto. **Si se suma un servicio externo, hay que agregar su dominio en `next.config.ts`** |
 | Pop-up (F5-08) | Se abre a los 10 s o al bajar una pantalla, lo que pase primero | Test E2E: no aparece al llegar, sí al desplazarse |
 | Ficha de producto | Las fichas se prerenderizan (`generateStaticParams`): Vercel las sirve desde caché sin esperar la base. El stock se refresca cada minuto y al reservar o liberar stock del producto | Celular emulado (CPU 4×, 1,6 Mbps, 150 ms), mediana de 3 corridas: **LCP 2,44 s** (antes 3,2), TBT 0,44 s (antes 1,24; varía mucho), 669 KB |
+
+## Fase 7: correcciones finales (3/12)
+
+Los cuatro pendientes de las primeras semanas ya estaban resueltos en el seguimiento del 3/12. La Fase 7 cerró las mejoras de fondo que se resuelven con código:
+
+| Ref. | Corrección |
+|---|---|
+| F3-08 | El pago se guarda como un **resumen** (estado, montos, medio, cuotas, fechas, IDs). Ya no se guardan email, documento, teléfono ni dígitos de tarjeta. Test que lo verifica. |
+| F4-06 | Áreas táctiles de 44 px: flecha "Seguir comprando" del checkout, "Volver al catálogo" y enlaces del pie, sin mover el diseño. En celular la flecha ahora tiene nombre para lectores de pantalla (antes no tenía ninguno). |
+| F1-06 | Formularios de producto del admin con `useWatch` y un import sin uso eliminado: **0 avisos de lint**. Nuevo test E2E del formulario (precio final y SKU sugerido en vivo). |
+
+**Pendiente de decisión:** los pagos ya registrados en producción conservan el detalle completo de Mercado Pago. Se pueden recortar con una consulta única sobre la base; no se hizo sin autorización.
+
+**Quedan abiertos, por decisión o por bajo impacto:** firma obligatoria del webhook (#12), páginas inexistentes con HTTP 200 (#13), reintegros sin reponer stock (#14), límite por IP fuera de Vercel (#15) y dos dependencias de desarrollo (#16).
 
 ## Cómo correr las pruebas
 
