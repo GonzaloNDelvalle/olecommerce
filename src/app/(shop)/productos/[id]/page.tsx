@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getCatalogPage, getProductByIdOrSlug } from "@/modules/products/queries";
+import { getCatalogPage, getProductByIdOrSlug, getSitemapProducts } from "@/modules/products/queries";
 import { ProductView } from "@/modules/products/components/ProductView";
 import { ProductCard } from "@/modules/products/components/ProductCard";
 import { Breadcrumbs } from "@/components/shop/Breadcrumbs";
@@ -30,6 +30,18 @@ function plainText(text: string, max = 160): string {
   // Cortar en el último espacio para no partir palabras
   const cut = clean.slice(0, max - 1);
   return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), max * 0.6)).replace(/[s,.;:]+$/, "")}…`;
+}
+
+/**
+ * Prerenderiza las fichas de los productos activos: la foto principal y el
+ * precio viajan en el primer HTML en lugar de llegar después por streaming, lo
+ * que adelanta el LCP en celular. El stock sigue fresco: la ficha se regenera
+ * con la etiqueta del producto al reservar o liberar stock, y cada pocos minutos.
+ * Los productos nuevos se renderizan en su primera visita.
+ */
+export async function generateStaticParams(): Promise<{ id: string }[]> {
+  const products = await getSitemapProducts();
+  return products.map((product) => ({ id: product.slug }));
 }
 
 export async function generateMetadata({
