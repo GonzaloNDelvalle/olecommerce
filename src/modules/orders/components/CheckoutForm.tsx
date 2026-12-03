@@ -297,9 +297,10 @@ export function CheckoutForm({
       <div className="mb-12 border-b border-stone-200 pb-8">
         <Link
           href="/productos"
-          className="eyebrow inline-flex items-center gap-2 text-chocolate transition-colors hover:text-ink"
+          // El relleno amplía el área táctil a 44 px sin mover el diseño
+          className="eyebrow -my-3.5 inline-flex items-center gap-2 py-3.5 text-chocolate transition-colors hover:text-ink"
         >
-          <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.4} />
+          <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.4} aria-hidden="true" />
           Volver al Catálogo
         </Link>
         <h1 className="display mt-4 text-[clamp(32px,4vw,60px)] text-ink">

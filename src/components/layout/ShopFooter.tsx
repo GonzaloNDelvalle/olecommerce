@@ -20,9 +20,10 @@ interface ShopFooterProps {
 /** Formulario de reclamos de Defensa del Consumidor (Argentina). */
 const CONSUMER_DEFENSE_URL = "https://autogestion.produccion.gob.ar/consumidores";
 
-const linkClass = "inline-block py-1 text-cream transition-colors duration-150 hover:text-paper";
+// Áreas táctiles de 44 px (F4-06)
+const linkClass = "inline-flex min-h-11 items-center text-cream transition-colors duration-150 hover:text-paper";
 const headingClass = "eyebrow text-paper";
-const legalLinkClass = "inline-block py-2 underline underline-offset-4 transition-colors hover:text-paper";
+const legalLinkClass = "inline-flex min-h-11 items-center underline underline-offset-4 transition-colors hover:text-paper";
 
 const HELP_LINKS: NavLink[] = [
   { href: "/contacto", label: "Contacto" },
@@ -69,7 +70,7 @@ export function ShopFooter({
           </div>
         </div>
 
-        <nav aria-label="Ayuda" className="flex min-w-0 flex-col gap-1.5 text-sm">
+        <nav aria-label="Ayuda" className="flex min-w-0 flex-col text-sm">
           <h2 className={`${headingClass} mb-2`}>{texts["footer.helpTitle"]}</h2>
           {HELP_LINKS.map((link) => (
             <Link key={link.href} href={link.href} className={linkClass}>

@@ -39,9 +39,13 @@ function CheckoutHeader() {
   return (
     <header className="border-b border-stone-200 bg-paper">
       <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-4 sm:px-10">
-        <Link href="/productos" className="inline-flex items-center gap-2 text-sm font-semibold text-ink hover:text-chocolate">
+        {/* Área táctil de 44 px; en celular el texto queda solo para lectores de pantalla */}
+        <Link
+          href="/productos"
+          className="-ml-3 inline-flex min-h-11 min-w-11 items-center gap-2 px-3 text-sm font-semibold text-ink hover:text-chocolate"
+        >
           <ArrowLeft className="size-4" strokeWidth={1.8} aria-hidden="true" />
-          <span className="hidden sm:inline">Seguir comprando</span>
+          <span className="sr-only sm:not-sr-only">Seguir comprando</span>
         </Link>
         <Link href="/" className="display text-[34px] font-bold tracking-normal text-ink">
           OL.
