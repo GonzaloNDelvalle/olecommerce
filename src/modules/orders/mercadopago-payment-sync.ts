@@ -14,6 +14,7 @@ import {
 } from "@/modules/orders/inventory";
 import { revalidateStockForVariants } from "@/lib/cache-tags";
 import { mapMercadoPagoStatus } from "@/modules/orders/mercadopago-status";
+import { paymentSnapshot } from "@/modules/orders/mercadopago-payment-snapshot";
 
 /** Pago completo tal como lo devuelve `Payment.get` del SDK. */
 export type MercadoPagoPayment = Awaited<ReturnType<Payment["get"]>>;
@@ -91,9 +92,8 @@ export async function syncMercadoPagoPayment(
     paymentType: mpPayment.payment_type_id ?? null,
     installments: mpPayment.installments ?? 1,
     statusDetail: mpPayment.status_detail ?? null,
-    rawWebhookData: JSON.parse(
-      JSON.stringify(mpPayment)
-    ) as Prisma.InputJsonValue,
+    // Solo un resumen: sin datos de la compradora ni de la tarjeta (F3-08)
+    rawWebhookData: paymentSnapshot(mpPayment),
   };
 
   let outcome: SyncOutcome;
