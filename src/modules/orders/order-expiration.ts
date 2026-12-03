@@ -52,11 +52,17 @@ export interface ExpireOrdersResult {
 /**
  * Cancela las órdenes PENDING vencidas y libera su stock reservado.
  * Idempotente: cada orden se "reclama" con un UPDATE condicionado a PENDING.
+ *
+ * `skipOrderIds`: órdenes que esta corrida no debe vencer (por ejemplo, las que
+ * la conciliación no pudo consultar en Mercado Pago).
  */
-export async function expireStalePendingOrders(): Promise<ExpireOrdersResult> {
+export async function expireStalePendingOrders(
+  skipOrderIds: string[] = []
+): Promise<ExpireOrdersResult> {
   const candidates = await db.order.findMany({
     where: {
       status: OrderStatus.PENDING,
+      ...(skipOrderIds.length > 0 ? { id: { notIn: skipOrderIds } } : {}),
       OR: [
         // Transferencias y efectivo sin acreditar (las horas hábiles se verifican abajo)
         {

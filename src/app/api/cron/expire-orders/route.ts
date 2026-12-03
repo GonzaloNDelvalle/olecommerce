@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { expireStalePendingOrders } from "@/modules/orders/order-expiration";
+import { reconcileMercadoPagoOrders } from "@/modules/orders/payment-reconciliation";
 
 /**
- * Cron: vence órdenes PENDING impagas y libera su stock reservado.
+ * Cron: concilia los pagos de Mercado Pago y después vence las órdenes PENDING
+ * impagas, liberando su stock reservado.
  *
  * Vercel Cron lo invoca con `Authorization: Bearer <CRON_SECRET>` según
  * `vercel.json`. También puede llamarlo cualquier programador externo
@@ -26,14 +28,23 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const result = await expireStalePendingOrders();
+  // 1. Conciliación: acredita los pagos cuyo webhook no llegó, antes de vencer nada
+  const reconciliation = await reconcileMercadoPagoOrders();
+
+  // 2. Vencimiento (sin tocar las órdenes que no se pudieron consultar en MP)
+  const result = await expireStalePendingOrders(reconciliation.skippedOrderIds);
 
   console.log("[cron/expire-orders]", {
+    reconciled: reconciliation.paid,
+    reconcileFailed: reconciliation.failed,
     cancelled: result.cancelled,
     failed: result.failed,
   });
 
   return NextResponse.json({
+    reconciledCount: reconciliation.paid.length,
+    reconciledOrderNumbers: reconciliation.paid,
+    reconcileFailed: reconciliation.failed,
     cancelledCount: result.cancelled.length,
     cancelledOrderNumbers: result.cancelled,
     failed: result.failed,
