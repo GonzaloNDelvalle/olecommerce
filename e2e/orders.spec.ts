@@ -328,3 +328,26 @@ test.describe("botón de arrepentimiento", () => {
     expect(await db.revocationRequest.count({ where: { email } })).toBe(3);
   });
 });
+
+test.describe("panel de productos", () => {
+  test("el formulario de producto nuevo recalcula el precio final y sugiere el SKU en vivo", async ({ page }) => {
+    const env = e2eEnv();
+    await page.goto("/login");
+    await page.locator("#email").fill(env.SEED_ADMIN_EMAIL);
+    await page.locator("#password").fill(env.SEED_ADMIN_PASSWORD);
+    await page.locator('button[type="submit"]').click();
+    await expect(page).not.toHaveURL(/\/login/, { timeout: 30_000 });
+
+    // No se guarda nada: solo se usan los campos que dependen de valores en vivo
+    await page.goto("/admin/productos/nuevo");
+    await page.locator("#name").fill("Campera Prueba Automática");
+    await page.locator("#basePrice").fill("100000");
+    await page.locator("#discountPercentage").fill("20");
+    await expect(page.getByText(/precio final sugerido: \$\s*80\.000/i)).toBeVisible();
+
+    await page.locator('select[name="variants.0.sizeId"]').selectOption({ index: 1 });
+    await page.locator('select[name="variants.0.colorId"]').selectOption({ index: 1 });
+    await page.getByRole("button", { name: /sugerir sku/i }).first().click();
+    await expect(page.locator('input[name="variants.0.sku"]')).toHaveValue(/^CAM-PRU-/);
+  });
+});

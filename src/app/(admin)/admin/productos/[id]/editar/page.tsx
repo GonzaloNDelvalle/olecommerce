@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   ArrowLeft,
@@ -49,7 +49,6 @@ function EditProductForm() {
     register,
     control,
     handleSubmit,
-    watch,
     setValue,
     reset,
     formState: { errors, isSubmitting },
@@ -99,11 +98,11 @@ function EditProductForm() {
     name: "variants",
   });
 
-  const watchedName = watch("name");
-  const watchedGalleryUrls = watch("galleryUrls");
-  const watchedVariants = watch("variants");
-  const watchedBasePrice = watch("basePrice");
-  const watchedDiscount = watch("discountPercentage");
+  const watchedName = useWatch({ control, name: "name" });
+  const watchedGalleryUrls = useWatch({ control, name: "galleryUrls" });
+  const watchedVariants = useWatch({ control, name: "variants" });
+  const watchedBasePrice = useWatch({ control, name: "basePrice" });
+  const watchedDiscount = useWatch({ control, name: "discountPercentage" });
 
   function handleGalleryFilesAdded(dataUrls: string[]) {
     const current = watchedGalleryUrls ?? [];
