@@ -79,16 +79,24 @@ test("robots y sitemap responden", async ({ request }) => {
   expect(await sitemap.text()).toContain("/productos/");
 });
 
-test("el pop-up de bienvenida se puede cerrar y no vuelve en la misma visita", async ({ page }) => {
+test("el pop-up de bienvenida no tapa la portada al llegar, se abre al bajar y se puede cerrar", async ({ page }) => {
   await page.goto("/");
   const popup = page.getByRole("dialog").filter({ has: page.locator("#popup-email") });
   // Se puede desactivar desde el admin
-  const shown = await popup.waitFor({ timeout: 5_000 }).then(() => true, () => false);
-  test.skip(!shown, "El pop-up está desactivado en esta base");
+  test.skip((await page.locator("#popup-email").count()) === 0, "El pop-up está desactivado en esta base");
+
+  // Al llegar no aparece (Google penaliza los intersticiales en celular)
+  await page.waitForTimeout(2_000);
+  await expect(popup).toBeHidden();
+
+  // Al bajar una pantalla, sí
+  await page.evaluate(() => window.scrollTo(0, window.innerHeight * 1.5));
+  await expect(popup).toBeVisible({ timeout: 5_000 });
 
   await popup.getByRole("button", { name: /cerrar/i }).click();
   await expect(popup).toBeHidden();
   await page.reload();
+  await page.evaluate(() => window.scrollTo(0, window.innerHeight * 1.5));
   await page.waitForTimeout(1_500);
   await expect(popup).toBeHidden();
 });

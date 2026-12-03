@@ -9,6 +9,13 @@ import { NewsletterForm } from "@/modules/newsletter/NewsletterForm";
 const DISMISSED_KEY = "ol-popup-closed";
 /** Ya se suscribió desde este navegador: no se muestra más. */
 const SUBSCRIBED_KEY = "ol-popup-subscribed";
+/**
+ * Se abre cuando la visita ya mostró interés: tras unos segundos o al bajar una
+ * pantalla. Abrirlo al llegar tapa el contenido y Google lo penaliza en celular
+ * como "intersticial intrusivo" (F5-08).
+ */
+const OPEN_DELAY_MS = 10_000;
+const OPEN_SCROLL_SCREENS = 1;
 
 function readFlag(storage: "sessionStorage" | "localStorage", key: string): boolean {
   try {
@@ -35,18 +42,30 @@ interface WelcomePopupProps {
 }
 
 /**
- * Pop-up que aparece al entrar a la portada, con imagen, texto y suscripción al
- * newsletter. Cerrado, no vuelve a salir en la misma visita.
+ * Pop-up de la portada, con imagen, texto y suscripción al newsletter. Aparece a
+ * los 10 segundos o al bajar una pantalla, lo que pase primero. Cerrado, no
+ * vuelve a salir en la misma visita.
  */
 export function WelcomePopup({ imageUrl, title, text, buttonLabel, legalText }: WelcomePopupProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     if (readFlag("sessionStorage", DISMISSED_KEY) || readFlag("localStorage", SUBSCRIBED_KEY)) return;
-    const timer = window.setTimeout(() => {
+
+    const open = () => {
+      cleanup();
       if (ref.current && !ref.current.open) ref.current.showModal();
-    }, 600);
-    return () => window.clearTimeout(timer);
+    };
+    const onScroll = () => {
+      if (window.scrollY >= window.innerHeight * OPEN_SCROLL_SCREENS) open();
+    };
+    const timer = window.setTimeout(open, OPEN_DELAY_MS);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    function cleanup() {
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", onScroll);
+    }
+    return cleanup;
   }, []);
 
   return (
