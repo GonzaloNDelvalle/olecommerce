@@ -1,32 +1,32 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
 
-// CSP que SÍ se aplica: bloquea embeber la tienda en otros sitios (clickjacking),
-// <base> y <object> inyectados y formularios hacia otros dominios. No afecta scripts ni imágenes.
-const enforcedCsp = [
+// CSP aplicada (F1-03). Se revisó en producción en modo "Report-Only" (3/12/2026): la única
+// violación era la prueba de eval de Zod, desactivada en instrumentation-client.ts.
+// Usa 'unsafe-inline' porque la app usa cacheComponents (render estático), incompatible con nonces.
+// Si se agrega un servicio externo (pixel, chat, mapa), sumar su dominio acá o el navegador lo bloquea.
+// En desarrollo, Next.js necesita eval para recargar el código en caliente.
+const devEval = process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : "";
+
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${devEval} https://www.googletagmanager.com https://connect.facebook.net`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com https://media.istockphoto.com https://*.google-analytics.com https://*.googletagmanager.com https://www.google.com https://*.doubleclick.net https://www.facebook.com",
+  "media-src 'self' blob: https://res.cloudinary.com",
+  "font-src 'self' data:",
+  "connect-src 'self' https://api.cloudinary.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.sentry.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.google.com https://*.doubleclick.net https://www.facebook.com https://connect.facebook.net",
+  "frame-src 'none'",
+  // Bloquea embeber la tienda en otros sitios (clickjacking), <base> y <object> inyectados
+  // y formularios hacia otros dominios
   "frame-ancestors 'self'",
   "base-uri 'self'",
   "object-src 'none'",
   "form-action 'self'",
 ].join("; ");
 
-// CSP completa en modo "Report-Only": no bloquea nada, solo registra en la consola del navegador
-// lo que bloquearía. Revisarla en producción y, cuando esté limpia, pasarla a enforced.
-// Usa 'unsafe-inline' porque la app usa cacheComponents (render estático), incompatible con nonces.
-const reportOnlyCsp = [
-  "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://connect.facebook.net",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com https://media.istockphoto.com https://*.google-analytics.com https://*.googletagmanager.com https://www.facebook.com",
-  "media-src 'self' blob: https://res.cloudinary.com",
-  "font-src 'self' data:",
-  "connect-src 'self' https://api.cloudinary.com https://*.ingest.sentry.io https://*.sentry.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.facebook.com https://connect.facebook.net",
-  "frame-src 'none'",
-].join("; ");
-
 const securityHeaders = [
-  { key: "Content-Security-Policy", value: enforcedCsp },
-  { key: "Content-Security-Policy-Report-Only", value: reportOnlyCsp },
+  { key: "Content-Security-Policy", value: csp },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
