@@ -2,7 +2,8 @@
 
 **Fecha:** 3 de diciembre de 2026
 **Sitio:** https://www.olindumenti.com.ar (Next.js 16, Better Auth, Prisma + Neon, Mercado Pago, Vercel)
-**Rama:** `audit/full-store` (publicada en `main` hasta `8f576c3`)
+**Rama:** `audit/full-store` (publicada en `main` hasta `827eba5`)
+**Actualizado:** 3/12/2026, con el seguimiento de los pendientes (ver [Seguimiento](#seguimiento-del-312))
 **Detalle por fase:** [00](00-baseline.md) · [01](01-automated.md) · [02](02-security.md) · [03](03-payments.md) · [04](04-checkout-flow.md) · [05](05-seo-perf.md)
 
 ---
@@ -11,22 +12,21 @@
 
 La tienda está **en condiciones técnicas de lanzarse**. No quedan hallazgos críticos ni altos que afecten a las clientas: el cobro con Mercado Pago está verificado con una compra real en la cuenta de la clienta, el stock no se puede sobrevender, los precios y el envío se calculan en el servidor y el panel de administración está protegido.
 
-Lo que falta antes de abrir al público es **de contenido y de operación, no de código**:
-1. **Los chequeos automáticos de GitHub no se ejecutan** por un bloqueo de facturación de la cuenta.
-2. Hay **productos y textos de prueba publicados**, entre ellos un blazer a **$ 9** que se puede comprar.
-3. Conviene **configurar el monitoreo de errores (Sentry) y el email de alertas**, para enterarse si algo falla con un pago.
+Lo único que falta antes de abrir al público es **de contenido, a cargo de la clienta**: hay **productos y textos de prueba publicados**, entre ellos un blazer a **$ 9** que se puede comprar, y faltan las fotos reales.
+
+La operación quedó resuelta el 3/12: Sentry y el email de alertas están configurados, y los chequeos automáticos se corren a mano antes de cada cambio (GitHub Actions sigue bloqueado por decisión). También se resolvieron los cuatro pendientes de las primeras semanas.
 
 | Fase | Hallazgos | Corregidos | Abiertos |
 |---|---|---|---|
 | 1. Barrido automático | 6 | 2 | 3 de baja prioridad (+1 se mantiene por decisión) |
 | 2. Seguridad del código (OWASP) | 8 | 6 | 2 |
-| 3. Pagos y webhooks | 9 | 5 | 4 |
+| 3. Pagos y webhooks | 9 | 6 | 3 |
 | 4. Recorrido de compra | 10 | 4 | 3 (+3 informativos) |
-| 5. SEO y rendimiento | 10 | 7 | 3 |
+| 5. SEO y rendimiento | 10 | 8 | 2 |
 | Dependencias (re-chequeo del 3/12) | 9 avisos | 6 | 3, solo de desarrollo |
-| **Total** | **52** | **30** | **18** |
+| **Total** | **52** | **32** | **16** |
 
-**Pruebas automáticas:** los tests unitarios pasaron de 86 a 116. Los E2E pasaron de 9 escenarios a 30, en escritorio y celular. Incluyen compras completas contra una base de pruebas aislada en Neon (`e2e-testing`, sin datos de clientas), que nunca cobran ni envían emails reales. Última corrida: 52 pasan y 8 se saltean a propósito (los que escriben datos corren solo en escritorio).
+**Pruebas automáticas:** los tests unitarios pasaron de 86 a 120. Los E2E pasaron de 9 escenarios a 30, en escritorio y celular. Incluyen compras completas contra una base de pruebas aislada en Neon (`e2e-testing`, sin datos de clientas), que nunca cobran ni envían emails reales. Última corrida: 52 pasan y 8 se saltean a propósito (los que escriben datos corren solo en escritorio).
 
 ---
 
@@ -34,13 +34,13 @@ Lo que falta antes de abrir al público es **de contenido y de operación, no de
 
 | Área | Estado | Lo más importante |
 |---|---|---|
-| Seguridad | **Bien** | Cabeceras de seguridad activas, admin con doble verificación de rol, sin secretos en el repositorio ni en el historial, errores internos ocultos a las clientas, límites de uso en las acciones públicas |
-| Pagos | **Bien** | El webhook consulta el pago real a Mercado Pago y valida monto y moneda; acreditación idempotente; ya no quedan órdenes colgadas si falla el link de pago; responde rápido |
+| Seguridad | **Bien** | Cabeceras de seguridad activas y CSP completa en modo bloqueo, admin con doble verificación de rol, sin secretos en el repositorio ni en el historial, errores internos ocultos a las clientas, límites de uso en las acciones públicas |
+| Pagos | **Bien** | El webhook consulta el pago real a Mercado Pago y valida monto y moneda; acreditación idempotente; ya no quedan órdenes colgadas si falla el link de pago; responde rápido; el cron concilia con Mercado Pago antes de vencer una orden |
 | Recorrido de compra | **Bien** | Carrito, checkout, transferencia, acreditación manual, vencimiento y concurrencia por la última unidad cubiertos por tests |
 | Privacidad | **Bien** | El recibo ya no muestra DNI y el email va enmascarado; la analítica no recibe el ID de las órdenes; newsletter con doble confirmación |
 | SEO técnico | **Bien** | Sitemap, `robots.txt`, canonicals, datos estructurados de tienda, producto y preguntas frecuentes |
-| Rendimiento | **Aceptable** | Home en celular de 2,8 MB a 787 KB y de 6,1 a 2,4 s (medido en producción). La ficha de producto sigue en ≈3,2 s |
-| Operación | **A resolver** | CI bloqueado, Sentry sin configurar, sin conciliación automática de pagos |
+| Rendimiento | **Bien** | Home en celular de 2,8 MB a 787 KB y de 6,1 a 2,4 s; ficha de producto de 3,2 a 2,44 s (medido en producción, laboratorio). Faltan datos de visitas reales |
+| Operación | **Bien** | Sentry y email de alertas configurados; conciliación de pagos diaria; chequeos locales antes de cada cambio en lugar del CI |
 
 ---
 
@@ -50,20 +50,22 @@ Lo que falta antes de abrir al público es **de contenido y de operación, no de
 
 | # | Qué | Por qué | Quién | Esfuerzo |
 |---|---|---|---|---|
-| 1 | **Destrabar GitHub Actions** (Settings → Billing and plans) | Desde el 9/11 ningún cambio se verifica automáticamente; el CI existe pero no arranca | Vos | Bajo |
+| 1 | ~~Destrabar GitHub Actions~~ | **Decidido 3/12:** sigue bloqueado; antes de cada cambio se corren `pnpm typecheck`, `pnpm lint` y `pnpm test` a mano (y `pnpm test:e2e` si toca checkout o pagos) | Vos | ✅ |
 | 2 | **Archivar los productos de prueba**: "Blazer sastrero Ico" ($ 9), "Vestido de Prueba"; completar "Buzo canguro" | Están publicados y se pueden comprar | Admin | Bajo |
 | 3 | **Corregir colecciones**: descripciones "nnnn" y "mmm", "Everiday" → "Everyday" | Se ven en la tienda y en Google | Admin | Bajo |
 | 4 | **Cargar fotos reales** (hasta ~2000 px), un **video vertical** para celular y el teléfono con `+54 9 11 …` | Las fotos de muestra son de Unsplash; el celular hoy usa el video de escritorio | Admin | Medio |
-| 5 | **Configurar `NEXT_PUBLIC_SENTRY_DSN` y `ADMIN_NOTIFY_EMAIL` en Vercel** | Sin ellos, un error en producción o un pago con monto distinto solo queda en los logs y nadie se entera | Vos | Bajo |
+| 5 | ~~Configurar `NEXT_PUBLIC_SENTRY_DSN` y `ADMIN_NOTIFY_EMAIL` en Vercel~~ | **Hecho 3/12:** verificado en producción que Sentry recibe datos (respuesta 200) | Vos | ✅ |
 
 ### Primeras semanas
 
-| # | Qué | Ref. | Esfuerzo |
+Todos resueltos el 3/12 (detalle en [Seguimiento](#seguimiento-del-312)).
+
+| # | Qué | Ref. | Estado |
 |---|---|---|---|
-| 6 | **Conciliación de pagos**: antes de vencer una orden de Mercado Pago, que el cron consulte si tiene un pago aprobado | F3-06 | Medio |
-| 7 | **Pop-up de bienvenida**: abrirlo tras unos segundos o al desplazarse (hoy tapa la pantalla a los 0,6 s, lo que Google considera intrusivo en celular) | F5-08 | Bajo, decisión de la clienta |
-| 8 | **Ficha de producto en celular** (LCP 3,2 s, objetivo 2,5 s) y bloqueo por JavaScript (~1 s) | Fase 5 | Medio |
-| 9 | **CSP**: revisar en la consola del navegador qué bloquearía la política completa (hoy en modo "solo reporte") y pasarla a modo bloqueo | F1-03 | Bajo |
+| 6 | ~~Conciliación de pagos~~ | F3-06 | ✅ `ed0b65f` |
+| 7 | ~~Pop-up de bienvenida diferido~~ (10 s o una pantalla de desplazamiento; la clienta puede pedir otro tiempo) | F5-08 | ✅ `ab11ad3` |
+| 8 | ~~Ficha de producto en celular~~: LCP 3,2 → 2,44 s | Fase 5 | ✅ `827eba5` |
+| 9 | ~~CSP en modo bloqueo~~ | F1-03 | ✅ `f9463cb` |
 
 ### Mejoras de fondo
 
@@ -77,7 +79,7 @@ Lo que falta antes de abrir al público es **de contenido y de operación, no de
 | 15 | Si algún día se sale de Vercel, revisar el límite por IP (usa `x-forwarded-for`) | OWASP-A07-001 |
 | 16 | Dependencias de desarrollo: `deepmerge-ts` (requiere actualizar Prisma a una versión mayor) y `minimatch` 10 (ESLint); 3 avisos de lint | F1-01/02/06 |
 
-**Decisión tomada:** se mantienen los dominios de fotos de muestra (Unsplash, iStock) en la configuración de imágenes mientras no estén las fotos reales (F1-04).
+**Decisiones tomadas:** GitHub Actions queda bloqueado y se reemplaza por chequeos locales antes de cada cambio. Se mantienen los dominios de fotos de muestra (Unsplash, iStock) en la configuración de imágenes y en la CSP mientras no estén las fotos reales (F1-04).
 
 ---
 
@@ -109,6 +111,15 @@ Lo que falta antes de abrir al público es **de contenido y de operación, no de
 
 ---
 
+## Seguimiento del 3/12
+
+| Pendiente | Qué se hizo | Verificación |
+|---|---|---|
+| Conciliación de pagos (F3-06) | El cron diario (`/api/cron/expire-orders`, 9:00 UTC) consulta en Mercado Pago los pagos de cada orden pendiente cuyo link venció, antes de vencerla. Un pago aprobado se acredita con la misma lógica del webhook (ahora compartida en `mercadopago-payment-sync.ts`); un cupón de efectivo pendiente mantiene la reserva; si Mercado Pago no responde, esa orden no se vence en esa corrida | Tests unitarios de la elección del pago y E2E del cron. La consulta real a Mercado Pago se confirma en la primera corrida: en los logs de Vercel, `reconcileFailed` debe estar vacío |
+| CSP (F1-03) | Se revisaron 10 páginas en producción con la política en "solo reporte": la única violación era la prueba de `eval` de Zod, desactivada (`jitless`). La política completa pasó a bloqueo; incluye los dominios de Google Analytics por si se activa | Cabecera publicada y sin bloqueos en la consola en home, catálogo, ficha, checkout y contacto. **Si se suma un servicio externo, hay que agregar su dominio en `next.config.ts`** |
+| Pop-up (F5-08) | Se abre a los 10 s o al bajar una pantalla, lo que pase primero | Test E2E: no aparece al llegar, sí al desplazarse |
+| Ficha de producto | Las fichas se prerenderizan (`generateStaticParams`): Vercel las sirve desde caché sin esperar la base. El stock se refresca cada minuto y al reservar o liberar stock del producto | Celular emulado (CPU 4×, 1,6 Mbps, 150 ms), mediana de 3 corridas: **LCP 2,44 s** (antes 3,2), TBT 0,44 s (antes 1,24; varía mucho), 669 KB |
+
 ## Cómo correr las pruebas
 
 ```bash
@@ -125,10 +136,11 @@ Con `.env.e2e` (no versionado) apuntando a la rama `e2e-testing` de Neon, los E2
 
 ## Después del lanzamiento
 
-1. Dar de alta el sitio en **Google Search Console** y enviar el sitemap.
-2. Crear el **Perfil de Empresa de Google** (Leandro N. Alem 657).
-3. A las dos o tres semanas, revisar las métricas reales en **Vercel Speed Insights**.
-4. Repetir `pnpm audit` cada mes: en dos días aparecieron 9 avisos nuevos.
+1. Revisar el log del cron del día siguiente a cada cambio en pagos (`reconciledOrderNumbers` y `reconcileFailed`).
+2. Dar de alta el sitio en **Google Search Console** y enviar el sitemap.
+3. Crear el **Perfil de Empresa de Google** (Leandro N. Alem 657).
+4. A las dos o tres semanas, revisar las métricas reales en **Vercel Speed Insights**.
+5. Repetir `pnpm audit` cada mes: en dos días aparecieron 9 avisos nuevos.
 
 ## Límites de esta auditoría
 
