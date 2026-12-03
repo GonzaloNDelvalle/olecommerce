@@ -71,7 +71,7 @@ Todos resueltos el 3/12 (detalle en [Seguimiento](#seguimiento-del-312)).
 
 | # | Qué | Ref. |
 |---|---|---|
-| 10 | ~~Guardar solo los datos necesarios del pago en `rawWebhookData`~~ ✅ Fase 7 (los pagos ya guardados conservan el detalle completo: ver Fase 7) | F3-08 |
+| 10 | ~~Guardar solo los datos necesarios del pago en `rawWebhookData`~~ ✅ Fase 7 | F3-08 |
 | 11 | ~~Áreas táctiles de 44 px en "Seguir comprando", "Volver al catálogo" y el pie~~ ✅ Fase 7 | F4-06 |
 | 12 | Decidir si la firma del webhook pasa a ser obligatoria (hoy es opcional; no permite pagos falsos porque se consulta a Mercado Pago) | F3-07 |
 | 13 | Páginas inexistentes que responden 200 con `noindex` (efecto del streaming; mitigado) | F4-04, F5-09 |
@@ -130,7 +130,7 @@ Los cuatro pendientes de las primeras semanas ya estaban resueltos en el seguimi
 | F4-06 | Áreas táctiles de 44 px: flecha "Seguir comprando" del checkout, "Volver al catálogo" y enlaces del pie, sin mover el diseño. En celular la flecha ahora tiene nombre para lectores de pantalla (antes no tenía ninguno). |
 | F1-06 | Formularios de producto del admin con `useWatch` y un import sin uso eliminado: **0 avisos de lint**. Nuevo test E2E del formulario (precio final y SKU sugerido en vivo). |
 
-**Pendiente de decisión:** los pagos ya registrados en producción conservan el detalle completo de Mercado Pago. Se pueden recortar con una consulta única sobre la base; no se hizo sin autorización.
+**Decidido 3/12:** los pagos ya registrados en producción conservan el detalle completo, pero eran compras de prueba: no se recortan. El contenido de prueba (productos, colecciones, fotos) lo reemplaza la clienta más adelante.
 
 **Quedan abiertos, por decisión o por bajo impacto:** firma obligatoria del webhook (#12), páginas inexistentes con HTTP 200 (#13), reintegros sin reponer stock (#14), límite por IP fuera de Vercel (#15) y dos dependencias de desarrollo (#16).
 
