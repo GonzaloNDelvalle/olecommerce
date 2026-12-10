@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -116,9 +117,7 @@ export function AdminSidebar() {
       {/* Identidad del Backoffice */}
       <div className="flex h-16 items-center justify-between border-b border-cream/15 px-6">
         <Link href="/admin" className="flex items-center gap-2.5">
-          <span className="display text-2xl text-paper">
-            OL.
-          </span>
+          <Image src="/logo-light.png" alt="OL." width={688} height={354} className="h-9 w-auto" />
           <span className="rounded bg-cream/10 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-stone-300 uppercase">
             Admin
           </span>

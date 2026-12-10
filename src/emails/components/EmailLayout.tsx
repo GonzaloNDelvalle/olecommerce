@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import {
   Body,
+  Img,
   Container,
   Head,
   Heading,
@@ -56,15 +57,15 @@ export function EmailLayout({
           >
             <Link
               href={getAppUrl()}
-              style={{
-                color: colors.ink,
-                textDecoration: "none",
-                fontSize: "26px",
-                fontWeight: 700,
-                letterSpacing: "0.22em",
-              }}
+              style={{ textDecoration: "none" }}
             >
-              OL.
+              <Img
+                src={`${getAppUrl()}/logo.png`}
+                alt="OL."
+                width="88"
+                height="45"
+                style={{ display: "inline-block", margin: "0 auto" }}
+              />
             </Link>
           </Section>
 

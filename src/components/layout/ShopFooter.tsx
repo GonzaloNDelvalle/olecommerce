@@ -1,4 +1,5 @@
 import type { JSX, SVGProps } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Lock, MapPin } from "lucide-react";
 import { CurrentYear } from "@/components/layout/CurrentYear";
@@ -59,8 +60,8 @@ export function ShopFooter({
     <footer className="bg-espresso text-cream">
       <div className="grid gap-x-6 gap-y-12 px-4 pt-16 pb-12 sm:px-10 md:grid-cols-[minmax(0,1.8fr)_repeat(2,minmax(0,1fr))] lg:pt-20">
         <div className="flex flex-col gap-4">
-          <Link href="/" className="display text-5xl font-bold tracking-normal text-cream">
-            OL.
+          <Link href="/" aria-label="OL. Indumenti, inicio" className="inline-flex w-fit">
+            <Image src="/logo-light.png" alt="OL." width={688} height={354} className="h-16 w-auto" />
           </Link>
           <p className="max-w-xs text-sm leading-relaxed text-stone-300">{texts["footer.about"]}</p>
           <p className="eyebrow text-stone-400">{[collectionName, seasonLabel].filter(Boolean).join(" · ")}</p>

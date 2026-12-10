@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useState, useSyncExternalStore } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
@@ -47,8 +48,8 @@ function CheckoutHeader() {
           <ArrowLeft className="size-4" strokeWidth={1.8} aria-hidden="true" />
           <span className="sr-only sm:not-sr-only">Seguir comprando</span>
         </Link>
-        <Link href="/" className="display text-[34px] font-bold tracking-normal text-ink">
-          OL.
+        <Link href="/" aria-label="OL. Indumenti, inicio" className="inline-flex">
+          <Image src="/logo.png" alt="OL." width={688} height={354} priority className="h-10 w-auto" />
         </Link>
         <span className="inline-flex items-center gap-1.5 text-[13px] text-stone-600">
           <Lock className="size-4" strokeWidth={1.8} aria-hidden="true" />
@@ -188,8 +189,8 @@ function ShopHeaderInner({ navLinks, announcements, announcementRotateSeconds }:
             </div>
 
             {/* Centro */}
-            <Link href="/" aria-label="OL. Indumenti, inicio" className="display relative text-[30px] font-bold tracking-normal text-ink sm:text-[34px]">
-              OL.
+            <Link href="/" aria-label="OL. Indumenti, inicio" className="relative inline-flex">
+              <Image src="/logo.png" alt="OL." width={688} height={354} priority className="h-9 w-auto sm:h-10" />
             </Link>
 
             {/* Derecha */}
