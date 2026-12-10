@@ -41,7 +41,7 @@ type Draft = {
   freeShippingThreshold: string;
   estimatedDelivery: string;
   provinces: string[];
-  pricing: "flat" | "table";
+  pricing: "flat" | "table" | "zipnova";
   rateTable: RateTableDraft;
   isActive: boolean;
   sortOrder: string;
@@ -72,7 +72,7 @@ function toDraft(method: AdminShippingMethodDTO): Draft {
       method.freeShippingThreshold === null ? "" : String(method.freeShippingThreshold),
     estimatedDelivery: method.estimatedDelivery ?? "",
     provinces: method.provinces,
-    pricing: method.rateTable ? "table" : "flat",
+    pricing: method.provider === "ZIPNOVA" ? "zipnova" : method.rateTable ? "table" : "flat",
     rateTable: method.rateTable ? rateTableToDraft(method.rateTable) : EMPTY_RATE_TABLE,
     isActive: method.isActive,
     sortOrder: String(method.sortOrder),
@@ -118,6 +118,7 @@ export function ShippingMethodsManager({
     }
     const payload: ShippingMethodInput = {
       rateTable,
+      provider: draft.pricing === "zipnova" && draft.type === "HOME_DELIVERY" ? "ZIPNOVA" : "MANUAL",
       id: draft.id,
       name: draft.name,
       description: draft.description,
@@ -283,13 +284,17 @@ export function ShippingMethodsManager({
                   Precio fijo
                 </label>
                 <label className="inline-flex items-center gap-2">
+                  <input type="radio" name="sm-pricing" checked={draft.pricing === "zipnova"} onChange={() => update("pricing", "zipnova")} disabled={draft.type === "PICKUP"} />
+                  Cotización en vivo con Zipnova (transporte más barato)
+                </label>
+                <label className="inline-flex items-center gap-2">
                   <input type="radio" name="sm-pricing" checked={draft.pricing === "table"} onChange={() => update("pricing", "table")} disabled={draft.type === "PICKUP"} />
                   Por código postal y peso (tarifario del correo)
                 </label>
               </div>
             </fieldset>
             <div className={draft.pricing === "table" ? "hidden" : undefined}>
-              <label className={adminLabelClass} htmlFor="sm-price">Costo (ARS)</label>
+              <label className={adminLabelClass} htmlFor="sm-price">{draft.pricing === "zipnova" ? "Costo de respaldo si Zipnova no responde (ARS)" : "Costo (ARS)"}</label>
               <input id="sm-price" type="number" min={0} className={`mt-1.5 ${adminInputClass}`} value={draft.price} onChange={(e) => update("price", e.target.value)} />
             </div>
             <div>

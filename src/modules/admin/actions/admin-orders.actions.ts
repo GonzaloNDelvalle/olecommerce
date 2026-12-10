@@ -14,6 +14,15 @@ import {
   sendPaymentApprovedEmail,
 } from "@/lib/email";
 import {
+  createZipnovaShipment,
+  findCityIdByZipcode,
+  getZipnovaConfig,
+  quoteZipnova,
+  ZipnovaError,
+} from "@/lib/zipnova";
+import { parsePostalCode } from "@/modules/orders/shipping-rates";
+import { buildZipnovaItems, pickCheapestHomeDelivery } from "@/modules/orders/zipnova-shipping";
+import {
   OrderStatus,
   PaymentProvider,
   PaymentStatus,
@@ -62,6 +71,8 @@ export interface AdminOrderDTO {
   carrier: string | null;
   trackingCode: string | null;
   shippedAt: string | null;
+  /** Id del envío creado en Zipnova (null = todavía no se creó). */
+  zipnovaShipmentId: number | null;
   notes: string | null;
   createdAt: string;
   user: {
@@ -119,6 +130,7 @@ function mapOrderToDTO(order: {
   carrier?: string | null;
   trackingCode?: string | null;
   shippedAt?: Date | null;
+  zipnovaShipmentId?: number | null;
   notes: string | null;
   createdAt: Date;
   user: {
@@ -172,6 +184,7 @@ function mapOrderToDTO(order: {
     carrier: order.carrier ?? null,
     trackingCode: order.trackingCode ?? null,
     shippedAt: order.shippedAt ? order.shippedAt.toISOString() : null,
+    zipnovaShipmentId: order.zipnovaShipmentId ?? null,
     notes: order.notes,
     createdAt: order.createdAt.toISOString(),
     user: order.user,
@@ -503,6 +516,114 @@ export async function dispatchAdminOrder(
         error instanceof Error
           ? error.message
           : "Ocurrió un error al despachar el pedido.",
+    };
+  }
+}
+
+/**
+ * Crea en Zipnova el envío de una orden pagada con entrega a domicilio: vuelve a
+ * cotizar, contrata el transporte más barato, y guarda el id del envío, el
+ * transporte y el código de seguimiento en la orden. NO la marca como despachada
+ * ni avisa a la clienta: eso se hace después con "Despachar", una vez revisado.
+ */
+export async function createZipnovaShipmentForOrder(orderId: string): Promise<AdminOrderMutationResult> {
+  await requireAdmin();
+
+  const config = getZipnovaConfig();
+  if (!config) {
+    return { success: false, error: "Zipnova no está configurada (faltan las variables ZIPNOVA_* en el servidor)." };
+  }
+
+  try {
+    const order = await db.order.findUnique({
+      where: { id: orderId },
+      include: {
+        user: { select: { email: true } },
+        items: {
+          select: {
+            quantity: true,
+            productName: true,
+            variant: { select: { product: { select: { weightInGrams: true, length: true, width: true, height: true } } } },
+          },
+        },
+      },
+    });
+    if (!order) return { success: false, error: "La orden solicitada no existe." };
+    if (order.zipnovaShipmentId) {
+      return { success: false, error: `Esta orden ya tiene un envío en Zipnova (#${order.zipnovaShipmentId}).` };
+    }
+    if (order.status !== OrderStatus.PAID && order.status !== OrderStatus.PROCESSING) {
+      return { success: false, error: `Solo se puede crear el envío de órdenes pagadas (estado actual: ${order.status}).` };
+    }
+    if (order.deliveryType !== "HOME_DELIVERY") {
+      return { success: false, error: "Esta orden es de retiro: no lleva envío." };
+    }
+
+    const address = (order.shippingAddress ?? {}) as ShippingAddressSnapshotDTO;
+    const zipcode = parsePostalCode(address.postalCode);
+    if (!address.street || !address.number || zipcode === null || !address.recipient) {
+      return { success: false, error: "La dirección de la orden está incompleta (calle, número, código postal o destinatario)." };
+    }
+
+    const cityId = await findCityIdByZipcode(config, String(zipcode));
+    if (cityId === null) {
+      return { success: false, error: `Zipnova no reconoce el código postal ${zipcode}.` };
+    }
+
+    const items = buildZipnovaItems(
+      order.items.map((item) => ({
+        productName: item.productName,
+        quantity: item.quantity,
+        weightGrams: item.variant.product.weightInGrams,
+        lengthCm: item.variant.product.length === null ? null : Number(item.variant.product.length),
+        widthCm: item.variant.product.width === null ? null : Number(item.variant.product.width),
+        heightCm: item.variant.product.height === null ? null : Number(item.variant.product.height),
+      })),
+    );
+    const declaredValue = Number(order.subtotal);
+
+    const options = await quoteZipnova(config, { cityId, zipcode: String(zipcode), declaredValue, items });
+    const option = pickCheapestHomeDelivery(options);
+    if (!option) {
+      return { success: false, error: "Zipnova no devolvió ningún transporte disponible para este destino." };
+    }
+
+    const shipment = await createZipnovaShipment(config, {
+      externalId: `OL-${order.orderNumber}`,
+      option,
+      declaredValue,
+      items,
+      destination: {
+        name: address.recipient,
+        document: address.documentNumber ?? order.customerDocument,
+        email: order.user.email,
+        phone: address.phone ?? "",
+        street: address.street,
+        streetNumber: address.number,
+        streetExtras: address.apartment ?? null,
+        cityId,
+        zipcode: String(zipcode),
+      },
+    });
+
+    const carrier = shipment.carrierName ?? option.carrierName;
+    await db.order.update({
+      where: { id: orderId },
+      data: { zipnovaShipmentId: shipment.id, carrier, trackingCode: shipment.trackingId },
+    });
+
+    revalidatePath(`/admin/ordenes/${orderId}`);
+    revalidatePath("/admin/ordenes");
+
+    return {
+      success: true,
+      message: `Envío creado en Zipnova (#${shipment.id}) con ${carrier}. Revisalo en Zipnova y después tocá "Despachar" para avisar a la clienta.`,
+    };
+  } catch (error) {
+    console.error("[createZipnovaShipmentForOrder] Error:", error instanceof Error ? error.message : error);
+    return {
+      success: false,
+      error: error instanceof ZipnovaError ? error.message : "No se pudo crear el envío en Zipnova.",
     };
   }
 }

@@ -15,6 +15,7 @@ import {
 import { getAdminOrderById } from "@/modules/admin/actions/admin-orders.actions";
 import { OrderStatusBadge } from "@/modules/admin/components/OrderStatusBadge";
 import { ApproveManualPaymentButton } from "@/modules/admin/components/ApproveManualPaymentButton";
+import { CreateZipnovaShipmentButton } from "@/modules/admin/components/CreateZipnovaShipmentButton";
 import { DispatchOrderModalButton } from "@/modules/admin/components/DispatchOrderModalButton";
 import { CancelOrderButton } from "@/modules/admin/components/CancelOrderButton";
 
@@ -88,10 +89,21 @@ async function OrderDetailContent({
             />
           )}
 
+          {order.status === OrderStatus.PAID &&
+            order.deliveryType === "HOME_DELIVERY" &&
+            !order.zipnovaShipmentId && (
+              <CreateZipnovaShipmentButton
+                orderId={order.id}
+                orderNumber={order.orderNumber}
+              />
+            )}
+
           {order.status === OrderStatus.PAID && (
             <DispatchOrderModalButton
               orderId={order.id}
               orderNumber={order.orderNumber}
+              defaultCarrier={order.carrier}
+              defaultTrackingCode={order.trackingCode}
             />
           )}
         </div>
@@ -193,16 +205,31 @@ async function OrderDetailContent({
               </div>
             )}
 
-            {order.carrier && order.trackingCode && (
+            {order.carrier && (order.trackingCode || order.zipnovaShipmentId) && (
               <div className="mt-3 flex items-start gap-2.5 rounded-xl border border-stone-200 bg-stone-50 p-3 text-xs text-stone-800">
                 <Truck className="mt-0.5 h-4 w-4 shrink-0 text-stone-700" />
                 <div className="space-y-0.5">
                   <p className="font-semibold text-ink uppercase">
-                    Despachado vía {order.carrier}
+                    {order.shippedAt ? "Despachado" : "Envío creado"} vía {order.carrier}
                   </p>
-                  <p className="font-mono text-stone-700">
-                    Código de seguimiento: <strong>{order.trackingCode}</strong>
-                  </p>
+                  {order.trackingCode && (
+                    <p className="font-mono text-stone-700">
+                      Código de seguimiento: <strong>{order.trackingCode}</strong>
+                    </p>
+                  )}
+                  {order.zipnovaShipmentId && (
+                    <p className="text-[11px] text-stone-500">
+                      Zipnova #{order.zipnovaShipmentId} ·{" "}
+                      <a
+                        href="https://app.zipnova.com.ar/shipments"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline"
+                      >
+                        ver etiqueta en Zipnova
+                      </a>
+                    </p>
+                  )}
                   {order.shippedAt && (
                     <p className="text-[11px] text-stone-500">
                       Fecha: {dateFormatter.format(new Date(order.shippedAt))}

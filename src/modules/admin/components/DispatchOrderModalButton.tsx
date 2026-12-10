@@ -9,6 +9,9 @@ import { dispatchAdminOrder } from "@/modules/admin/actions/admin-orders.actions
 interface DispatchOrderModalButtonProps {
   orderId: string;
   orderNumber: number;
+  /** Datos ya cargados (por ejemplo, los del envío creado en Zipnova). */
+  defaultCarrier?: string | null;
+  defaultTrackingCode?: string | null;
 }
 
 const CARRIER_OPTIONS = [
@@ -20,13 +23,20 @@ const CARRIER_OPTIONS = [
 export function DispatchOrderModalButton({
   orderId,
   orderNumber,
+  defaultCarrier,
+  defaultTrackingCode,
 }: DispatchOrderModalButtonProps) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
-  const [carrier, setCarrier] = useState<string>("Andreani");
-  const [trackingCode, setTrackingCode] = useState<string>("");
+  const [carrier, setCarrier] = useState<string>(defaultCarrier ?? "Andreani");
+  const [trackingCode, setTrackingCode] = useState<string>(defaultTrackingCode ?? "");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+
+  const carrierOptions: readonly string[] =
+    defaultCarrier && !(CARRIER_OPTIONS as readonly string[]).includes(defaultCarrier)
+      ? [defaultCarrier, ...CARRIER_OPTIONS]
+      : CARRIER_OPTIONS;
 
   function handleOpen() {
     setErrorMessage(null);
@@ -138,7 +148,7 @@ export function DispatchOrderModalButton({
                     1. Empresa de Envío *
                   </label>
                   <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
-                    {CARRIER_OPTIONS.map((option) => {
+                    {carrierOptions.map((option) => {
                       const isSelected = carrier === option;
                       return (
                         <button

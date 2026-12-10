@@ -32,8 +32,8 @@ import {
 import {
   QUOTE_UNAVAILABLE_MESSAGES,
   packageWeight,
-  quoteShipping,
 } from "@/modules/orders/shipping-rates";
+import { buildZipnovaItems, quoteMethod, quoteZipnovaHome } from "@/modules/orders/zipnova-shipping";
 import {
   getActiveShippingMethods,
   getStoreSettings,
@@ -166,6 +166,44 @@ export async function processCheckoutOrder(
       success: false,
       error: "El pago en efectivo es solo para retiro en el local.",
     };
+  }
+
+  // Cotización de Zipnova ANTES de la transacción: una llamada externa no debe
+  // mantener abierta la reserva de stock. Si falla, se usa la tarifa manual.
+  let zipnovaOption: Awaited<ReturnType<typeof quoteZipnovaHome>> = null;
+  if (shippingMethod.provider === "ZIPNOVA" && shippingMethod.type === "HOME_DELIVERY") {
+    const quoteVariants = await db.productVariant.findMany({
+      where: { id: { in: items.map((i) => i.variantId) } },
+      select: {
+        id: true,
+        priceOverride: true,
+        product: {
+          select: { name: true, basePrice: true, discountPercentage: true, weightInGrams: true, length: true, width: true, height: true },
+        },
+      },
+    });
+    const quoteById = new Map(quoteVariants.map((v) => [v.id, v]));
+    let declaredValue = 0;
+    const lines = items.flatMap((item) => {
+      const v = quoteById.get(item.variantId);
+      if (!v) return [];
+      declaredValue += applyDiscount(Number(v.priceOverride ?? v.product.basePrice), v.product.discountPercentage ?? 0) * item.quantity;
+      return [
+        {
+          productName: v.product.name,
+          quantity: item.quantity,
+          weightGrams: v.product.weightInGrams,
+          lengthCm: v.product.length === null ? null : Number(v.product.length),
+          widthCm: v.product.width === null ? null : Number(v.product.width),
+          heightCm: v.product.height === null ? null : Number(v.product.height),
+        },
+      ];
+    });
+    zipnovaOption = await quoteZipnovaHome({
+      postalCode: customer.postalCode,
+      declaredValue,
+      items: buildZipnovaItems(lines),
+    });
   }
 
   try {
@@ -313,11 +351,15 @@ export async function processCheckoutOrder(
       }
 
       // Costo de envío calculado acá (CP + peso real de las prendas), nunca el del navegador
-      const quote = quoteShipping(shippingMethod, {
-        postalCode: customer.postalCode,
-        weightGrams: shippingMethod.rateTable ? packageWeight(packageItems, shippingMethod.rateTable) : 0,
-        subtotal: calculatedSubtotal,
-      });
+      const quote = quoteMethod(
+        shippingMethod,
+        {
+          postalCode: customer.postalCode,
+          weightGrams: shippingMethod.rateTable ? packageWeight(packageItems, shippingMethod.rateTable) : 0,
+          subtotal: calculatedSubtotal,
+        },
+        zipnovaOption,
+      );
       if (!quote.available) {
         throw new CheckoutError(QUOTE_UNAVAILABLE_MESSAGES[quote.reason]);
       }

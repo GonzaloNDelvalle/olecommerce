@@ -402,6 +402,7 @@ model Order {
   carrier            String?             @db.VarChar(80) // Empresa de envío (Andreani, Correo Argentino, Envío Propio)
   trackingCode       String?             @map("tracking_code") @db.VarChar(100) // Código de seguimiento de despacho
   shippedAt          DateTime?           @map("shipped_at") // Fecha y hora de despacho del pedido
+  zipnovaShipmentId  Int?                @unique @map("zipnova_shipment_id") // Envío creado en Zipnova desde el admin
   notes              String?             @db.Text // Notas de la clienta para el envío
 
   items              OrderItem[]
@@ -487,12 +488,20 @@ enum ShippingMethodType {
   PICKUP // Retiro en showroom o punto de entrega
 }
 
+// Quién calcula el costo del envío: tarifas cargadas a mano o cotización en vivo de Zipnova.
+enum ShippingProvider {
+  MANUAL
+  ZIPNOVA
+}
+
 // Métodos de envío editables desde el admin. El costo se calcula en el servidor.
 model ShippingMethod {
   id                    String             @id @default(uuid()) @db.Uuid
   name                  String             @db.VarChar(120)
   description           String?            @db.VarChar(255)
   type                  ShippingMethodType @default(HOME_DELIVERY)
+  // ZIPNOVA: cotiza en vivo (envío a domicilio). `price` y `rateTable` quedan de respaldo si Zipnova no responde.
+  provider              ShippingProvider   @default(MANUAL)
   price                 Decimal            @db.Decimal(10, 2)
   // Envío gratis cuando el subtotal (con descuentos de producto) alcanza este monto
   freeShippingThreshold Decimal?           @map("free_shipping_threshold") @db.Decimal(12, 2)

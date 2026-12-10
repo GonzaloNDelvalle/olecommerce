@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
-import { Prisma, ShippingMethodType } from "@prisma/client";
+import { Prisma, ShippingMethodType, ShippingProvider } from "@prisma/client";
 import { parseRateTable, rateTableSchema, type RateTable } from "@/modules/orders/shipping-rates";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth-guards";
@@ -116,6 +116,7 @@ export interface AdminShippingMethodDTO {
   estimatedDelivery: string | null;
   provinces: string[];
   rateTable: RateTable | null;
+  provider: ShippingProvider;
   isActive: boolean;
   sortOrder: number;
   ordersCount: number;
@@ -131,6 +132,7 @@ const shippingMethodSchema = z.object({
   estimatedDelivery: optionalText(80),
   provinces: z.array(z.enum(ARGENTINA_PROVINCES)).max(24),
   rateTable: rateTableSchema.nullable(),
+  provider: z.nativeEnum(ShippingProvider),
   isActive: z.boolean(),
   sortOrder: z.number().int().min(0).max(999),
 });
@@ -158,6 +160,7 @@ export async function getAdminShippingMethods(): Promise<AdminShippingMethodDTO[
     estimatedDelivery: method.estimatedDelivery,
     provinces: method.provinces,
     rateTable: parseRateTable(method.rateTable),
+    provider: method.provider,
     isActive: method.isActive,
     sortOrder: method.sortOrder,
     ordersCount: method._count.orders,

@@ -117,6 +117,7 @@ export async function getActiveShippingMethods(): Promise<ShippingRule[]> {
         ? null
         : Number(method.freeShippingThreshold),
     estimatedDelivery: method.estimatedDelivery,
+    provider: method.provider,
     provinces: method.provinces,
     rateTable: parseRateTable(method.rateTable),
   }));

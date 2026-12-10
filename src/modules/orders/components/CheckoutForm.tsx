@@ -111,7 +111,7 @@ export function CheckoutForm({
   const postalCode = useWatch({ control, name: "postalCode" });
 
   // Cotización por CP y peso (solo para métodos con tabla de tarifas)
-  const hasRateTables = shippingMethods.some((m) => m.rateTable);
+  const hasRateTables = shippingMethods.some((m) => m.rateTable || m.provider === "ZIPNOVA");
   const [quotes, setQuotes] = useState<ShippingQuotesResult | null>(null);
   const [isQuoting, setIsQuoting] = useState(false);
   const quoteKey = `${parsePostalCode(postalCode) ?? ""}|${items.map((i) => `${i.variantId}x${i.quantity}`).join(",")}`;
@@ -144,7 +144,7 @@ export function CheckoutForm({
   }, [quoteKey, hasRateTables]);
 
   function quoteFor(method: ShippingRule, subtotalValue: number): ShippingQuote {
-    if (!method.rateTable) {
+    if (!method.rateTable && method.provider !== "ZIPNOVA") {
       return quoteShipping(method, { postalCode: null, weightGrams: 0, subtotal: subtotalValue });
     }
     return quotes?.[method.id] ?? { available: false, reason: "postal_code_required" };
