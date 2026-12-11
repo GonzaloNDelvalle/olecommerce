@@ -1,0 +1,12 @@
+#!/bin/sh
+# Reemplaza al CI (GitHub Actions está bloqueado): corre los chequeos antes de cada push.
+# Saltear solo en emergencias: SKIP_CHECKS=1 git push
+if [ "$SKIP_CHECKS" = "1" ]; then
+  echo "pre-push: chequeos salteados (SKIP_CHECKS=1)"
+  exit 0
+fi
+echo "pre-push: typecheck, lint y test..."
+pnpm typecheck && pnpm lint && pnpm test || {
+  echo "pre-push: falló un chequeo, no se hizo el push."
+  exit 1
+}

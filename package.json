@@ -16,6 +16,7 @@
     "db:seed:e2e": "tsx prisma/seed-e2e.ts",
     "admin:create": "tsx scripts/create-admin.ts",
     "postinstall": "prisma generate",
+    "hooks:install": "git config core.hooksPath .githooks",
     "email:dev": "email dev --dir src/emails --port 3030"
   },
   "dependencies": {
