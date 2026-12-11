@@ -3,7 +3,7 @@
 import { previewCoupon } from "@/modules/coupons/coupon.actions";
 import { couponAmount } from "@/modules/coupons/coupon-rules";
 import type { ValidCoupon } from "@/modules/coupons/coupon-service";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -23,6 +23,8 @@ import {
   quoteShipping,
   type ShippingQuote,
 } from "@/modules/orders/shipping-rates";
+import { authClient } from "@/lib/auth-client";
+import { INTEREST_FREE_INSTALLMENTS } from "@/modules/orders/installments";
 import { useCartStore } from "@/store/cart.store";
 import {
   ARGENTINA_PROVINCES,
@@ -83,6 +85,7 @@ export function CheckoutForm({
     handleSubmit,
     control,
     setValue,
+    getValues,
     formState: { errors, isSubmitting },
   } = useForm<CheckoutFormValues>({
     resolver: zodResolver(checkoutFormSchema),
@@ -104,6 +107,26 @@ export function CheckoutForm({
       paymentMethod: "MERCADOPAGO",
     },
   });
+
+  // Clienta con sesión: se precargan sus datos (sin pisar lo que ya escribió)
+  const { data: sessionData } = authClient.useSession();
+  const sessionUser = sessionData?.user ?? null;
+  const prefilled = useRef(false);
+  const [showNotes, setShowNotes] = useState(false);
+  const [showCoupon, setShowCoupon] = useState(false);
+
+  useEffect(() => {
+    if (!sessionUser || prefilled.current) return;
+    prefilled.current = true;
+    const fill = (name: "email" | "firstName" | "lastName" | "documentNumber" | "phone", value?: string | null) => {
+      if (value && !getValues(name)) setValue(name, value);
+    };
+    fill("email", sessionUser.email);
+    fill("firstName", sessionUser.firstName);
+    fill("lastName", sessionUser.lastName);
+    fill("documentNumber", sessionUser.documentNumber);
+    fill("phone", sessionUser.phone);
+  }, [sessionUser, getValues, setValue]);
 
   const selectedPaymentMethod = useWatch({ control, name: "paymentMethod" });
   const selectedProvince = useWatch({ control, name: "state" });
@@ -313,6 +336,55 @@ export function CheckoutForm({
         noValidate
         className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start"
       >
+        {/* Resumen plegable: solo en celular, para ver el pedido y el total sin bajar */}
+        <details className="group -mb-6 border border-stone-200 bg-cream lg:hidden">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-ink">
+            <span className="inline-flex items-center gap-2">
+              <ShoppingBag className="size-4" strokeWidth={1.6} aria-hidden="true" />
+              Ver resumen del pedido ({items.reduce((n, i) => n + i.quantity, 0)})
+            </span>
+            <span className="tabular">{arsFormatter.format(finalTotal)}</span>
+          </summary>
+          <div className="px-4 pb-2">
+            <ul className="divide-y divide-stone-200/80">
+              {items.map((item) => (
+                <li key={item.variantId} className="flex gap-4 py-4">
+                  <div className="relative aspect-[3/4] w-16 shrink-0 overflow-hidden bg-cream">
+                    {item.imageUrl && (
+                      <Image
+                        src={item.imageUrl}
+                        alt={item.productName}
+                        fill
+                        sizes="64px"
+                        className="h-full w-full object-cover"
+                      />
+                    )}
+                  </div>
+
+                  <div className="flex flex-1 flex-col justify-between">
+                    <div>
+                      <p className="text-sm font-semibold text-ink">
+                        {item.productName}
+                      </p>
+                      <p className="mt-1 font-sans text-xs font-normal text-stone-500">
+                        {item.colorName} / Talle {item.sizeName}
+                      </p>
+                    </div>
+                    <div className="mt-2 flex items-center justify-between font-sans text-xs font-normal">
+                      <span className="text-stone-500">
+                        Cant. {item.quantity}
+                      </span>
+                      <span className="text-ink">
+                        {arsFormatter.format(item.unitPrice * item.quantity)}
+                      </span>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </details>
+
         {/* COLUMNA IZQUIERDA: Flujo de Datos del Comprador (7 columnas) */}
         <div className="space-y-14 lg:col-span-7">
           {serverError && (
@@ -322,7 +394,7 @@ export function CheckoutForm({
             </div>
           )}
 
-          {/* PASO 01 / CONTACTO Y ENVÍO */}
+          {/* PASO 1 / TUS DATOS (se compra como invitada: la cuenta es opcional) */}
           <section>
             <div className="border-b border-stone-200 pb-3">
               <h2 className="flex items-center gap-3 font-sans text-lg font-semibold text-ink">
@@ -338,17 +410,30 @@ export function CheckoutForm({
                 <input
                   id="email"
                   type="email"
+                  autoComplete="email"
                   placeholder="tu@correo.com"
                   {...register("email")}
                   className={inputMinimalClass}
                 />
                 {errors.email && (
-                  <p className="mt-1.5 text-xs font-normal text-brick">
-                    {errors.email.message}
-                  </p>
+                  <p className="mt-1.5 text-xs font-normal text-brick">{errors.email.message}</p>
                 )}
               </div>
-
+              <p className="-mt-3 text-[13px] text-stone-600 sm:col-span-6">
+                {sessionUser ? (
+                  <>Comprás con tu cuenta. Podés cambiar estos datos solo para este pedido.</>
+                ) : (
+                  <>
+                    Comprás sin crear cuenta, como invitada.{" "}
+                    <Link
+                      href="/login?callbackUrl=/checkout"
+                      className="font-semibold text-chocolate underline underline-offset-2 hover:text-ink"
+                    >
+                      ¿Ya tenés cuenta? Iniciá sesión
+                    </Link>
+                  </>
+                )}
+              </p>
               <div className="sm:col-span-3">
                 <label htmlFor="firstName" className={labelMinimalClass}>
                   Nombre *
@@ -356,17 +441,15 @@ export function CheckoutForm({
                 <input
                   id="firstName"
                   type="text"
+                  autoComplete="given-name"
                   placeholder="Nombre"
                   {...register("firstName")}
                   className={inputMinimalClass}
                 />
                 {errors.firstName && (
-                  <p className="mt-1.5 text-xs font-normal text-brick">
-                    {errors.firstName.message}
-                  </p>
+                  <p className="mt-1.5 text-xs font-normal text-brick">{errors.firstName.message}</p>
                 )}
               </div>
-
               <div className="sm:col-span-3">
                 <label htmlFor="lastName" className={labelMinimalClass}>
                   Apellido *
@@ -374,17 +457,15 @@ export function CheckoutForm({
                 <input
                   id="lastName"
                   type="text"
+                  autoComplete="family-name"
                   placeholder="Apellido"
                   {...register("lastName")}
                   className={inputMinimalClass}
                 />
                 {errors.lastName && (
-                  <p className="mt-1.5 text-xs font-normal text-brick">
-                    {errors.lastName.message}
-                  </p>
+                  <p className="mt-1.5 text-xs font-normal text-brick">{errors.lastName.message}</p>
                 )}
               </div>
-
               <div className="sm:col-span-3">
                 <label htmlFor="documentNumber" className={labelMinimalClass}>
                   DNI o CUIL/CUIT (Facturación ARCA) *
@@ -398,12 +479,9 @@ export function CheckoutForm({
                   className={inputMinimalClass}
                 />
                 {errors.documentNumber && (
-                  <p className="mt-1.5 text-xs font-normal text-brick">
-                    {errors.documentNumber.message}
-                  </p>
+                  <p className="mt-1.5 text-xs font-normal text-brick">{errors.documentNumber.message}</p>
                 )}
               </div>
-
               <div className="sm:col-span-3">
                 <label htmlFor="phone" className={labelMinimalClass}>
                   Teléfono / WhatsApp *
@@ -411,147 +489,19 @@ export function CheckoutForm({
                 <input
                   id="phone"
                   type="tel"
+                  autoComplete="tel"
                   placeholder="11 2345 6789"
                   {...register("phone")}
                   className={inputMinimalClass}
                 />
                 {errors.phone && (
-                  <p className="mt-1.5 text-xs font-normal text-brick">
-                    {errors.phone.message}
-                  </p>
+                  <p className="mt-1.5 text-xs font-normal text-brick">{errors.phone.message}</p>
                 )}
-              </div>
-
-              {isHomeDelivery && (
-                <>
-              <div className="sm:col-span-6">
-                <label htmlFor="street" className={labelMinimalClass}>
-                  Calle *
-                </label>
-                <input
-                  id="street"
-                  type="text"
-                  placeholder="Ej. Av. Alvear"
-                  {...register("street")}
-                  className={inputMinimalClass}
-                />
-                {errors.street && (
-                  <p className="mt-1.5 text-xs font-normal text-brick">
-                    {errors.street.message}
-                  </p>
-                )}
-              </div>
-
-              <div className="sm:col-span-3">
-                <label htmlFor="number" className={labelMinimalClass}>
-                  Altura *
-                </label>
-                <input
-                  id="number"
-                  type="text"
-                  placeholder="1850"
-                  {...register("number")}
-                  className={inputMinimalClass}
-                />
-                {errors.number && (
-                  <p className="mt-1.5 text-xs font-normal text-brick">
-                    {errors.number.message}
-                  </p>
-                )}
-              </div>
-
-              <div className="sm:col-span-3">
-                <label htmlFor="apartment" className={labelMinimalClass}>
-                  Piso / Depto
-                </label>
-                <input
-                  id="apartment"
-                  type="text"
-                  placeholder="3 A"
-                  {...register("apartment")}
-                  className={inputMinimalClass}
-                />
-              </div>
-
-              <div className="sm:col-span-2">
-                <label htmlFor="postalCode" className={labelMinimalClass}>
-                  Código Postal *
-                </label>
-                <input
-                  id="postalCode"
-                  type="text"
-                  placeholder="1425"
-                  {...register("postalCode")}
-                  className={inputMinimalClass}
-                />
-                {errors.postalCode && (
-                  <p className="mt-1.5 text-xs font-normal text-brick">
-                    {errors.postalCode.message}
-                  </p>
-                )}
-              </div>
-
-              <div className="sm:col-span-2">
-                <label htmlFor="city" className={labelMinimalClass}>
-                  Localidad / Ciudad *
-                </label>
-                <input
-                  id="city"
-                  type="text"
-                  placeholder="Palermo"
-                  {...register("city")}
-                  className={inputMinimalClass}
-                />
-                {errors.city && (
-                  <p className="mt-1.5 text-xs font-normal text-brick">
-                    {errors.city.message}
-                  </p>
-                )}
-              </div>
-
-                </>
-              )}
-
-              <div className="sm:col-span-2">
-                <label htmlFor="state" className={labelMinimalClass}>
-                  Provincia *
-                </label>
-                <select
-                  id="state"
-                  {...register("state", {
-                    onChange: (e) => handleProvinceChange(e.target.value),
-                  })}
-                  className={inputMinimalClass}
-                >
-                  {ARGENTINA_PROVINCES.map((province) => (
-                    <option key={province} value={province}>
-                      {province}
-                    </option>
-                  ))}
-                </select>
-                {errors.state && (
-                  <p className="mt-1.5 text-xs font-normal text-brick">
-                    {errors.state.message}
-                  </p>
-                )}
-              </div>
-
-              <div className="sm:col-span-6">
-                <label htmlFor="notes" className={labelMinimalClass}>
-                  Notas de entrega (Opcional)
-                </label>
-                <input
-                  id="notes"
-                  type="text"
-                  placeholder="Indicaciones para recepción, portería o franja horaria..."
-                  {...register("notes")}
-                  className={inputMinimalClass}
-                />
               </div>
             </div>
           </section>
 
-          {/* PASO 02 / MÉTODO DE ENTREGA */}
+          {/* PASO 2 / ENTREGA: método y, si es a domicilio, la dirección */}
           <section>
             <div className="border-b border-stone-200 pb-3">
               <h2 className="flex items-center gap-3 font-sans text-lg font-semibold text-ink">
@@ -638,6 +588,135 @@ export function CheckoutForm({
               <p className="mt-2 text-xs font-normal text-brick">
                 {errors.shippingMethodId.message}
               </p>
+            )}
+
+            {isHomeDelivery && (
+              <div className="mt-7 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-6">
+              <div className="sm:col-span-2">
+                <label htmlFor="postalCode" className={labelMinimalClass}>
+                  Código Postal *
+                </label>
+                <input
+                  id="postalCode"
+                  type="text"
+                  autoComplete="postal-code"
+                  placeholder="1425"
+                  {...register("postalCode")}
+                  className={inputMinimalClass}
+                />
+                {errors.postalCode && (
+                  <p className="mt-1.5 text-xs font-normal text-brick">{errors.postalCode.message}</p>
+                )}
+              </div>
+              <div className="sm:col-span-4">
+                <label htmlFor="city" className={labelMinimalClass}>
+                  Localidad / Ciudad *
+                </label>
+                <input
+                  id="city"
+                  type="text"
+                  autoComplete="address-level2"
+                  placeholder="Palermo"
+                  {...register("city")}
+                  className={inputMinimalClass}
+                />
+                {errors.city && (
+                  <p className="mt-1.5 text-xs font-normal text-brick">{errors.city.message}</p>
+                )}
+              </div>
+              <div className="sm:col-span-6">
+                <label htmlFor="state" className={labelMinimalClass}>
+                  Provincia *
+                </label>
+                <select
+                  id="state"
+                  autoComplete="address-level1"
+                  {...register("state", {
+                    onChange: (e) => handleProvinceChange(e.target.value),
+                  })}
+                  className={inputMinimalClass}
+                >
+                  {ARGENTINA_PROVINCES.map((province) => (
+                    <option key={province} value={province}>
+                      {province}
+                    </option>
+                  ))}
+                </select>
+                {errors.state && (
+                  <p className="mt-1.5 text-xs font-normal text-brick">{errors.state.message}</p>
+                )}
+              </div>
+              <div className="sm:col-span-4">
+                <label htmlFor="street" className={labelMinimalClass}>
+                  Calle *
+                </label>
+                <input
+                  id="street"
+                  type="text"
+                  autoComplete="address-line1"
+                  placeholder="Ej. Av. Alvear"
+                  {...register("street")}
+                  className={inputMinimalClass}
+                />
+                {errors.street && (
+                  <p className="mt-1.5 text-xs font-normal text-brick">{errors.street.message}</p>
+                )}
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="number" className={labelMinimalClass}>
+                  Altura *
+                </label>
+                <input
+                  id="number"
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="1850"
+                  {...register("number")}
+                  className={inputMinimalClass}
+                />
+                {errors.number && (
+                  <p className="mt-1.5 text-xs font-normal text-brick">{errors.number.message}</p>
+                )}
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="apartment" className={labelMinimalClass}>
+                  Piso / Depto <span className="font-normal text-stone-600">(opcional)</span>
+                </label>
+                <input
+                  id="apartment"
+                  type="text"
+                  autoComplete="address-line2"
+                  placeholder="3 A"
+                  {...register("apartment")}
+                  className={inputMinimalClass}
+                />
+
+              </div>
+              <div className="sm:col-span-4">
+                {showNotes ? (
+                  <>
+                    <label htmlFor="notes" className={labelMinimalClass}>
+                      Indicaciones para la entrega <span className="font-normal text-stone-600">(opcional)</span>
+                    </label>
+                    <input
+                      id="notes"
+                      type="text"
+                      placeholder="Portería, franja horaria, referencias…"
+                      {...register("notes")}
+                      className={inputMinimalClass}
+                    />
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setShowNotes(true)}
+                    className="-my-1 inline-flex min-h-11 items-center text-sm font-semibold text-chocolate underline underline-offset-2 hover:text-ink sm:mt-7"
+                  >
+                    + Agregar indicaciones para la entrega
+                  </button>
+                )}
+              </div>
+              </div>
             )}
           </section>
 
@@ -745,8 +824,8 @@ export function CheckoutForm({
                 </div>
 
                 <p className="mt-4 font-sans text-xs font-normal leading-relaxed text-stone-500">
-                  Aboná con tarjetas de crédito en cuotas, débito o saldo de
-                  Mercado Pago con acreditación instantánea.
+                  Tarjetas de crédito (hasta {INTEREST_FREE_INSTALLMENTS} cuotas sin interés),
+                  débito o saldo de Mercado Pago, con acreditación instantánea.
                 </p>
               </button>
             </div>
@@ -760,7 +839,8 @@ export function CheckoutForm({
               Resumen
             </h2>
 
-            {/* Lista de prendas compradas */}
+            {/* Lista de prendas compradas (en celular va en el resumen plegable de arriba) */}
+            <div className="hidden lg:block">
             <ul className="divide-y divide-stone-200/80">
               {items.map((item) => (
                 <li key={item.variantId} className="flex gap-4 py-4">
@@ -797,6 +877,7 @@ export function CheckoutForm({
                 </li>
               ))}
             </ul>
+            </div>
 
             {/* Desglose tipográfico fino */}
             <div className="mt-4 space-y-3 border-t border-stone-200 pt-5 font-sans text-xs font-normal">
@@ -818,6 +899,14 @@ export function CheckoutForm({
                     </span>
                     <span className="text-sm">-{arsFormatter.format(totals.couponDiscount)}</span>
                   </div>
+                ) : !showCoupon && !couponError ? (
+                  <button
+                    type="button"
+                    onClick={() => setShowCoupon(true)}
+                    className="-my-2 inline-flex min-h-11 items-center self-start text-sm font-semibold text-chocolate underline underline-offset-2 hover:text-ink"
+                  >
+                    ¿Tenés un cupón de descuento?
+                  </button>
                 ) : (
                   <div className="flex gap-2">
                     <label htmlFor="coupon-code" className="sr-only">
