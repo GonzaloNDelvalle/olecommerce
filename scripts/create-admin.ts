@@ -2,6 +2,7 @@ import "dotenv/config";
 import { hashPassword } from "better-auth/crypto";
 import { Role } from "@prisma/client";
 import { db } from "../src/lib/db";
+import { assertSafeDatabase } from "./db-guard";
 
 /**
  * Crea o promueve una cuenta de administración.
@@ -49,6 +50,7 @@ export async function upsertAdmin(email: string, password: string) {
 }
 
 async function main() {
+  assertSafeDatabase("admin:create");
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD;
 

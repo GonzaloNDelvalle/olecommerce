@@ -2,6 +2,7 @@ import "dotenv/config";
 import { ProductStatus } from "@prisma/client";
 import { db } from "../src/lib/db";
 import { upsertAdmin } from "../scripts/create-admin";
+import { assertSafeDatabase } from "../scripts/db-guard";
 
 interface MockProductSeed {
   name: string;
@@ -213,6 +214,7 @@ const MOCK_PRODUCTS: MockProductSeed[] = [
 ];
 
 async function main() {
+  assertSafeDatabase("db:seed");
   console.log("🌱 Iniciando seed de OL Indumenti (FW'26 - Neutral State)...");
 
   // 1. Usuario Admin (opcional): solo se crea si se definen SEED_ADMIN_EMAIL y

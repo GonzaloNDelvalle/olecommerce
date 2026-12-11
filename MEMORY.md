@@ -1,0 +1,32 @@
+# MEMORY.md — OL. Indumenti (resumen para arrancar sesiones)
+
+Actualizado: 2026-12-11. Leer esto primero; detalle en `README.md`, `DESIGN.md`, `docs/audit/AUDIT-REPORT.md`, `docs/hoja-de-ruta-ecommerce.md`.
+
+## Qué es
+Ecommerce de indumentaria femenina (Argentina) en producción: https://www.olindumenti.com.ar. Catálogo con variantes talle/color, checkout (Mercado Pago, transferencia, efectivo en local), envíos, cuentas, panel `/admin`.
+
+## Stack
+Next.js 16.4 (App Router, `cacheComponents`, `proxy.ts` en vez de middleware) · React 19 · TypeScript · Prisma 6 + Neon (Postgres) · Better Auth · Mercado Pago · Cloudinary · Resend + React Email · Tailwind 4 + Motion · Sentry · Vercel (región gru1) · pnpm. **AGENTS.md: leer `node_modules/next/dist/docs/` antes de usar APIs de Next.**
+
+## Estructura
+`src/app/(shop)` tienda · `(admin)/admin` panel · `api/` webhook MP + cron. Lógica por dominio en `src/modules/{orders,products,admin,auth,coupons,content,legal,newsletter,settings,seo}`. Infra en `src/lib`. Emails en `src/emails`. Tests: Vitest (`*.test.ts`) y Playwright en `e2e/`.
+
+## Reglas de trabajo (importantes)
+- **GitHub Actions está bloqueado por decisión**: el hook `.githooks/pre-push` corre typecheck+lint+test en cada push (activar en un clon nuevo con `pnpm hooks:install`; saltear con `SKIP_CHECKS=1`). Si se toca checkout/pagos/órdenes, correr también `pnpm test:e2e`.
+- La `DATABASE_URL` del `.env` es **producción**: no aplicar migraciones ni escribir datos sin avisar. E2E usa rama Neon aislada (`.env.e2e`). `db:seed` y `admin:create` se cancelan salvo contra esa base o con `ALLOW_PROD_DB=yes` (`scripts/db-guard.ts`). Falta crear una rama Neon de desarrollo.
+- Diseño: seguir `DESIGN.md` (tokens ink/espresso/chocolate/caramel/sand/cream/paper; Cormorant Garamond + Plus Jakarta Sans; áreas táctiles ≥44px). Sin hex sueltos.
+- Si se suma un servicio externo (pixel, chat, mapa), agregar su dominio a la CSP en `next.config.ts`.
+- Tras cada deploy, verificar la web publicada (una vez el CSS salió sin tema por caché de build).
+- Textos del usuario en español rioplatense; código/commits en inglés (conventional commits).
+
+## Estado
+- Rama actual `audit/full-store` (main publicado hasta la auditoría + logo OL. + cotización Zipnova en vivo). Rediseño del storefront ya mergeado.
+- Auditoría 3/12/2026: 52 hallazgos, 35 corregidos, sin críticos. 123 tests unitarios, 31 escenarios E2E.
+- **Contenido aún de prueba** (la clienta lo reemplaza): blazer "Ico" a $9, "Vestido de Prueba", colecciones "nnnn"/"mmm"/"Everiday", fotos de Unsplash. Ignorar precios/descripciones al revisar.
+- Pagos ya registrados en prod son de prueba; no se recortan.
+
+## Pendientes abiertos conocidos
+Firma del webhook MP opcional (#12) · 404 con HTTP 200 (#13) · reintegros/contracargos no reponen stock (#14) · límite por IP depende de `x-forwarded-for` (#15) · deps dev (`deepmerge-ts`, `minimatch`) · three/R3F y columnas viejas (`combinable`, `campaignEyebrow`, `heroVideoUrl`, `sizeGuideUrl`) sin uso · feriados en horas hábiles · integración de transporte (Zipnova ya cotiza en vivo).
+
+## Revisión UX/Dev/Usuaria 2026-12-11
+Envío gratis ya unificado en $100.000 y color/talle verificados ficha→carrito→checkout (OK). Resuelto: hook pre-push y guarda de base. Abierto: rama Neon de desarrollo (necesita cuenta del dueño), medios de pago/cuotas en footer y checkout, checkout largo sin opción de invitada, envío "—" hasta cargar CP, reintegros sin reponer stock (#14).
