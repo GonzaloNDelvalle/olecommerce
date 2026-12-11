@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/auth-guards";
 import { CACHE_TAGS, expireTagsNow } from "@/lib/cache-tags";
 import { resolveProductImageUrl } from "@/lib/cloudinary";
 import { ProductStatus } from "@prisma/client";
+import { connectorEnabled } from "@/modules/connector/config";
 import {
   createProductFormSchema,
   type CreateProductFormValues,
@@ -498,6 +499,16 @@ export async function updateAdminProduct(
         throw new Error("El producto que intentás editar no existe.");
       }
 
+      // Con el conector activo, los productos que vienen del sistema de gestión no se editan acá:
+      // stock, precio, descuento y variantes los manda el sistema (se pueden cambiar fotos y textos).
+      const managed = connectorEnabled() && Boolean(existingProduct.externalKey);
+      if (managed) {
+        const known = new Set(existingProduct.variants.map((v) => `${v.sizeId}:${v.colorId}`));
+        if (data.variants.some((v) => !known.has(`${v.sizeId}:${v.colorId}`))) {
+          throw new Error("Las variantes de este producto las gestiona el sistema de gestión: agregalas allá.");
+        }
+      }
+
       // 1. Verificar que los SKUs no colisionen con variantes de OTROS productos
       const requestedSkus = data.variants.map((v) =>
         v.sku.trim().toUpperCase()
@@ -520,13 +531,13 @@ export async function updateAdminProduct(
       await tx.product.update({
         where: { id: productId },
         data: {
-          name: data.name,
           description: data.description,
-          basePrice: data.basePrice,
+          name: managed ? existingProduct.name : data.name,
+          basePrice: managed ? existingProduct.basePrice : data.basePrice,
+          discountPercentage: managed ? existingProduct.discountPercentage : data.discountPercentage,
+          categoryId: managed ? existingProduct.categoryId : data.categoryId,
           compareAtPrice: data.compareAtPrice || null,
-          discountPercentage: data.discountPercentage,
           weightInGrams: data.weightInGrams,
-          categoryId: data.categoryId,
           collectionId: data.collectionId || null,
           status: data.status as ProductStatus,
           composition: data.composition || null,
@@ -563,7 +574,7 @@ export async function updateAdminProduct(
         const previous = existingByCombo.get(
           `${variant.sizeId}:${variant.colorId}`
         );
-        if (previous && variant.stock < previous.reservedStock) {
+        if (!managed && previous && variant.stock < previous.reservedStock) {
           throw new Error(
             `El SKU ${previous.sku} tiene ${previous.reservedStock} u. reservadas por órdenes pendientes: el stock no puede ser menor a ${previous.reservedStock}.`
           );
@@ -586,9 +597,10 @@ export async function updateAdminProduct(
           },
           update: {
             sku: variant.sku.trim().toUpperCase(),
-            stock: variant.stock,
+            // Con el conector el stock no se pisa desde el formulario: lo maneja el sistema
+            stock: managed ? (existingByCombo.get(comboKey)?.stock ?? 0) : variant.stock,
             imageUrl: resolvedVariantImage,
-            isActive: true,
+            isActive: managed ? (existingByCombo.get(comboKey)?.isActive ?? true) : true,
           },
           create: {
             productId,
@@ -606,7 +618,7 @@ export async function updateAdminProduct(
       // 5. Desactivar (soft-delete) las variantes previas que fueron quitadas del formulario
       for (const oldVariant of existingProduct.variants) {
         const oldKey = `${oldVariant.sizeId}:${oldVariant.colorId}`;
-        if (!activeComboKeys.has(oldKey) && oldVariant.isActive) {
+        if (!managed && !activeComboKeys.has(oldKey) && oldVariant.isActive) {
           // Se conserva solo lo reservado por órdenes pendientes (si se cancelan,
           // la reserva se libera y el stock queda en 0 para una variante inactiva).
           await tx.productVariant.update({

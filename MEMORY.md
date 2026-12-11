@@ -30,3 +30,9 @@ Firma del webhook MP opcional (#12) · 404 con HTTP 200 (#13) · reintegros/cont
 
 ## Revisión UX/Dev/Usuaria 2026-12-11
 Envío gratis ya unificado en $100.000 y color/talle verificados ficha→carrito→checkout (OK). Resuelto: hook pre-push y guarda de base. Abierto: rama Neon de desarrollo (necesita cuenta del dueño), medios de pago/cuotas en footer y checkout, checkout largo sin opción de invitada, envío "—" hasta cargar CP, reintegros sin reponer stock (#14).
+
+## Conector con el sistema de gestión (rama `feat/system-connector`, 12/12/2026, sin aplicar en producción)
+Contrato: repo `sistemaDeGestion`, `docs/conector.md`. Código en `src/modules/connector/` y `src/app/api/connector/v1/*` (stock/take, stock/adjust, stock, stock/snapshot, products/{key}, orders) + `/api/cron/connector-outbox`. Todo apagado salvo `CONNECTOR_ENABLED=true` + `CONNECTOR_SECRET` (≥32, igual que el sistema) + `CONNECTOR_SYSTEM_URL`; `CRON_SECRET` ya existe. Eventos `order.paid` (webhook MP, conciliación y aprobación manual), `order.refunded` y `order.paid_without_stock` se anotan en `connector_events` dentro de la transacción y se envían con `after()` + cron externo. Con el conector activo, el admin no edita stock, precio, descuento ni variantes de productos con `externalKey`.
+**Antes de activar**: aplicar la migración `20261212020000_connector` (aditiva) en Neon, cargar las variables en Vercel, y probar contra una rama Neon de desarrollo (no hay pruebas de integración con base: solo unitarias).
+**Pendiente**: usar `ProductVariant.cashPrice` (precio de transferencia por variante) en tienda, carrito y checkout; hoy se guarda pero la tienda sigue con el % global (15). Aviso en el admin de "gestionado por el sistema".
+

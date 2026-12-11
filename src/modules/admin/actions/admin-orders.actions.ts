@@ -1,5 +1,6 @@
 "use server";
 
+import { enqueueOrderEvent, kickOutbox } from "@/modules/connector/outbox";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth-guards";
@@ -400,11 +401,15 @@ export async function approveManualOrderPayment(
         },
       });
 
+      // Aviso al sistema de gestión, en la misma transacción que el cambio de la orden
+      await enqueueOrderEvent(tx, "order.paid", orderId);
+
       return true;
     });
 
     // 4. Email transaccional "Pago Acreditado" (solo si la orden efectivamente pasó a PAID ahora)
     if (transitionedToPaid) {
+      kickOutbox();
       await sendPaymentApprovedEmail(orderId);
     }
 

@@ -27,6 +27,14 @@ const serverEnvSchema = z
     CLOUDINARY_CLOUD_NAME: required("CLOUDINARY_CLOUD_NAME"),
     CLOUDINARY_API_KEY: required("CLOUDINARY_API_KEY"),
     CLOUDINARY_API_SECRET: required("CLOUDINARY_API_SECRET"),
+    // Conector con el sistema de gestión: opcional, pero si se enciende necesita clave y dirección
+    CONNECTOR_ENABLED: z.enum(["true", "false"]).optional(),
+    CONNECTOR_SECRET: z.string().trim().min(32, "CONNECTOR_SECRET debe tener al menos 32 caracteres").optional(),
+    CONNECTOR_SYSTEM_URL: z.string().trim().url("CONNECTOR_SYSTEM_URL debe ser una URL completa (https://...)").optional(),
+  })
+  .refine((env) => env.CONNECTOR_ENABLED !== "true" || Boolean(env.CONNECTOR_SECRET && env.CONNECTOR_SYSTEM_URL), {
+    message: "Con CONNECTOR_ENABLED=true hacen falta CONNECTOR_SECRET y CONNECTOR_SYSTEM_URL",
+    path: ["CONNECTOR_ENABLED"],
   })
   .refine((env) => Boolean(env.AUTH_SECRET || env.BETTER_AUTH_SECRET), {
     message: "Definí AUTH_SECRET (o BETTER_AUTH_SECRET)",
