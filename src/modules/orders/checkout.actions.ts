@@ -26,6 +26,8 @@ import { revalidateStockForVariants } from "@/lib/cache-tags";
 import { consumeRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 import {
   applyDiscount,
+  cashFinalPrice,
+  transferSavingsFor,
   computeOrderTotals,
   isShippingAvailableFor,
 } from "@/modules/orders/pricing";
@@ -234,6 +236,7 @@ export async function processCheckoutOrder(
       const variantMap = new Map(dbVariants.map((v) => [v.id, v]));
 
       let calculatedSubtotal = 0;
+      const transferLines: { cardUnit: number; cashUnit: number | null; quantity: number }[] = [];
       const packageItems: { weightGrams: number; quantity: number }[] = [];
       const orderItemsToCreate: {
         variantId: string;
@@ -288,6 +291,11 @@ export async function processCheckoutOrder(
         );
 
         const itemSubtotal = effectiveUnitPrice * requestedItem.quantity;
+        transferLines.push({
+          cardUnit: effectiveUnitPrice,
+          cashUnit: cashFinalPrice(variant.cashPrice === null ? null : Number(variant.cashPrice), variant.product.discountPercentage ?? 0),
+          quantity: requestedItem.quantity,
+        });
         calculatedSubtotal += itemSubtotal;
         packageItems.push({ weightGrams: variant.product.weightInGrams, quantity: requestedItem.quantity });
 
@@ -388,6 +396,7 @@ export async function processCheckoutOrder(
         shippingCost: quote.cost,
         isBankTransfer: isBankTransfer || (isCash && settings.bankTransferEnabled),
         bankTransferDiscountPercentage: settings.bankTransferDiscountPercentage,
+        transferSavings: transferSavingsFor(transferLines, settings.bankTransferDiscountPercentage),
       });
 
       // 4. Snapshot estático e inmutable de dirección de envío

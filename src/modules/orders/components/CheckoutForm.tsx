@@ -35,6 +35,7 @@ import { processCheckoutOrder } from "@/modules/orders/checkout.actions";
 import {
   computeOrderTotals,
   isShippingAvailableFor,
+  transferSavingsFor,
   type ShippingRule,
 } from "@/modules/orders/pricing";
 
@@ -304,11 +305,17 @@ export function CheckoutForm({
   const isBankTransfer = selectedPaymentMethod === "BANK_TRANSFER" || (isCash && bankTransfer.enabled);
   const selectedQuote = selectedMethod ? quoteFor(selectedMethod, subtotal) : null;
   const shippingCost = selectedQuote?.available ? selectedQuote.cost : 0;
+  // Precio de transferencia propio de cada variante (si lo tiene); el servidor recalcula igual al confirmar
+  const transferSavings = transferSavingsFor(
+    items.map((i) => ({ cardUnit: i.unitPrice, cashUnit: i.cashUnitPrice ?? null, quantity: i.quantity })),
+    bankTransfer.discountPercentage
+  );
   const totals = computeOrderTotals({
     subtotal,
     shippingCost,
     isBankTransfer,
     bankTransferDiscountPercentage: bankTransfer.discountPercentage,
+    transferSavings,
     coupon: coupon ? { amount: appliedAmount } : null,
   });
   const transferDiscountAmount = totals.transferDiscount;
@@ -947,7 +954,7 @@ export function CheckoutForm({
               {isBankTransfer && transferDiscountAmount > 0 && (
                 <div className="flex justify-between text-chocolate">
                   <span className="">
-                    Ahorro {isCash ? "Efectivo" : "Transferencia"} ({bankTransfer.discountPercentage}%
+                    Ahorro {isCash ? "Efectivo" : "Transferencia"} ({Math.round((transferDiscountAmount / Math.max(1, subtotal - appliedAmount)) * 100)}%
                     OFF)
                   </span>
                   <span className="text-sm font-normal">

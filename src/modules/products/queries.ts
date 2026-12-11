@@ -2,7 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { Prisma, ProductStatus } from "@prisma/client";
 import { db } from "@/lib/db";
 import { CACHE_TAGS } from "@/lib/cache-tags";
-import { applyDiscount } from "@/modules/orders/pricing";
+import { applyDiscount, cashFinalPrice } from "@/modules/orders/pricing";
 import type {
   CatalogPage,
   ProductCatalogFilters,
@@ -38,7 +38,7 @@ const LIST_INCLUDE = {
   variants: {
     where: { isActive: true },
     take: 1,
-    select: { imageUrl: true },
+    select: { imageUrl: true, cashPrice: true, priceOverride: true },
   },
 } satisfies Prisma.ProductInclude;
 
@@ -61,6 +61,10 @@ function toListItem(product: ListProduct): ProductListItemDTO {
       : null,
     discountPercentage,
     finalPrice: applyDiscount(basePrice, discountPercentage),
+    // Solo si la variante mostrada no tiene precio de lista propio: así el precio de transferencia es comparable
+    transferPrice: product.variants[0] && !product.variants[0].priceOverride
+      ? cashFinalPrice(product.variants[0].cashPrice ? Number(product.variants[0].cashPrice) : null, discountPercentage)
+      : null,
     isFeatured: product.isFeatured,
     category: product.category,
     collection: product.collection,
@@ -421,6 +425,7 @@ export async function getProductByIdOrSlug(
       priceOverride: variant.priceOverride
         ? Number(variant.priceOverride)
         : null,
+      cashPrice: variant.cashPrice ? Number(variant.cashPrice) : null,
       size: variant.size,
       color: variant.color,
     })),

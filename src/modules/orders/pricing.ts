@@ -10,6 +10,41 @@ export function applyDiscount(price: number, discountPercentage: number): number
   return Math.round(price * (1 - pct / 100));
 }
 
+/**
+ * Precio de transferencia / efectivo de una variante (lo fija el sistema de gestión), con el % de
+ * descuento del producto aplicado igual que al precio de lista. Null si la variante no lo tiene.
+ */
+export function cashFinalPrice(cashPrice: number | null | undefined, discountPercentage: number): number | null {
+  if (cashPrice === null || cashPrice === undefined || !(cashPrice > 0)) return null;
+  return applyDiscount(cashPrice, discountPercentage);
+}
+
+/**
+ * Precio unitario al pagar por transferencia o efectivo: el propio de la variante si lo tiene (nunca más
+ * que el de lista) y, si no, el de lista con el % global de la tienda.
+ */
+export function transferUnitPrice(cardUnit: number, cashUnit: number | null, globalPercentage: number): number {
+  if (cashUnit !== null) return Math.min(cashUnit, cardUnit);
+  const pct = Math.max(0, globalPercentage);
+  return pct > 0 ? applyDiscount(cardUnit, pct) : cardUnit;
+}
+
+/**
+ * Ahorro total por pagar con transferencia / efectivo, antes del cupón. Las variantes sin precio propio
+ * siguen el % global sin redondear por línea (igual que antes); las que lo tienen, su diferencia exacta.
+ */
+export function transferSavingsFor(
+  lines: { cardUnit: number; cashUnit: number | null; quantity: number }[],
+  globalPercentage: number
+): number {
+  const pct = Math.max(0, globalPercentage) / 100;
+  let savings = 0;
+  for (const l of lines) {
+    savings += l.cashUnit !== null ? Math.max(0, l.cardUnit - l.cashUnit) * l.quantity : l.cardUnit * l.quantity * pct;
+  }
+  return savings;
+}
+
 import type { RateTable } from "@/modules/orders/shipping-rates";
 
 export type DeliveryType = "HOME_DELIVERY" | "PICKUP";
@@ -74,10 +109,18 @@ export function computeOrderTotals(params: {
   isBankTransfer: boolean;
   bankTransferDiscountPercentage: number;
   coupon?: { amount: number } | null;
+  /** Ahorro por transferencia calculado línea por línea (`transferSavingsFor`); si falta, rige el % global. */
+  transferSavings?: number;
 }): OrderTotals {
   const percentage = params.isBankTransfer ? Math.max(0, params.bankTransferDiscountPercentage) / 100 : 0;
   const couponDiscount = Math.max(0, Math.min(params.coupon?.amount ?? 0, params.subtotal));
-  const transferDiscount = Math.round((params.subtotal - couponDiscount) * percentage);
+  // El cupón se resta primero: el ahorro por transferencia se reparte en proporción a lo que queda
+  const transferDiscount =
+    params.isBankTransfer && params.transferSavings !== undefined
+      ? params.subtotal > 0
+        ? Math.round((params.transferSavings * (params.subtotal - couponDiscount)) / params.subtotal)
+        : 0
+      : Math.round((params.subtotal - couponDiscount) * percentage);
   const discountAmount = couponDiscount + transferDiscount;
   return {
     subtotal: params.subtotal,

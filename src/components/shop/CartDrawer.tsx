@@ -9,6 +9,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { buttonVariants } from "@/components/ui/button";
 import { productHref } from "@/modules/products/urls";
 import { formatARS, plural } from "@/lib/format";
+import { transferSavingsFor } from "@/modules/orders/pricing";
 
 export interface CartSuggestion {
   id: string;
@@ -82,6 +83,13 @@ export function CartDrawer({ freeShippingThreshold, transferDiscount, suggestion
     ) : null;
 
   const subtotal = items.reduce((acc, i) => acc + i.unitPrice * i.quantity, 0);
+  // % real de ahorro por transferencia (cada variante puede tener su propio precio)
+  const transferOff =
+    transferDiscount > 0 && subtotal > 0
+      ? Math.round(
+          (transferSavingsFor(items.map((i) => ({ cardUnit: i.unitPrice, cashUnit: i.cashUnitPrice ?? null, quantity: i.quantity })), transferDiscount) / subtotal) * 100
+        )
+      : 0;
   const count = items.reduce((acc, i) => acc + i.quantity, 0);
   const remaining = freeShippingThreshold ? Math.max(0, freeShippingThreshold - subtotal) : null;
   const progress = freeShippingThreshold ? Math.min(100, Math.round((subtotal / freeShippingThreshold) * 100)) : 0;
@@ -114,9 +122,9 @@ export function CartDrawer({ freeShippingThreshold, transferDiscount, suggestion
               <span className="text-base font-semibold">Subtotal</span>
               <span className="tabular text-[22px] font-semibold">{formatARS(subtotal)}</span>
             </div>
-            {transferDiscount > 0 && (
+            {transferOff > 0 && (
               <p className="-mt-2 text-[13px] text-stone-600">
-                {transferDiscount}% off extra pagando por transferencia en el checkout.
+                {transferOff}% off extra pagando por transferencia en el checkout.
               </p>
             )}
             <Link href="/checkout" onClick={closeCart} className={buttonVariants({ size: "lg", block: true })}>
