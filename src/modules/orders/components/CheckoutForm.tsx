@@ -870,11 +870,13 @@ export function CheckoutForm({
               <div className="flex justify-between text-stone-600">
                 <span className="">Envío</span>
                 <span className="tabular text-sm font-semibold text-ink">
-                  {!selectedMethod || !selectedQuote?.available
-                    ? "—"
-                    : shippingCost === 0
-                      ? "Sin cargo"
-                      : arsFormatter.format(shippingCost)}
+                  {!selectedMethod
+                    ? "Elegí una entrega"
+                    : !selectedQuote?.available
+                      ? "A cotizar"
+                      : shippingCost === 0
+                        ? "Sin cargo"
+                        : arsFormatter.format(shippingCost)}
                 </span>
               </div>
 
