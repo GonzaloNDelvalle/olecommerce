@@ -41,16 +41,16 @@ async function CatalogTableContent() {
   return (
     <div className="w-full max-w-full overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xs">
       <div className="w-full overflow-x-auto">
-        <table className="w-full table-fixed text-left text-sm">
+        <table className="w-full text-left text-sm">
           <thead className="border-b border-stone-200 bg-stone-50 text-xs font-semibold text-stone-500 ">
             <tr>
-              <th className="w-56 px-4 py-3.5">Prenda</th>
-              <th className="w-40 px-4 py-3.5">Categoría</th>
-              <th className="w-28 px-4 py-3.5">Estado</th>
-              <th className="w-36 px-4 py-3.5">Precio Actual</th>
-              <th className="w-72 px-4 py-3.5">Matriz de Variantes</th>
-              <th className="w-36 px-4 py-3.5 text-right">Stock</th>
-              <th className="w-48 px-4 py-3.5 text-right">Acciones</th>
+              <th className="px-3 py-3.5">Prenda</th>
+              <th className="px-3 py-3.5">Categoría</th>
+              <th className="px-3 py-3.5">Estado</th>
+              <th className="px-3 py-3.5">Precio Actual</th>
+              <th className="px-3 py-3.5">Matriz de Variantes</th>
+              <th className="px-3 py-3.5 text-right">Stock</th>
+              <th className="px-3 py-3.5 text-right">Acciones</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-stone-200">
@@ -60,8 +60,8 @@ async function CatalogTableContent() {
                 className="align-top transition-colors hover:bg-stone-50/70"
               >
                 {/* 1. Foto y Nombre (con truncado de texto largo) */}
-                <td className="px-4 py-4">
-                  <div className="flex min-w-0 items-center gap-3">
+                <td className="px-3 py-4">
+                  <div className="flex min-w-0 max-w-[15rem] items-center gap-3">
                     <div className="relative h-14 w-11 shrink-0 overflow-hidden rounded-md border border-stone-200 bg-stone-100">
                       {product.primaryImageUrl ? (
                         <Image
@@ -106,7 +106,7 @@ async function CatalogTableContent() {
                 </td>
 
                 {/* 2. Categoría y Colección */}
-                <td className="px-4 py-4">
+                <td className="px-3 py-4">
                   <p
                     title={product.categoryName}
                     className="truncate font-medium text-stone-800"
@@ -124,7 +124,7 @@ async function CatalogTableContent() {
                 </td>
 
                 {/* 3. Estado */}
-                <td className="px-4 py-4 whitespace-nowrap">
+                <td className="px-3 py-4 whitespace-nowrap">
                   <span
                     className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${
                       product.status === "ACTIVE"
@@ -148,7 +148,7 @@ async function CatalogTableContent() {
                 </td>
 
                 {/* 4. Precio Actual */}
-                <td className="px-4 py-4 whitespace-nowrap">
+                <td className="px-3 py-4 whitespace-nowrap">
                   <div className="flex items-center gap-1.5">
                     <p className="font-semibold text-ink">
                       {arsFormatter.format(product.basePrice)}
@@ -171,8 +171,8 @@ async function CatalogTableContent() {
                 </td>
 
                 {/* 5. Matriz de Variantes (Chips horizontales con flex-wrap gap-2 y alto acotado con overflow-y-auto) */}
-                <td className="px-4 py-4">
-                  <div className="flex max-h-28 flex-wrap gap-2 overflow-y-auto pr-1">
+                <td className="px-3 py-4">
+                  <div className="flex max-h-28 max-w-[18rem] flex-wrap gap-2 overflow-y-auto pr-1">
                     {product.variants.map((v) => (
                       <span
                         key={v.id}
@@ -194,7 +194,7 @@ async function CatalogTableContent() {
                 </td>
 
                 {/* 6. Stock Consolidado */}
-                <td className="px-4 py-4 text-right whitespace-nowrap">
+                <td className="px-3 py-4 text-right whitespace-nowrap">
                   <div className="inline-flex flex-col items-end">
                     <span
                       className={`text-sm font-bold ${
@@ -214,7 +214,7 @@ async function CatalogTableContent() {
                 </td>
 
                 {/* 7. Acciones Rápidas (Editar / Pausar / Eliminar) */}
-                <td className="px-4 py-4 text-right whitespace-nowrap">
+                <td className="px-3 py-4 text-right whitespace-nowrap">
                   <ProductRowActions
                     productId={product.id}
                     productName={product.name}
