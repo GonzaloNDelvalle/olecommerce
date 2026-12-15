@@ -5,7 +5,8 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth-guards";
 import { CACHE_TAGS, expireTagsNow } from "@/lib/cache-tags";
 import { resolveProductImageUrl } from "@/lib/cloudinary";
-import { ProductStatus } from "@prisma/client";
+import { Prisma, ProductStatus } from "@prisma/client";
+import { ADMIN_CATALOG_PAGE_SIZE } from "@/modules/admin/catalog-filters";
 import { connectorEnabled } from "@/modules/connector/config";
 import {
   createProductFormSchema,
@@ -109,16 +110,68 @@ function slugifyProductName(name: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+export interface AdminCatalogPageDTO {
+  products: AdminCatalogProductDTO[];
+  /** Cantidad de prendas en cada estado (respetando la búsqueda), para las pestañas. */
+  counts: Record<ProductStatus, number>;
+  /** Total del estado elegido, para la paginación. */
+  total: number;
+  page: number;
+  pageCount: number;
+  pageSize: number;
+}
+
 /**
- * Consulta todas las prendas del catálogo con la suma consolidada de stock
- * físico, reservado y disponible agrupando todas sus variantes.
+ * Consulta una página del catálogo filtrada por estado y búsqueda, con la suma
+ * consolidada de stock físico, reservado y disponible de sus variantes.
+ * El filtro y la paginación se hacen en la base: solo viajan las filas que se
+ * muestran.
  */
-export async function getAdminCatalogProducts(): Promise<
-  AdminCatalogProductDTO[]
-> {
+export async function getAdminCatalogProducts({
+  status,
+  query,
+  page,
+}: {
+  status: ProductStatus;
+  query: string;
+  page: number;
+}): Promise<AdminCatalogPageDTO> {
   await requireAdmin();
 
+  const pageSize = ADMIN_CATALOG_PAGE_SIZE;
+  const searchWhere: Prisma.ProductWhereInput = query
+    ? {
+        OR: [
+          { name: { contains: query, mode: "insensitive" } },
+          { slug: { contains: query, mode: "insensitive" } },
+          { variants: { some: { sku: { contains: query, mode: "insensitive" } } } },
+        ],
+      }
+    : {};
+  const where: Prisma.ProductWhereInput = { ...searchWhere, status };
+
+  const grouped = await db.product.groupBy({
+    by: ["status"],
+    where: searchWhere,
+    _count: { _all: true },
+  });
+  const counts: Record<ProductStatus, number> = {
+    [ProductStatus.ACTIVE]: 0,
+    [ProductStatus.DRAFT]: 0,
+    [ProductStatus.ARCHIVED]: 0,
+  };
+  for (const row of grouped) counts[row.status] = row._count._all;
+
+  const total = counts[status];
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+  // Si la página pedida ya no existe (por ejemplo, tras archivar la última
+  // prenda de la página), se muestra la última que sí tiene datos.
+  const currentPage = Math.min(page, pageCount);
+
   const products = await db.product.findMany({
+    where,
+    skip: (currentPage - 1) * pageSize,
+    take: pageSize,
     include: {
       category: { select: { name: true } },
       collection: { select: { name: true } },
@@ -135,10 +188,12 @@ export async function getAdminCatalogProducts(): Promise<
         orderBy: [{ size: { sortOrder: "asc" } }, { color: { name: "asc" } }],
       },
     },
-    orderBy: { createdAt: "desc" },
+    // El id desempata: sin un orden único, dos prendas con la misma fecha
+    // podrían repetirse o saltearse entre páginas.
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
   });
 
-  return products.map((product) => {
+  const rows = products.map((product) => {
     let totalPhysicalStock = 0;
     let totalReservedStock = 0;
     let totalAvailableStock = 0;
@@ -185,6 +240,8 @@ export async function getAdminCatalogProducts(): Promise<
       createdAt: product.createdAt.toISOString(),
     };
   });
+
+  return { products: rows, counts, total, page: currentPage, pageCount, pageSize };
 }
 
 /**
