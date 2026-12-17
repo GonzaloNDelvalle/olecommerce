@@ -3,10 +3,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { ExternalLink, Truck } from "lucide-react";
+import { ArrowRight, Calculator, ExternalLink, LayoutDashboard, Truck } from "lucide-react";
 import { OrderStatus } from "@prisma/client";
 import { getCurrentCustomerProfile } from "@/modules/auth/actions/auth.actions";
 import { CustomerLogoutButton } from "@/modules/auth/components/CustomerLogoutButton";
+import { getManagementSystemUrl } from "@/lib/app-url";
 
 const arsFormatter = new Intl.NumberFormat("es-AR", {
   style: "currency",
@@ -103,6 +104,9 @@ async function CustomerAccountContent() {
           <CustomerLogoutButton />
         </div>
       </header>
+
+      {/* ACCESO AL PANEL: solo cuentas de administración */}
+      {profile.isAdmin && <AdminShortcuts />}
 
       {/* SECCIÓN MIS PEDIDOS */}
       <section className="mt-12">
@@ -331,6 +335,51 @@ async function CustomerAccountContent() {
         )}
       </section>
     </div>
+  );
+}
+
+/**
+ * Accesos para la administración, así no hace falta escribir /admin en la barra.
+ * El proxy y requireAdmin() siguen protegiendo el panel: esto solo es un atajo.
+ */
+function AdminShortcuts() {
+  const systemUrl = getManagementSystemUrl();
+
+  return (
+    <section
+      aria-labelledby="admin-shortcuts-title"
+      className="mt-10 flex flex-col gap-5 rounded-2xl bg-espresso p-6 text-paper sm:flex-row sm:items-center sm:justify-between sm:p-8"
+    >
+      <div>
+        <p className="eyebrow text-cream/70">Administración</p>
+        <h2 id="admin-shortcuts-title" className="display mt-2 text-[clamp(24px,2.4vw,32px)]">
+          Panel de la tienda
+        </h2>
+        <p className="mt-1.5 max-w-md text-sm text-cream/80">
+          Órdenes, productos, contenido y envíos de la web.
+        </p>
+      </div>
+
+      <div className="flex flex-col gap-3 sm:items-end">
+        <Link
+          href="/admin"
+          className="pressable inline-flex h-14 items-center justify-center gap-2 rounded-full bg-paper px-7 text-[15px] font-semibold text-ink hover:bg-cream"
+        >
+          <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
+          Entrar al panel
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+        {systemUrl && (
+          <a
+            href={systemUrl}
+            className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-cream underline underline-offset-4 hover:text-paper"
+          >
+            <Calculator className="h-4 w-4" aria-hidden="true" />
+            Ir al sistema de gestión
+          </a>
+        )}
+      </div>
+    </section>
   );
 }
 
