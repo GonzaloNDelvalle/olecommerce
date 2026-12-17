@@ -39,3 +39,6 @@ Contrato: repo `sistemaDeGestion`, `docs/conector.md`. Código en `src/modules/c
 
 ## Subcategorías con nombre repetido (17/12/2026, rama `fix/subcategory-slug`)
 El slug de categoría es único en toda la tienda. Una subcategoría cuyo nombre ya usa otra categoría toma el slug de su principal como prefijo ("Short" dentro de "Denim" → `denim-short`), en el admin y en el conector (`src/modules/admin/category-slug.ts`). Dentro de una misma principal no puede haber dos subcategorías con el mismo nombre.
+
+## Acceso al sistema de gestión desde el admin (17/12/2026, rama `feat/admin-system-link`, sin publicar)
+Botón "Sistema de gestión" en el pie del menú del admin y en la barra superior. Sale de `MANAGEMENT_SYSTEM_URL` o, si falta, de `CONNECTOR_SYSTEM_URL` (`getManagementSystemUrl` en `src/lib/app-url.ts`). Las cuentas de admin siguen separadas: para que olindumenti@gmail.com sea admin de la web hay que correr `admin:create` contra producción (con `ALLOW_PROD_DB=yes`).

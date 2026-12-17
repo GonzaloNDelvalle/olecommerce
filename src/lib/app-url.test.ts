@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getAppUrl, getTrustedOrigins } from "./app-url";
+import { getAppUrl, getManagementSystemUrl, getTrustedOrigins } from "./app-url";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -33,5 +33,25 @@ describe("getTrustedOrigins", () => {
     expect(origins).toContain("https://www.olindumenti.com.ar");
     expect(origins).toContain("https://olecommerce-abc123-gonza-team2.vercel.app");
     expect(origins).not.toContain("https://www.olecommerce-abc123-gonza-team2.vercel.app");
+  });
+});
+
+describe("getManagementSystemUrl", () => {
+  it("prioriza MANAGEMENT_SYSTEM_URL y deja solo el origen", () => {
+    vi.stubEnv("MANAGEMENT_SYSTEM_URL", " https://gestion.olindumenti.com.ar/ ");
+    vi.stubEnv("CONNECTOR_SYSTEM_URL", "https://sistema.vercel.app");
+    expect(getManagementSystemUrl()).toBe("https://gestion.olindumenti.com.ar");
+  });
+
+  it("si falta, usa CONNECTOR_SYSTEM_URL", () => {
+    vi.stubEnv("MANAGEMENT_SYSTEM_URL", "");
+    vi.stubEnv("CONNECTOR_SYSTEM_URL", "https://sistema.vercel.app/api");
+    expect(getManagementSystemUrl()).toBe("https://sistema.vercel.app");
+  });
+
+  it("sin una dirección válida devuelve null", () => {
+    vi.stubEnv("MANAGEMENT_SYSTEM_URL", "no es una url");
+    vi.stubEnv("CONNECTOR_SYSTEM_URL", "javascript:alert(1)");
+    expect(getManagementSystemUrl()).toBeNull();
   });
 });
