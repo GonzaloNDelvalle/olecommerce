@@ -42,3 +42,6 @@ El slug de categoría es único en toda la tienda. Una subcategoría cuyo nombre
 
 ## Acceso al sistema de gestión desde el admin (17/12/2026, rama `feat/admin-system-link`, sin publicar)
 Botón "Sistema de gestión" en el pie del menú del admin y en la barra superior. Sale de `MANAGEMENT_SYSTEM_URL` o, si falta, de `CONNECTOR_SYSTEM_URL` (`getManagementSystemUrl` en `src/lib/app-url.ts`). Las cuentas de admin siguen separadas: para que olindumenti@gmail.com sea admin de la web hay que correr `admin:create` contra producción (con `ALLOW_PROD_DB=yes`).
+
+## Acceso al panel desde Mi cuenta (17/12/2026, rama `feat/account-admin-shortcut`)
+Si la cuenta es ADMIN activa, `/mi-cuenta` muestra "Panel de la tienda" con "Entrar al panel" (/admin) y "Ir al sistema de gestión". Después del login sin callbackUrl se llega a `/mi-cuenta`, así la clienta no escribe /admin. Solo es un atajo: el proxy y `requireAdmin()` siguen protegiendo el panel.

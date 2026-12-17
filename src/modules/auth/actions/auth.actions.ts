@@ -53,6 +53,8 @@ export interface CustomerAccountProfileDTO {
   documentNumber: string | null;
   phone: string | null;
   createdAt: string;
+  /** Cuenta de administración activa: ve el acceso al panel en /mi-cuenta. */
+  isAdmin: boolean;
   orders: CustomerOrderDTO[];
 }
 
@@ -114,6 +116,7 @@ export async function getCurrentCustomerProfile(): Promise<CustomerAccountProfil
     documentNumber: user.documentNumber,
     phone: user.phone,
     createdAt: user.createdAt.toISOString(),
+    isAdmin: user.role === "ADMIN" && user.isActive,
     orders: user.orders.map((order) => ({
       id: order.id,
       orderNumber: order.orderNumber,
