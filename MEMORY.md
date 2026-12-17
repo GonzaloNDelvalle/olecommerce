@@ -36,3 +36,6 @@ Contrato: repo `sistemaDeGestion`, `docs/conector.md`. Código en `src/modules/c
 **Antes de activar**: aplicar la migración `20261212020000_connector` (aditiva) en Neon, cargar las variables en Vercel, y probar contra una rama Neon de desarrollo (no hay pruebas de integración con base: solo unitarias).
 **Pendiente**: usar `ProductVariant.cashPrice` (precio de transferencia por variante) en tienda, carrito y checkout; hoy se guarda pero la tienda sigue con el % global (15). Aviso en el admin de "gestionado por el sistema".
 
+
+## Subcategorías con nombre repetido (17/12/2026, rama `fix/subcategory-slug`)
+El slug de categoría es único en toda la tienda. Una subcategoría cuyo nombre ya usa otra categoría toma el slug de su principal como prefijo ("Short" dentro de "Denim" → `denim-short`), en el admin y en el conector (`src/modules/admin/category-slug.ts`). Dentro de una misma principal no puede haber dos subcategorías con el mismo nombre.

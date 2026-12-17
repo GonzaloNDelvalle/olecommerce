@@ -3,6 +3,7 @@ import { z } from "zod";
 import { CACHE_TAGS, revalidateTagsSoon } from "@/lib/cache-tags";
 import { Abort, fail, ok, type Reply } from "./respond";
 import { mostCommon, slugify } from "./catalog-utils";
+import { categorySlugCandidates } from "@/modules/admin/category-slug";
 
 type Tx = Prisma.TransactionClient;
 
@@ -42,7 +43,17 @@ async function uniqueSlug(tx: Tx, table: "product" | "category", base: string, o
 async function categoryByName(tx: Tx, name: string, parentId: string | null): Promise<string> {
   const found = await tx.category.findFirst({ where: { name: { equals: name, mode: "insensitive" }, parentId }, select: { id: true } });
   if (found) return found.id;
-  const slug = await uniqueSlug(tx, "category", slugify(name));
+  // Una subcategoría con nombre repetido toma el slug de su principal como prefijo ("denim-short")
+  const base = slugify(name);
+  const parentSlug = parentId ? (await tx.category.findUnique({ where: { id: parentId }, select: { slug: true } }))?.slug : null;
+  let slug: string | null = null;
+  for (const candidate of categorySlugCandidates(base, parentSlug)) {
+    if (!(await tx.category.findUnique({ where: { slug: candidate }, select: { id: true } }))) {
+      slug = candidate;
+      break;
+    }
+  }
+  slug ??= await uniqueSlug(tx, "category", parentSlug ? `${parentSlug}-${base}` : base);
   return (await tx.category.create({ data: { name, slug, parentId }, select: { id: true } })).id;
 }
 
