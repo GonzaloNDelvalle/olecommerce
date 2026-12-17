@@ -11,6 +11,7 @@ import { getActiveCategories, getActiveCollections, getFeaturedProducts } from "
 import { getActiveShippingMethods, getStoreSettings, isBankTransferAvailable } from "@/modules/settings/store-settings";
 import { categoryHref, collectionHref } from "@/modules/products/urls";
 import { buildCategoryTree } from "@/modules/products/category-tree";
+import { groupCategories } from "@/modules/products/menu-groups";
 import { JsonLd } from "@/modules/seo/json-ld";
 import { getAppUrl } from "@/lib/app-url";
 
@@ -33,10 +34,13 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
   const freeShippingThreshold = thresholds.length ? Math.min(...thresholds) : null;
   const transferDiscount = isBankTransferAvailable(settings) ? settings.bankTransferDiscountPercentage : 0;
 
-  const categoryLinks: NavLink[] = buildCategoryTree(categories).map((c) => ({
-    href: categoryHref(c.slug),
-    label: c.name,
-    children: c.children.map((child) => ({ href: categoryHref(child.slug), label: child.name })),
+  const categoryGroups = groupCategories(buildCategoryTree(categories)).map((group) => ({
+    title: group.title,
+    items: group.items.map((c) => ({
+      href: categoryHref(c.slug),
+      label: c.name,
+      children: c.children.map((child) => ({ href: categoryHref(child.slug), label: child.name })),
+    })),
   }));
 
   // La colección/campaña vigente: la que lleva el nombre cargado en Contenido
@@ -50,7 +54,7 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
   const navLinks: NavLink[] = [
     { href: "/productos?orden=recientes", label: texts["nav.newIn"] || "New In" },
     ...(currentCollection ? [{ href: collectionHref(currentCollection.slug), label: currentCollection.name }] : []),
-    { href: "/productos", label: texts["nav.products"] || "Productos", children: categoryLinks },
+    { href: "/productos", label: texts["nav.products"] || "Productos", groups: categoryGroups },
   ];
 
   return (

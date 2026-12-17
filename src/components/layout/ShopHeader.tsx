@@ -10,6 +10,7 @@ import { useCartStore } from "@/store/cart.store";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { SearchBar } from "@/components/shop/SearchBar";
+import { DesktopProductsMenu, MobileProductsMenu, type MenuGroup } from "@/components/layout/ProductsMenu";
 import type { AnnouncementDTO } from "@/modules/content/announcements";
 import { DURATION, EASE_OUT } from "@/lib/motion";
 import { cn } from "@/lib/cn";
@@ -17,8 +18,8 @@ import { cn } from "@/lib/cn";
 export interface NavLink {
   href: string;
   label: string;
-  /** Submenú (ej: categorías bajo «Productos»). */
-  children?: NavLink[];
+  /** Submenú agrupado (categorías bajo «Productos»). */
+  groups?: MenuGroup[];
 }
 
 export interface ShopHeaderProps {
@@ -136,12 +137,12 @@ function ShopHeaderInner({ navLinks, announcements, announcementRotateSeconds }:
               </button>
               <nav aria-label="Principal" className="hidden items-center gap-7 lg:flex">
                 {navLinks.map((link) => {
-                  const active = pathname === link.href && !link.children;
+                  const active = pathname === link.href && !link.groups;
                   const linkClass = cn(
                     "py-2 text-sm font-medium whitespace-nowrap text-ink transition-colors duration-150 hover:text-chocolate",
                     active && "text-chocolate underline decoration-1 underline-offset-[6px]",
                   );
-                  if (!link.children?.length) {
+                  if (!link.groups?.length) {
                     return (
                       <Link key={link.href} href={link.href} aria-current={active ? "page" : undefined} className={linkClass}>
                         {link.label}
@@ -159,29 +160,7 @@ function ShopHeaderInner({ navLinks, announcements, announcementRotateSeconds }:
                         />
                       </Link>
                       {/* Submenú: aparece al apuntar o al enfocar con teclado */}
-                      <div className="invisible absolute top-full left-1/2 z-10 -translate-x-1/2 pt-3 opacity-0 transition-[opacity,visibility] duration-150 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
-                        <ul className="min-w-[220px] rounded-2xl border border-stone-200 bg-paper p-2 shadow-[0_24px_60px_rgba(44,33,25,0.16)]">
-                          {link.children.map((child) => (
-                            <li key={child.href}>
-                              <Link
-                                href={child.href}
-                                className="block rounded-xl px-4 py-2.5 text-sm font-medium whitespace-nowrap text-ink transition-colors hover:bg-cream hover:text-chocolate"
-                              >
-                                {child.label}
-                              </Link>
-                              {child.children?.map((sub) => (
-                                <Link
-                                  key={sub.href}
-                                  href={sub.href}
-                                  className="block rounded-xl py-1.5 pr-4 pl-8 text-[13px] font-medium whitespace-nowrap text-stone-600 transition-colors hover:bg-cream hover:text-chocolate"
-                                >
-                                  {sub.label}
-                                </Link>
-                              ))}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
+                      <DesktopProductsMenu href={link.href} groups={link.groups} />
                     </div>
                   );
                 })}
@@ -230,11 +209,12 @@ function ShopHeaderInner({ navLinks, announcements, announcementRotateSeconds }:
               <motion.div
                 id="header-panel"
                 key={panel}
+                data-lenis-prevent
                 initial={{ opacity: 0, scale: 0.97, y: -6 }}
                 animate={{ opacity: 1, scale: 1, y: 0, transition: { duration: DURATION.dropdownIn, ease: EASE_OUT } }}
                 exit={{ opacity: 0, scale: 0.98, transition: { duration: DURATION.dropdownOut, ease: EASE_OUT } }}
                 style={{ transformOrigin: "top center" }}
-                className="absolute inset-x-0 top-[calc(100%+8px)] rounded-[28px] border border-stone-200 bg-paper p-4 shadow-[0_24px_60px_rgba(44,33,25,0.16)] sm:p-6"
+                className="absolute inset-x-0 top-[calc(100%+8px)] max-h-[calc(100dvh-8.5rem)] overflow-y-auto overscroll-contain rounded-[28px] border border-stone-200 bg-paper p-4 shadow-[0_24px_60px_rgba(44,33,25,0.16)] sm:p-6"
               >
                 {panel === "search" ? (
                   <div className="mx-auto max-w-2xl">
@@ -247,7 +227,7 @@ function ShopHeaderInner({ navLinks, announcements, announcementRotateSeconds }:
                     </div>
                     {navLinks.map((link) => {
                       const rowClass = "text-[17px] font-semibold text-ink hover:text-chocolate";
-                      if (!link.children?.length) {
+                      if (!link.groups?.length) {
                         return (
                           <Link key={link.href} href={link.href} className={cn(rowClass, "border-b border-stone-200 py-3.5")}>
                             {link.label}
@@ -274,26 +254,7 @@ function ShopHeaderInner({ navLinks, announcements, announcementRotateSeconds }:
                               />
                             </button>
                           </div>
-                          {open && (
-                            <ul className="flex flex-col pb-3 pl-3">
-                              {link.children.map((child) => (
-                                <li key={child.href}>
-                                  <Link href={child.href} className="block py-2.5 text-[15px] font-medium text-stone-700 hover:text-chocolate">
-                                    {child.label}
-                                  </Link>
-                                  {child.children?.map((sub) => (
-                                    <Link
-                                      key={sub.href}
-                                      href={sub.href}
-                                      className="block py-2 pl-4 text-[14px] font-medium text-stone-500 hover:text-chocolate"
-                                    >
-                                      {sub.label}
-                                    </Link>
-                                  ))}
-                                </li>
-                              ))}
-                            </ul>
-                          )}
+                          {open && <MobileProductsMenu groups={link.groups} />}
                         </div>
                       );
                     })}
