@@ -51,3 +51,23 @@ export function getTrustedOrigins(): string[] {
   }
   return [...origins];
 }
+
+/**
+ * Dirección del panel del sistema de gestión, para el acceso directo del admin.
+ * Usa `MANAGEMENT_SYSTEM_URL` y, si no está, la dirección del conector
+ * (`CONNECTOR_SYSTEM_URL`). Sin ninguna de las dos no se muestra el acceso.
+ */
+export function getManagementSystemUrl(): string | null {
+  for (const name of ["MANAGEMENT_SYSTEM_URL", "CONNECTOR_SYSTEM_URL"]) {
+    const raw = process.env[name]?.trim();
+    if (!raw) continue;
+    try {
+      const url = new URL(raw);
+      if (url.protocol !== "https:" && url.protocol !== "http:") continue;
+      return url.origin;
+    } catch {
+      // URL inválida: se prueba la siguiente
+    }
+  }
+  return null;
+}

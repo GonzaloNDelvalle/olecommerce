@@ -31,6 +31,8 @@ const serverEnvSchema = z
     CONNECTOR_ENABLED: z.enum(["true", "false"]).optional(),
     CONNECTOR_SECRET: z.string().trim().min(32, "CONNECTOR_SECRET debe tener al menos 32 caracteres").optional(),
     CONNECTOR_SYSTEM_URL: z.string().trim().url("CONNECTOR_SYSTEM_URL debe ser una URL completa (https://...)").optional(),
+    // Acceso directo al sistema de gestión desde el admin (si falta, se usa CONNECTOR_SYSTEM_URL)
+    MANAGEMENT_SYSTEM_URL: z.string().trim().url("MANAGEMENT_SYSTEM_URL debe ser una URL completa (https://...)").optional(),
   })
   .refine((env) => env.CONNECTOR_ENABLED !== "true" || Boolean(env.CONNECTOR_SECRET && env.CONNECTOR_SYSTEM_URL), {
     message: "Con CONNECTOR_ENABLED=true hacen falta CONNECTOR_SECRET y CONNECTOR_SYSTEM_URL",
