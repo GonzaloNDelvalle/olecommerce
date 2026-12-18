@@ -100,16 +100,6 @@ export function CartDrawer({ freeShippingThreshold, transferDiscount, suggestion
       footer={
         items.length > 0 ? (
           <div className="flex flex-col gap-3.5">
-            {freeShippingThreshold !== null && (
-              <div className="flex justify-between text-sm text-stone-600">
-                <span>Envío</span>
-                {remaining === 0 ? (
-                  <span className="font-semibold text-olive-deep">Gratis</span>
-                ) : (
-                  <span>Se calcula en el checkout</span>
-                )}
-              </div>
-            )}
             <div className="flex items-baseline justify-between">
               <span className="text-base font-semibold">Subtotal</span>
               <span className="tabular text-[22px] font-semibold">{formatARS(subtotal)}</span>
@@ -123,9 +113,6 @@ export function CartDrawer({ freeShippingThreshold, transferDiscount, suggestion
               Finalizar compra
               <ArrowRight className="size-[18px]" strokeWidth={1.8} aria-hidden="true" />
             </Link>
-            <button type="button" onClick={closeCart} className={buttonVariants({ variant: "secondary", size: "lg", block: true })}>
-              Seguir comprando
-            </button>
           </div>
         ) : undefined
       }

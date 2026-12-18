@@ -8,10 +8,10 @@ import { expect, test, type Page } from "@playwright/test";
 
 async function addFirstProductToCart(page: Page) {
   await page.goto("/productos");
-  await page.locator('a[href^="/productos/"]').first().click();
-  await expect(page).toHaveURL(/\/productos\/[a-z0-9-]+$/);
+  const href = await page.locator('a[href^="/productos/"]').first().getAttribute("href");
+  await page.goto(href!);
 
-  const sizes = page.getByRole("radio", { name: /^(XXS|XS|S|M|L|XL|XXL|\d{1,2})$/ });
+  const sizes = page.getByRole("radio", { name: /^(XXS|XS|S|M|L|XL|XXL|\d{1,2}|Único)$/ });
   await expect(sizes.first()).toBeVisible();
   const count = await sizes.count();
   for (let i = 0; i < count; i++) {
@@ -28,6 +28,21 @@ async function goToCheckout(page: Page) {
   await page.getByRole("link", { name: /finalizar compra/i }).click();
   await expect(page).toHaveURL(/\/checkout$/);
   await expect(page.getByLabel(/correo electrónico/i)).toBeVisible();
+}
+
+/** Corta las Server Actions en el navegador: nada llega a la base ni a terceros. */
+async function blockServerActions(page: Page) {
+  const calls = { count: 0 };
+  await page.route("**/*", async (route) => {
+    const request = route.request();
+    if (request.method() === "POST" && request.headers()["next-action"]) {
+      calls.count += 1;
+      await route.abort();
+      return;
+    }
+    await route.continue();
+  });
+  return calls;
 }
 
 const noHorizontalScroll = (page: Page) =>
@@ -120,6 +135,66 @@ test.describe("checkout", () => {
     await page.getByRole("button", { name: /transferencia bancaria/i }).click();
     await expect(page.getByText(/15%/).first()).toBeVisible();
     await expect(page.getByRole("button", { name: /pagar con mercado pago/i })).toHaveCount(0);
+  });
+
+  test("marca los campos con error y los vincula con su mensaje", async ({ page }) => {
+    await addFirstProductToCart(page);
+    await goToCheckout(page);
+    await page.getByRole("button", { name: /pagar con mercado pago/i }).click();
+
+    const email = page.getByLabel(/correo electrónico/i);
+    await expect(email).toHaveAttribute("aria-invalid", "true");
+    await expect(email).toHaveAccessibleDescription(/email es obligatorio/i);
+  });
+
+  test("Mercado Pago es la primera forma de pago", async ({ page }) => {
+    await addFirstProductToCart(page);
+    await goToCheckout(page);
+
+    const options = page.getByRole("button", { name: /^(mercado pago|transferencia bancaria|efectivo en el local)/i });
+    await expect(options.first()).toContainText(/mercado pago/i);
+    await expect(options.last()).toContainText(/efectivo/i);
+  });
+
+  test("en celular el botón de pagar está a la vista sin bajar", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "La barra fija es solo de celular");
+    await addFirstProductToCart(page);
+    await goToCheckout(page);
+
+    await expect(page.getByRole("button", { name: /pagar con mercado pago/i })).toBeInViewport();
+  });
+
+  test("si la cotización falla, permite reintentar", async ({ page }) => {
+    await addFirstProductToCart(page);
+    await goToCheckout(page);
+    const delivery = page.getByRole("button", { name: /envío a domicilio/i });
+    await expect(delivery).toBeVisible();
+    // Con precio fijo no hay nada que cotizar (depende de la configuración de la base)
+    test.skip(!(await delivery.innerText()).includes("—"), "El envío a domicilio tiene precio fijo");
+    const calls = await blockServerActions(page);
+
+    await page.getByLabel(/código postal/i).fill("1425");
+    await expect(page.getByText(/no pudimos cotizar/i)).toBeVisible();
+    const before = calls.count;
+    await page.getByRole("button", { name: /reintentar/i }).click();
+    await expect.poll(() => calls.count).toBeGreaterThan(before);
+  });
+
+  test("si falla la confirmación, el aviso queda a la vista", async ({ page }) => {
+    await addFirstProductToCart(page);
+    await goToCheckout(page);
+    await blockServerActions(page);
+
+    await page.getByLabel(/correo electrónico/i).fill("prueba@example.com");
+    await page.getByLabel(/^nombre/i).fill("Prueba");
+    await page.getByLabel(/^apellido/i).fill("Prueba");
+    await page.getByLabel(/dni o cuil/i).fill("12345678");
+    await page.getByLabel(/teléfono/i).fill("11 2345 6789");
+    await page.getByRole("button", { name: /retiro/i }).first().click();
+    await page.getByRole("button", { name: /pagar con mercado pago/i }).click();
+
+    await expect(page.getByRole("alert").filter({ hasText: /no pudimos confirmar/i })).toBeInViewport();
+    await expect(page).toHaveURL(/\/checkout$/);
   });
 
   test("el checkout no genera scroll horizontal", async ({ page }) => {
