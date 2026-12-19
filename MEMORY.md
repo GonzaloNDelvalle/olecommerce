@@ -13,7 +13,7 @@ Next.js 16.4 (App Router, `cacheComponents`, `proxy.ts` en vez de middleware) ·
 
 ## Reglas de trabajo (importantes)
 - **GitHub Actions está bloqueado por decisión**: el hook `.githooks/pre-push` corre typecheck+lint+test en cada push (activar en un clon nuevo con `pnpm hooks:install`; saltear con `SKIP_CHECKS=1`). Si se toca checkout/pagos/órdenes, correr también `pnpm test:e2e`.
-- La `DATABASE_URL` del `.env` es **producción**: no aplicar migraciones ni escribir datos sin avisar. E2E usa rama Neon aislada (`.env.e2e`). `db:seed` y `admin:create` se cancelan salvo contra esa base o con `ALLOW_PROD_DB=yes` (`scripts/db-guard.ts`). Falta crear una rama Neon de desarrollo.
+- La `DATABASE_URL` del `.env` es **producción**: no aplicar migraciones ni escribir datos sin avisar. Desde 19/12/2026 la build de Vercel corre `prisma migrate deploy` **solo en producción** (`scripts/migrate-on-deploy.mjs`, usa DIRECT_URL): mergear a main aplica las migraciones; las vistas previas no migran (comparten la base de prod). Revisar cada migración antes de mergear. E2E usa rama Neon aislada (`.env.e2e`). `db:seed` y `admin:create` se cancelan salvo contra esa base o con `ALLOW_PROD_DB=yes` (`scripts/db-guard.ts`). Falta crear una rama Neon de desarrollo.
 - Diseño: seguir `DESIGN.md` (tokens ink/espresso/chocolate/caramel/sand/cream/paper; Cormorant Garamond + Plus Jakarta Sans; áreas táctiles ≥44px). Sin hex sueltos.
 - Si se suma un servicio externo (pixel, chat, mapa), agregar su dominio a la CSP en `next.config.ts`.
 - Tras cada deploy, verificar la web publicada (una vez el CSS salió sin tema por caché de build).
