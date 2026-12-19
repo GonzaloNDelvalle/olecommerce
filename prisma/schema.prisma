@@ -546,6 +546,10 @@ model StoreSettings {
   bankCbu                        String? @map("bank_cbu") @db.VarChar(30)
   bankAlias                      String? @map("bank_alias") @db.VarChar(60)
 
+  // Modo "Próximamente": cerrada, el público solo ve la página de aviso y las
+  // cuentas ADMIN ven la tienda completa. Se cambia desde el panel.
+  storeOpen Boolean @default(true) @map("store_open")
+
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("store_settings")

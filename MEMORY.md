@@ -45,3 +45,6 @@ Botón "Sistema de gestión" en el pie del menú del admin y en la barra superio
 
 ## Acceso al panel desde Mi cuenta (17/12/2026, rama `feat/account-admin-shortcut`)
 Si la cuenta es ADMIN activa, `/mi-cuenta` muestra "Panel de la tienda" con "Entrar al panel" (/admin) y "Ir al sistema de gestión". Después del login sin callbackUrl se llega a `/mi-cuenta`, así la clienta no escribe /admin. Solo es un atajo: el proxy y `requireAdmin()` siguen protegiendo el panel.
+
+## Modo Próximamente (19/12/2026, rama `feat/store-coming-soon`)
+Interruptor "Tienda abierta / cerrada" en `/admin` y `/admin/configuracion` (`StoreAccessCard`), guardado en `store_settings.store_open` (migración aditiva `20261219120000_store_open`, abierta por defecto). Cerrada: el proxy reescribe cualquier página de la tienda a `/proximamente` (logo, Instagram, link "Acceso para la tienda") con `X-Robots-Tag: noindex`, salvo para cuentas ADMIN; el checkout y el reintento de pago lo vuelven a validar. Quedan abiertos `/login`, recuperar/restablecer contraseña, verificar email, `/admin` y toda `/api` (webhook MP, conector, cron). El proxy guarda el estado 10 s por instancia. `storeOpen` se lee aparte (`store-access.ts`) y se omite en `readStoreSettings`, así una base sin la columna sigue andando (abierta) y el interruptor avisa que falta la migración.

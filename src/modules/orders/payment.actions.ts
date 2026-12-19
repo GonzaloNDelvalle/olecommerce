@@ -2,7 +2,10 @@
 
 import { db } from "@/lib/db";
 import { OrderStatus } from "@prisma/client";
+import { getSession } from "@/auth";
 import { consumeRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
+import { readStoreAccess } from "@/modules/settings/store-access";
+import { canUseStore, STORE_CLOSED_MESSAGE } from "@/modules/settings/store-gate";
 import {
   createMercadoPagoPreference,
   type CreatePreferenceResult,
@@ -18,6 +21,13 @@ export async function retryMercadoPagoPayment(
 ): Promise<CreatePreferenceResult> {
   if (typeof orderId !== "string" || !/^[0-9a-f-]{36}$/i.test(orderId)) {
     return { success: false, error: "La orden no es válida." };
+  }
+  const storeAccess = await readStoreAccess();
+  if (!storeAccess.open) {
+    const session = await getSession();
+    if (!canUseStore(false, session?.user.role)) {
+      return { success: false, error: STORE_CLOSED_MESSAGE };
+    }
   }
   if (!(await consumeRateLimit(RATE_LIMITS.paymentRetry))) {
     return {
