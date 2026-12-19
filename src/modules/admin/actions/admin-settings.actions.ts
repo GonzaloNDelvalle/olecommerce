@@ -12,6 +12,11 @@ import {
   type StoreSettingsDTO,
 } from "@/modules/settings/store-settings";
 import { ARGENTINA_PROVINCES } from "@/modules/orders/schemas/checkout.schema";
+import {
+  forgetCachedStoreAccess,
+  readStoreAccess,
+  type StoreAccessState,
+} from "@/modules/settings/store-access";
 
 export type AdminMutationResult =
   | { success: true; message: string }
@@ -95,11 +100,59 @@ export async function updateAdminStoreSettings(
     where: { id: 1 },
     update: parsed.data,
     create: { id: 1, ...parsed.data },
+    select: { id: true },
   });
 
   expireTagsNow(CACHE_TAGS.storeSettings);
   revalidatePath("/admin/configuracion");
   return { success: true, message: "Configuración guardada." };
+}
+
+// ==========================================
+// TIENDA ABIERTA / CERRADA (modo Próximamente)
+// ==========================================
+
+export async function getAdminStoreAccess(): Promise<StoreAccessState> {
+  await requireAdmin();
+  return readStoreAccess();
+}
+
+export async function setAdminStoreOpen(open: boolean): Promise<AdminMutationResult> {
+  await requireAdmin();
+  if (typeof open !== "boolean") {
+    return { success: false, error: "El estado de la tienda no es válido." };
+  }
+
+  try {
+    const { count } = await db.storeSettings.updateMany({
+      where: { id: 1 },
+      data: { storeOpen: open },
+    });
+    if (count === 0) {
+      return {
+        success: false,
+        error: "Primero guardá la configuración de la tienda (más abajo) y volvé a intentar.",
+      };
+    }
+  } catch (error) {
+    if ((error as { code?: string } | null)?.code === "P2022") {
+      return {
+        success: false,
+        error: "Falta actualizar la base de datos para usar este interruptor. Avisale a quien mantiene la web.",
+      };
+    }
+    throw error;
+  }
+
+  forgetCachedStoreAccess();
+  revalidatePath("/admin");
+  revalidatePath("/admin/configuracion");
+  return {
+    success: true,
+    message: open
+      ? "La tienda está abierta al público."
+      : "La tienda está cerrada: el público ve Próximamente.",
+  };
 }
 
 // ==========================================

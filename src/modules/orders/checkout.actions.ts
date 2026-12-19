@@ -24,6 +24,8 @@ import {
 } from "@/modules/orders/inventory";
 import { revalidateStockForVariants } from "@/lib/cache-tags";
 import { consumeRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
+import { readStoreAccess } from "@/modules/settings/store-access";
+import { canUseStore, STORE_CLOSED_MESSAGE } from "@/modules/settings/store-gate";
 import {
   applyDiscount,
   cashFinalPrice,
@@ -131,6 +133,13 @@ export async function processCheckoutOrder(
   // Si el carrito trae la misma variante en dos líneas, se procesa como una sola
   const items = mergeStockLines(parsed.data.items);
   const session = await getSession();
+
+  // Modo Próximamente: con la tienda cerrada solo compra una cuenta ADMIN
+  // (el proxy ya tapa la tienda; esto cubre un pedido directo a la acción).
+  const storeAccess = await readStoreAccess();
+  if (!canUseStore(storeAccess.open, session?.user.role)) {
+    return { success: false, error: STORE_CLOSED_MESSAGE };
+  }
 
   // Método de entrega y medio de pago se validan contra la configuración actual
   // de la tienda (nunca se confía en costos enviados por el navegador).
