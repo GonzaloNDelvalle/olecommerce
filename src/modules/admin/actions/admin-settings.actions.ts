@@ -188,6 +188,9 @@ const shippingMethodSchema = z.object({
   provider: z.nativeEnum(ShippingProvider),
   isActive: z.boolean(),
   sortOrder: z.number().int().min(0).max(999),
+}).refine((m) => m.type !== ShippingMethodType.CARRIER_BRANCH || m.provider === ShippingProvider.ENVIA, {
+  message: "El envío a sucursal de Andreani necesita la cotización en vivo de Envia.",
+  path: ["provider"],
 });
 
 export type ShippingMethodInput = z.input<typeof shippingMethodSchema>;

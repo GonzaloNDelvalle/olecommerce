@@ -20,13 +20,13 @@ Next.js 16.4 (App Router, `cacheComponents`, `proxy.ts` en vez de middleware) ·
 - Textos del usuario en español rioplatense; código/commits en inglés (conventional commits).
 
 ## Estado
-- Rama actual `audit/full-store` (main publicado hasta la auditoría + logo OL. + cotización Zipnova en vivo). Rediseño del storefront ya mergeado.
+- Envíos: Andreani vía Envia.com (cotización en vivo, sucursales, etiquetas y webhook de seguimiento); si Envia falla, tarifario Andreani 2026. Zipnova se quitó (Andreani solo en su plan pago).
 - Auditoría 3/12/2026: 52 hallazgos, 35 corregidos, sin críticos. 123 tests unitarios, 31 escenarios E2E.
 - **Contenido aún de prueba** (la clienta lo reemplaza): blazer "Ico" a $9, "Vestido de Prueba", colecciones "nnnn"/"mmm"/"Everiday", fotos de Unsplash. Ignorar precios/descripciones al revisar.
 - Pagos ya registrados en prod son de prueba; no se recortan.
 
 ## Pendientes abiertos conocidos
-Firma del webhook MP opcional (#12) · 404 con HTTP 200 (#13) · reintegros/contracargos no reponen stock (#14) · límite por IP depende de `x-forwarded-for` (#15) · deps dev (`deepmerge-ts`, `minimatch`) · three/R3F y columnas viejas (`combinable`, `campaignEyebrow`, `heroVideoUrl`, `sizeGuideUrl`) sin uso · feriados en horas hábiles · integración de transporte (Zipnova ya cotiza en vivo).
+Firma del webhook MP opcional (#12) · 404 con HTTP 200 (#13) · reintegros/contracargos no reponen stock (#14) · límite por IP depende de `x-forwarded-for` (#15) · deps dev (`deepmerge-ts`, `minimatch`) · three/R3F y columnas viejas (`combinable`, `campaignEyebrow`, `heroVideoUrl`, `sizeGuideUrl`) sin uso · feriados en horas hábiles · limpieza periódica de `shipping_webhook_events`.
 
 ## Revisión UX/Dev/Usuaria 2026-12-11
 Envío gratis ya unificado en $100.000 y color/talle verificados ficha→carrito→checkout (OK). Resuelto: hook pre-push y guarda de base. Abierto: rama Neon de desarrollo (necesita cuenta del dueño), medios de pago/cuotas en footer y checkout, checkout largo sin opción de invitada, envío "—" hasta cargar CP, reintegros sin reponer stock (#14).

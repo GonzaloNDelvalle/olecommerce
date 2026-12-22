@@ -44,8 +44,7 @@ export default function OrderShippedEmail({ order }: { order: EmailOrderData }) 
       <Text style={paragraphStyle}>
         Hola {order.customerFirstName}, tu pedido{" "}
         <strong style={strongStyle}>#{order.orderNumber}</strong> ya fue
-        despachado desde nuestro atelier y se encuentra en viaje hacia tu
-        domicilio.
+        despachado desde nuestro atelier y ya está en viaje.
       </Text>
 
       <InfoPanel title="Datos de seguimiento">

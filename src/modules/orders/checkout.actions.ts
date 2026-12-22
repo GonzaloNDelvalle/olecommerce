@@ -37,7 +37,8 @@ import {
   QUOTE_UNAVAILABLE_MESSAGES,
   packageWeight,
 } from "@/modules/orders/shipping-rates";
-import { buildZipnovaItems, quoteMethod, quoteZipnovaHome } from "@/modules/orders/zipnova-shipping";
+import { quoteEnvia, quoteMethod, type EnviaQuote } from "@/modules/shipping/envia-shipping";
+import { findCarrierBranch, type CarrierBranch } from "@/modules/shipping/branches";
 import {
   getActiveShippingMethods,
   getStoreSettings,
@@ -179,18 +180,16 @@ export async function processCheckoutOrder(
     };
   }
 
-  // Cotización de Zipnova ANTES de la transacción: una llamada externa no debe
-  // mantener abierta la reserva de stock. Si falla, se usa la tarifa manual.
-  let zipnovaOption: Awaited<ReturnType<typeof quoteZipnovaHome>> = null;
-  if (shippingMethod.provider === "ZIPNOVA" && shippingMethod.type === "HOME_DELIVERY") {
+  // Cotización de Envia (y sucursal elegida) ANTES de la transacción: una llamada
+  // externa no debe mantener abierta la reserva de stock. Si falla, tarifario.
+  let enviaQuote: EnviaQuote | null = null;
+  if (shippingMethod.provider === "ENVIA" && shippingMethod.type !== "PICKUP") {
     const quoteVariants = await db.productVariant.findMany({
       where: { id: { in: items.map((i) => i.variantId) } },
       select: {
         id: true,
         priceOverride: true,
-        product: {
-          select: { name: true, basePrice: true, discountPercentage: true, weightInGrams: true, length: true, width: true, height: true },
-        },
+        product: { select: { basePrice: true, discountPercentage: true, weightInGrams: true } },
       },
     });
     const quoteById = new Map(quoteVariants.map((v) => [v.id, v]));
@@ -199,22 +198,22 @@ export async function processCheckoutOrder(
       const v = quoteById.get(item.variantId);
       if (!v) return [];
       declaredValue += applyDiscount(Number(v.priceOverride ?? v.product.basePrice), v.product.discountPercentage ?? 0) * item.quantity;
-      return [
-        {
-          productName: v.product.name,
-          quantity: item.quantity,
-          weightGrams: v.product.weightInGrams,
-          lengthCm: v.product.length === null ? null : Number(v.product.length),
-          widthCm: v.product.width === null ? null : Number(v.product.width),
-          heightCm: v.product.height === null ? null : Number(v.product.height),
-        },
-      ];
+      return [{ weightGrams: v.product.weightInGrams, quantity: item.quantity }];
     });
-    zipnovaOption = await quoteZipnovaHome({
+    enviaQuote = await quoteEnvia({
       postalCode: customer.postalCode,
+      province: customer.state,
       declaredValue,
-      items: buildZipnovaItems(lines),
+      lines,
     });
+  }
+
+  // Envío a sucursal: la sucursal se valida contra Envia (no se confía en el navegador)
+  let branch: CarrierBranch | null = null;
+  if (shippingMethod.type === "CARRIER_BRANCH") {
+    const found = await findCarrierBranch(customer.postalCode, customer.branchCode);
+    if (!found.ok) return { success: false, error: found.error };
+    branch = found.branch;
   }
 
   try {
@@ -375,7 +374,7 @@ export async function processCheckoutOrder(
           weightGrams: shippingMethod.rateTable ? packageWeight(packageItems, shippingMethod.rateTable) : 0,
           subtotal: calculatedSubtotal,
         },
-        zipnovaOption,
+        enviaQuote,
       );
       if (!quote.available) {
         throw new CheckoutError(QUOTE_UNAVAILABLE_MESSAGES[quote.reason]);
@@ -409,19 +408,35 @@ export async function processCheckoutOrder(
       });
 
       // 4. Snapshot estático e inmutable de dirección de envío
+      // Sucursal: se guarda la dirección de la sucursal (validada con Envia), no la de la clienta
       const isPickup = shippingMethod.type === "PICKUP";
+      const hasHomeAddress = shippingMethod.type === "HOME_DELIVERY";
       const shippingAddressSnapshot = {
         recipient: `${customer.firstName} ${customer.lastName}`,
         documentNumber: customer.documentNumber,
         phone: customer.phone,
-        street: isPickup ? null : customer.street?.trim() || null,
-        number: isPickup ? null : customer.number?.trim() || null,
-        apartment: isPickup ? null : customer.apartment?.trim() || null,
+        street: hasHomeAddress ? customer.street?.trim() || null : null,
+        number: hasHomeAddress ? customer.number?.trim() || null : null,
+        apartment: hasHomeAddress ? customer.apartment?.trim() || null : null,
         postalCode: isPickup ? null : customer.postalCode?.trim().toUpperCase() || null,
-        city: isPickup ? null : customer.city?.trim() || null,
+        city: hasHomeAddress ? customer.city?.trim() || null : (branch?.city ?? null),
         state: customer.state,
         country: "AR",
         ...(isPickup ? { pickupAddress: settings.showroomAddress } : {}),
+        ...(branch
+          ? {
+              branch: {
+                code: branch.code,
+                name: branch.name,
+                address: branch.address,
+                street: branch.street,
+                number: branch.number,
+                city: branch.city,
+                state: branch.state,
+                postalCode: branch.postalCode,
+              },
+            }
+          : {}),
       };
 
       // 5. Crear la Order en estado PENDING con sus OrderItems y su registro Payment

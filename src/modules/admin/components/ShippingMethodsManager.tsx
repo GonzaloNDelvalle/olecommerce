@@ -36,12 +36,12 @@ type Draft = {
   id?: string;
   name: string;
   description: string;
-  type: "HOME_DELIVERY" | "PICKUP";
+  type: "HOME_DELIVERY" | "CARRIER_BRANCH" | "PICKUP";
   price: string;
   freeShippingThreshold: string;
   estimatedDelivery: string;
   provinces: string[];
-  pricing: "flat" | "table" | "zipnova";
+  pricing: "flat" | "table" | "envia";
   rateTable: RateTableDraft;
   isActive: boolean;
   sortOrder: string;
@@ -72,7 +72,7 @@ function toDraft(method: AdminShippingMethodDTO): Draft {
       method.freeShippingThreshold === null ? "" : String(method.freeShippingThreshold),
     estimatedDelivery: method.estimatedDelivery ?? "",
     provinces: method.provinces,
-    pricing: method.provider === "ZIPNOVA" ? "zipnova" : method.rateTable ? "table" : "flat",
+    pricing: method.provider === "ENVIA" ? "envia" : method.rateTable ? "table" : "flat",
     rateTable: method.rateTable ? rateTableToDraft(method.rateTable) : EMPTY_RATE_TABLE,
     isActive: method.isActive,
     sortOrder: String(method.sortOrder),
@@ -118,7 +118,9 @@ export function ShippingMethodsManager({
     }
     const payload: ShippingMethodInput = {
       rateTable,
-      provider: draft.pricing === "zipnova" && draft.type === "HOME_DELIVERY" ? "ZIPNOVA" : "MANUAL",
+      // La sucursal solo existe vía Envia: ese tipo siempre cotiza en vivo
+      provider:
+        draft.type === "CARRIER_BRANCH" || (draft.pricing === "envia" && draft.type === "HOME_DELIVERY") ? "ENVIA" : "MANUAL",
       id: draft.id,
       name: draft.name,
       description: draft.description,
@@ -205,7 +207,7 @@ export function ShippingMethodsManager({
                       )}
                     </td>
                     <td className="py-3 pr-4 text-stone-600">
-                      {method.type === "PICKUP" ? "Retiro" : "Domicilio"}
+                      {method.type === "PICKUP" ? "Retiro" : method.type === "CARRIER_BRANCH" ? "Sucursal Andreani" : "Domicilio"}
                     </td>
                     <td className="py-3 pr-4 text-ink">
                       {method.rateTable
@@ -271,8 +273,18 @@ export function ShippingMethodsManager({
             </div>
             <div>
               <label className={adminLabelClass} htmlFor="sm-type">Tipo</label>
-              <select id="sm-type" className={`mt-1.5 ${adminInputClass}`} value={draft.type} onChange={(e) => update("type", e.target.value as Draft["type"])}>
+              <select
+                id="sm-type"
+                className={`mt-1.5 ${adminInputClass}`}
+                value={draft.type}
+                onChange={(e) => {
+                  const type = e.target.value as Draft["type"];
+                  update("type", type);
+                  if (type === "CARRIER_BRANCH") update("pricing", "envia");
+                }}
+              >
                 <option value="HOME_DELIVERY">Envío a domicilio</option>
+                <option value="CARRIER_BRANCH">Envío a sucursal de Andreani</option>
                 <option value="PICKUP">Retiro en showroom / punto</option>
               </select>
             </div>
@@ -280,21 +292,21 @@ export function ShippingMethodsManager({
               <legend className={adminLabelClass}>Cómo se calcula el costo</legend>
               <div className="mt-2 flex flex-wrap gap-4 text-sm text-stone-700">
                 <label className="inline-flex items-center gap-2">
-                  <input type="radio" name="sm-pricing" checked={draft.pricing === "flat"} onChange={() => update("pricing", "flat")} />
+                  <input type="radio" name="sm-pricing" checked={draft.pricing === "flat"} onChange={() => update("pricing", "flat")} disabled={draft.type === "CARRIER_BRANCH"} />
                   Precio fijo
                 </label>
                 <label className="inline-flex items-center gap-2">
-                  <input type="radio" name="sm-pricing" checked={draft.pricing === "zipnova"} onChange={() => update("pricing", "zipnova")} disabled={draft.type === "PICKUP"} />
-                  Cotización en vivo con Zipnova (transporte más barato)
+                  <input type="radio" name="sm-pricing" checked={draft.pricing === "envia"} onChange={() => update("pricing", "envia")} disabled={draft.type === "PICKUP"} />
+                  Andreani en vivo vía Envia (si falla, tarifario Andreani 2026)
                 </label>
                 <label className="inline-flex items-center gap-2">
-                  <input type="radio" name="sm-pricing" checked={draft.pricing === "table"} onChange={() => update("pricing", "table")} disabled={draft.type === "PICKUP"} />
+                  <input type="radio" name="sm-pricing" checked={draft.pricing === "table"} onChange={() => update("pricing", "table")} disabled={draft.type !== "HOME_DELIVERY"} />
                   Por código postal y peso (tarifario del correo)
                 </label>
               </div>
             </fieldset>
             <div className={draft.pricing === "table" ? "hidden" : undefined}>
-              <label className={adminLabelClass} htmlFor="sm-price">{draft.pricing === "zipnova" ? "Costo de respaldo si Zipnova no responde (ARS)" : "Costo (ARS)"}</label>
+              <label className={adminLabelClass} htmlFor="sm-price">{draft.pricing === "envia" ? "Costo de último respaldo, si Envia y el tarifario fallan (ARS)" : "Costo (ARS)"}</label>
               <input id="sm-price" type="number" min={0} className={`mt-1.5 ${adminInputClass}`} value={draft.price} onChange={(e) => update("price", e.target.value)} />
             </div>
             <div>

@@ -188,12 +188,25 @@ async function OrdersListContent({
                 <div className="space-y-2 text-xs">
                   <div className="flex items-center gap-2 font-semibold text-ink">
                     <MapPin className="h-4 w-4 text-stone-500" />
-                    <span>{order.deliveryType === "PICKUP" ? "Retiro en el local" : "Domicilio de Envío"}</span>
+                    <span>
+                      {order.deliveryType === "PICKUP"
+                        ? "Retiro en el local"
+                        : order.deliveryType === "CARRIER_BRANCH"
+                          ? "Sucursal Andreani"
+                          : "Domicilio de Envío"}
+                    </span>
                   </div>
                   <div className="space-y-1 text-stone-600">
                     {order.deliveryType === "PICKUP" ? (
                       <p className="font-medium text-ink">
                         {order.shippingAddress.recipient ?? "La compradora"} lo retira en el local.
+                      </p>
+                    ) : order.deliveryType === "CARRIER_BRANCH" ? (
+                      <p className="font-medium text-ink">
+                        {order.shippingAddress.branch?.name ?? "Sin sucursal"}
+                        <span className="block font-normal text-stone-600">
+                          {order.shippingAddress.branch?.address} · CP {order.shippingAddress.branch?.postalCode ?? order.shippingAddress.postalCode}
+                        </span>
                       </p>
                     ) : (
                       <>
