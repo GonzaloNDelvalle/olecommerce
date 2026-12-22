@@ -9,6 +9,7 @@ import {
   verifyEnviaWebhook,
   type EnviaTrackingEvent,
 } from "@/lib/envia-webhook";
+import { readCappedBody } from "@/lib/read-capped-body";
 import { sendAdminAlertEmail, sendOrderDeliveredEmail, sendOrderShippedEmail } from "@/lib/email";
 import { planTrackingUpdate, type TrackingPlan } from "@/modules/shipping/envia-tracking";
 import { describeShippingStatus } from "@/modules/shipping/shipping-status";
@@ -41,8 +42,8 @@ export async function POST(request: NextRequest): Promise<Response> {
 
   const declaredLength = Number(request.headers.get("content-length") ?? 0);
   if (declaredLength > MAX_BODY_BYTES) return Response.json({ error: "too large" }, { status: 413 });
-  const rawBody = await request.text();
-  if (Buffer.byteLength(rawBody, "utf8") > MAX_BODY_BYTES) return Response.json({ error: "too large" }, { status: 413 });
+  const rawBody = await readCappedBody(request, MAX_BODY_BYTES);
+  if (rawBody === null) return Response.json({ error: "too large" }, { status: 413 });
 
   const event = request.headers.get("x-webhook-event");
   const timestamp = request.headers.get("x-webhook-timestamp");
