@@ -43,6 +43,20 @@ describe("checkoutFormSchema", () => {
     );
   });
 
+  it("el envío a sucursal exige CP y sucursal, pero no domicilio", () => {
+    const missing = checkoutFormSchema.safeParse({ ...base, deliveryType: "CARRIER_BRANCH" });
+    expect(missing.success).toBe(false);
+    expect(missing.error?.issues.map((issue) => issue.path[0])).toEqual(["postalCode", "branchCode"]);
+
+    const ok = checkoutFormSchema.safeParse({
+      ...base,
+      deliveryType: "CARRIER_BRANCH",
+      postalCode: "5000",
+      branchCode: "10032",
+    });
+    expect(ok.success).toBe(true);
+  });
+
   it.each(["1425", "C1425BGH", "x5000abc"])(
     "acepta el código postal %s",
     (postalCode) => {

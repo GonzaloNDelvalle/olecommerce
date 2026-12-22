@@ -6,7 +6,8 @@ import { db } from "@/lib/db";
 import { applyDiscount } from "@/modules/orders/pricing";
 import { mergeStockLines } from "@/modules/orders/inventory";
 import { packageWeight, type ShippingQuote } from "@/modules/orders/shipping-rates";
-import { buildZipnovaItems, quoteMethod, quoteZipnovaHome, type ShippableLine } from "@/modules/orders/zipnova-shipping";
+import { quoteEnvia, quoteMethod } from "@/modules/shipping/envia-shipping";
+import { branchesForPostalCode, type CarrierBranch } from "@/modules/shipping/branches";
 import { getActiveShippingMethods } from "@/modules/settings/store-settings";
 import { consumeRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 
@@ -38,7 +39,7 @@ export async function quoteShippingForCart(input: z.input<typeof quoteInputSchem
         id: true,
         priceOverride: true,
         product: {
-          select: { name: true, basePrice: true, discountPercentage: true, weightInGrams: true, length: true, width: true, height: true },
+          select: { basePrice: true, discountPercentage: true, weightInGrams: true },
         },
       },
     }),
@@ -47,26 +48,17 @@ export async function quoteShippingForCart(input: z.input<typeof quoteInputSchem
   const byId = new Map(variants.map((v) => [v.id, v]));
   let subtotal = 0;
   const packageItems: { weightGrams: number; quantity: number }[] = [];
-  const lines: ShippableLine[] = [];
   for (const item of items) {
     const variant = byId.get(item.variantId);
     if (!variant) continue;
     const unit = applyDiscount(Number(variant.priceOverride ?? variant.product.basePrice), variant.product.discountPercentage ?? 0);
     subtotal += unit * item.quantity;
     packageItems.push({ weightGrams: variant.product.weightInGrams, quantity: item.quantity });
-    lines.push({
-      productName: variant.product.name,
-      quantity: item.quantity,
-      weightGrams: variant.product.weightInGrams,
-      lengthCm: variant.product.length === null ? null : Number(variant.product.length),
-      widthCm: variant.product.width === null ? null : Number(variant.product.width),
-      heightCm: variant.product.height === null ? null : Number(variant.product.height),
-    });
   }
 
-  // Una sola consulta a Zipnova por cotización, solo si hay un método que la usa
-  const zipnova = methods.some((m) => m.provider === "ZIPNOVA")
-    ? await quoteZipnovaHome({ postalCode: parsed.data.postalCode, items: buildZipnovaItems(lines), declaredValue: subtotal })
+  // Una sola consulta a Envia por cotización (domicilio y sucursal), solo si hay un método que la usa
+  const envia = methods.some((m) => m.provider === "ENVIA")
+    ? await quoteEnvia({ postalCode: parsed.data.postalCode, lines: packageItems, declaredValue: subtotal })
     : null;
 
   const result: ShippingQuotesResult = {};
@@ -78,8 +70,27 @@ export async function quoteShippingForCart(input: z.input<typeof quoteInputSchem
         weightGrams: method.rateTable ? packageWeight(packageItems, method.rateTable) : 0,
         subtotal,
       },
-      zipnova,
+      envia,
     );
   }
   return result;
+}
+
+export type BranchOptionsResult =
+  | { success: true; branches: CarrierBranch[] }
+  | { success: false; error: string };
+
+/** Sucursales de Andreani cercanas a un CP, para elegir en el checkout. Solo lectura. */
+export async function listBranchesForPostalCode(postalCode: string): Promise<BranchOptionsResult> {
+  const parsed = z.string().trim().min(4).max(10).safeParse(postalCode);
+  if (!parsed.success) return { success: false, error: "Ingresá un código postal válido." };
+  if (!(await consumeRateLimit(RATE_LIMITS.shippingQuote))) {
+    return { success: false, error: "Hiciste muchas consultas seguidas. Probá de nuevo en un rato." };
+  }
+  try {
+    return { success: true, branches: await branchesForPostalCode(parsed.data) };
+  } catch (error) {
+    console.error("[envia] No se pudieron listar sucursales:", error instanceof Error ? error.message : error);
+    return { success: false, error: "No pudimos cargar las sucursales de Andreani. Probá de nuevo en unos minutos." };
+  }
 }

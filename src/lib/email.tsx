@@ -14,6 +14,9 @@ import PaymentApprovedEmail, {
 import OrderShippedEmail, {
   orderShippedSubject,
 } from "@/emails/OrderShippedEmail";
+import OrderDeliveredEmail, {
+  orderDeliveredSubject,
+} from "@/emails/OrderDeliveredEmail";
 import VerifyEmail from "@/emails/VerifyEmail";
 import PasswordResetEmail from "@/emails/PasswordResetEmail";
 import AccountExistsEmail from "@/emails/AccountExistsEmail";
@@ -110,12 +113,19 @@ async function loadOrderForEmail(
   const isPickup = order.deliveryType === "PICKUP";
   const address =
     typeof order.shippingAddress === "object" && order.shippingAddress !== null
-      ? (order.shippingAddress as Record<string, string | null | undefined>)
+      ? (order.shippingAddress as Record<string, string | null | undefined> & {
+          branch?: { name?: string; address?: string; postalCode?: string } | null;
+        })
       : {};
+  const branch = order.deliveryType === "CARRIER_BRANCH" ? address.branch : null;
 
   const shippingAddressLine = isPickup
     ? `Retiro en showroom${store.showroomAddress ? ` — ${store.showroomAddress}` : ""}`
-    : [
+    : branch
+      ? [`Sucursal Andreani ${branch.name ?? ""}`.trim(), branch.address, branch.postalCode ? `CP ${branch.postalCode}` : null]
+          .filter(Boolean)
+          .join(" — ")
+      : [
         [address.street, address.number].filter(Boolean).join(" "),
         address.apartment,
         [address.city, address.state].filter(Boolean).join(", "),
@@ -200,6 +210,14 @@ export function sendOrderShippedEmail(orderId: string) {
   return sendOrderEmail(orderId, "despacho", (order) => ({
     subject: orderShippedSubject(order),
     template: <OrderShippedEmail order={order} />,
+  }));
+}
+
+/** "Tu pedido llegó" cuando Andreani informa la entrega. */
+export function sendOrderDeliveredEmail(orderId: string) {
+  return sendOrderEmail(orderId, "entregado", (order) => ({
+    subject: orderDeliveredSubject(order),
+    template: <OrderDeliveredEmail order={order} />,
   }));
 }
 

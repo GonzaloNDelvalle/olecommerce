@@ -35,7 +35,7 @@ export const checkoutPaymentMethodSchema = z.enum([
 
 export type CheckoutPaymentMethod = z.infer<typeof checkoutPaymentMethodSchema>;
 
-export const deliveryTypeSchema = z.enum(["HOME_DELIVERY", "PICKUP"]);
+export const deliveryTypeSchema = z.enum(["HOME_DELIVERY", "CARRIER_BRANCH", "PICKUP"]);
 
 const optionalText = (max: number) =>
   z.string().trim().max(max).optional().or(z.literal(""));
@@ -80,6 +80,8 @@ export const checkoutFormSchema = z
     apartment: optionalText(50),
     postalCode: optionalText(8),
     city: optionalText(100),
+    // Sucursal de Andreani elegida (solo envío a sucursal)
+    branchCode: optionalText(20),
     notes: optionalText(500),
 
     paymentMethod: checkoutPaymentMethodSchema,
@@ -92,7 +94,22 @@ export const checkoutFormSchema = z
         message: "El pago en efectivo es solo para retiro en el local",
       });
     }
-    if (data.deliveryType !== "HOME_DELIVERY") return;
+    if (data.deliveryType === "PICKUP") return;
+
+    if (!/^([A-Za-z]\d{4}[A-Za-z]{3}|\d{4})$/.test(data.postalCode ?? "")) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["postalCode"],
+        message: "Ingresá un Código Postal válido (ej: 1425 o C1425BGH)",
+      });
+    }
+
+    if (data.deliveryType === "CARRIER_BRANCH") {
+      if (!/^\d{1,20}$/.test(data.branchCode ?? "")) {
+        ctx.addIssue({ code: "custom", path: ["branchCode"], message: "Elegí la sucursal de Andreani donde retirás" });
+      }
+      return;
+    }
 
     const requireField = (
       field: "street" | "number" | "city",
@@ -106,14 +123,6 @@ export const checkoutFormSchema = z
     requireField("street", "La calle es obligatoria");
     requireField("number", "La altura/número es obligatoria", 1);
     requireField("city", "La localidad/ciudad es obligatoria");
-
-    if (!/^([A-Za-z]\d{4}[A-Za-z]{3}|\d{4})$/.test(data.postalCode ?? "")) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["postalCode"],
-        message: "Ingresá un Código Postal válido (ej: 1425 o C1425BGH)",
-      });
-    }
   });
 
 export type CheckoutFormValues = z.infer<typeof checkoutFormSchema>;

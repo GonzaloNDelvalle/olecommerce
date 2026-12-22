@@ -12,7 +12,8 @@ export function applyDiscount(price: number, discountPercentage: number): number
 
 import type { RateTable } from "@/modules/orders/shipping-rates";
 
-export type DeliveryType = "HOME_DELIVERY" | "PICKUP";
+/** CARRIER_BRANCH: envío a una sucursal de Andreani elegida por la clienta. */
+export type DeliveryType = "HOME_DELIVERY" | "CARRIER_BRANCH" | "PICKUP";
 
 export interface ShippingRule {
   id: string;
@@ -23,8 +24,8 @@ export interface ShippingRule {
   /** Envío gratis cuando el subtotal llega a este monto (null = nunca) */
   freeShippingThreshold: number | null;
   estimatedDelivery: string | null;
-  /** ZIPNOVA: el costo se cotiza en vivo; `price` y `rateTable` quedan de respaldo. */
-  provider: "MANUAL" | "ZIPNOVA";
+  /** ENVIA: Andreani en vivo; si no responde, tarifario de Andreani y por último `price` / `rateTable`. */
+  provider: "MANUAL" | "ENVIA";
   /** Provincias habilitadas; vacío = todo el país */
   provinces: string[];
   /** Tarifa por CP y peso; null = precio fijo (`price`). */

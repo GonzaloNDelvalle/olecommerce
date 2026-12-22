@@ -3,6 +3,7 @@ import { render } from "react-email";
 import OrderConfirmedEmail from "./OrderConfirmedEmail";
 import PaymentApprovedEmail from "./PaymentApprovedEmail";
 import OrderShippedEmail from "./OrderShippedEmail";
+import OrderDeliveredEmail from "./OrderDeliveredEmail";
 import VerifyEmail from "./VerifyEmail";
 import PasswordResetEmail from "./PasswordResetEmail";
 import AdminAlertEmail from "./AdminAlertEmail";
@@ -45,6 +46,7 @@ describe("emails transaccionales", () => {
     const shipped = await render(<OrderShippedEmail order={PREVIEW_ORDER} />);
     expect(shipped).toContain(PREVIEW_ORDER.trackingCode!);
     expect(shipped).toContain("andreani.com");
+    expect(await render(<OrderDeliveredEmail order={PREVIEW_ORDER} />)).toContain("Tu pedido llegó");
   });
 
   it("los emails de cuenta llevan el link correcto", async () => {

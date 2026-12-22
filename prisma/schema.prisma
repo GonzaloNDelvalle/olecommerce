@@ -402,7 +402,12 @@ model Order {
   carrier            String?             @db.VarChar(80) // Empresa de envío (Andreani, Correo Argentino, Envío Propio)
   trackingCode       String?             @map("tracking_code") @db.VarChar(100) // Código de seguimiento de despacho
   shippedAt          DateTime?           @map("shipped_at") // Fecha y hora de despacho del pedido
-  zipnovaShipmentId  Int?                @unique @map("zipnova_shipment_id") // Envío creado en Zipnova desde el admin
+  // Envío creado en Envia desde el admin (etiqueta de Andreani)
+  enviaShipmentId    Int?                @unique @map("envia_shipment_id")
+  labelUrl           String?             @map("label_url") @db.VarChar(500) // PDF de la etiqueta
+  trackingUrl        String?             @map("tracking_url") @db.VarChar(500) // Seguimiento público del envío
+  shippingStatus     String?             @map("shipping_status") @db.VarChar(60) // Último estado informado por Envia
+  shippingStatusAt   DateTime?           @map("shipping_status_at")
   notes              String?             @db.Text // Notas de la clienta para el envío
 
   items              OrderItem[]
@@ -416,6 +421,7 @@ model Order {
 
   @@index([userId, createdAt])
   @@index([status])
+  @@index([trackingCode])
   @@map("orders")
 }
 
@@ -486,12 +492,13 @@ model Payment {
 enum ShippingMethodType {
   HOME_DELIVERY // Envío a domicilio (correo / moto / logística propia)
   PICKUP // Retiro en showroom o punto de entrega
+  CARRIER_BRANCH // Envío a una sucursal del correo (Andreani) que elige la clienta
 }
 
-// Quién calcula el costo del envío: tarifas cargadas a mano o cotización en vivo de Zipnova.
+// Quién calcula el costo del envío: tarifas cargadas a mano o cotización en vivo de Envia (Andreani).
 enum ShippingProvider {
   MANUAL
-  ZIPNOVA
+  ENVIA
 }
 
 // Métodos de envío editables desde el admin. El costo se calcula en el servidor.
@@ -500,7 +507,7 @@ model ShippingMethod {
   name                  String             @db.VarChar(120)
   description           String?            @db.VarChar(255)
   type                  ShippingMethodType @default(HOME_DELIVERY)
-  // ZIPNOVA: cotiza en vivo (envío a domicilio). `price` y `rateTable` quedan de respaldo si Zipnova no responde.
+  // ENVIA: cotiza Andreani en vivo (domicilio o sucursal); si Envia no responde se usa el tarifario de Andreani y, por último, `price` / `rateTable`.
   provider              ShippingProvider   @default(MANUAL)
   price                 Decimal            @db.Decimal(10, 2)
   // Envío gratis cuando el subtotal (con descuentos de producto) alcanza este monto
@@ -780,4 +787,12 @@ model NewsletterSubscriber {
 
   @@index([status, createdAt])
   @@map("newsletter_subscribers")
+}
+
+// Avisos de seguimiento de Envia ya procesados (X-Webhook-Id), para no repetirlos en los reintentos.
+model ShippingWebhookEvent {
+  id         String   @id @db.VarChar(120)
+  receivedAt DateTime @default(now()) @map("received_at")
+
+  @@map("shipping_webhook_events")
 }

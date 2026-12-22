@@ -9,7 +9,7 @@ import { dispatchAdminOrder } from "@/modules/admin/actions/admin-orders.actions
 interface DispatchOrderModalButtonProps {
   orderId: string;
   orderNumber: number;
-  /** Datos ya cargados (por ejemplo, los del envío creado en Zipnova). */
+  /** Datos ya cargados (por ejemplo, los del envío creado en Envia). */
   defaultCarrier?: string | null;
   defaultTrackingCode?: string | null;
 }

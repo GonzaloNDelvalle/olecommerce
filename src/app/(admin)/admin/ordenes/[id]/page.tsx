@@ -15,7 +15,8 @@ import {
 import { getAdminOrderById } from "@/modules/admin/actions/admin-orders.actions";
 import { OrderStatusBadge } from "@/modules/admin/components/OrderStatusBadge";
 import { ApproveManualPaymentButton } from "@/modules/admin/components/ApproveManualPaymentButton";
-import { CreateZipnovaShipmentButton } from "@/modules/admin/components/CreateZipnovaShipmentButton";
+import { EnviaShipmentActions } from "@/modules/admin/components/EnviaShipmentActions";
+import { describeShippingStatus, isShippingLocked } from "@/modules/shipping/shipping-status";
 import { DispatchOrderModalButton } from "@/modules/admin/components/DispatchOrderModalButton";
 import { CancelOrderButton } from "@/modules/admin/components/CancelOrderButton";
 
@@ -89,12 +90,13 @@ async function OrderDetailContent({
             />
           )}
 
-          {order.status === OrderStatus.PAID &&
-            order.deliveryType === "HOME_DELIVERY" &&
-            !order.zipnovaShipmentId && (
-              <CreateZipnovaShipmentButton
+          {(order.status === OrderStatus.PAID || order.status === OrderStatus.PROCESSING) &&
+            (order.deliveryType === "HOME_DELIVERY" || order.deliveryType === "CARRIER_BRANCH") && (
+              <EnviaShipmentActions
                 orderId={order.id}
                 orderNumber={order.orderNumber}
+                hasShipment={order.enviaShipmentId !== null}
+                isLocked={isShippingLocked(order.shippingStatus)}
               />
             )}
 
@@ -151,7 +153,11 @@ async function OrderDetailContent({
           <div className="flex items-center gap-2 eyebrow text-chocolate">
             <MapPin className="h-4 w-4 text-stone-500" />
             <h2>
-              {order.deliveryType === "PICKUP" ? "Retiro" : "Domicilio de Entrega"}
+              {order.deliveryType === "PICKUP"
+                ? "Retiro"
+                : order.deliveryType === "CARRIER_BRANCH"
+                  ? "Envío a Sucursal"
+                  : "Domicilio de Entrega"}
             </h2>
           </div>
 
@@ -169,6 +175,14 @@ async function OrderDetailContent({
                   : ""}
                 <span className="block text-xs font-normal text-stone-500">
                   Provincia de la clienta: {order.shippingAddress.state}
+                </span>
+              </p>
+            ) : order.deliveryType === "CARRIER_BRANCH" ? (
+              <p className="font-semibold text-ink">
+                Sucursal Andreani: {order.shippingAddress.branch?.name ?? "sin sucursal"}
+                <span className="block text-xs font-normal text-stone-500">
+                  {order.shippingAddress.branch?.address} · CP {order.shippingAddress.branch?.postalCode ?? order.shippingAddress.postalCode}
+                  {order.shippingAddress.branch?.code ? ` · Código ${order.shippingAddress.branch.code}` : ""}
                 </span>
               </p>
             ) : (
@@ -205,7 +219,7 @@ async function OrderDetailContent({
               </div>
             )}
 
-            {order.carrier && (order.trackingCode || order.zipnovaShipmentId) && (
+            {order.carrier && (order.trackingCode || order.enviaShipmentId) && (
               <div className="mt-3 flex items-start gap-2.5 rounded-xl border border-stone-200 bg-stone-50 p-3 text-xs text-stone-800">
                 <Truck className="mt-0.5 h-4 w-4 shrink-0 text-stone-700" />
                 <div className="space-y-0.5">
@@ -217,17 +231,24 @@ async function OrderDetailContent({
                       Código de seguimiento: <strong>{order.trackingCode}</strong>
                     </p>
                   )}
-                  {order.zipnovaShipmentId && (
-                    <p className="text-[11px] text-stone-500">
-                      Zipnova #{order.zipnovaShipmentId} ·{" "}
-                      <a
-                        href="https://app.zipnova.com.ar/shipments"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="underline"
-                      >
-                        ver etiqueta en Zipnova
-                      </a>
+                  {order.shippingStatus && (
+                    <p className="text-stone-700">
+                      Estado en Andreani: <strong>{describeShippingStatus(order.shippingStatus)}</strong>
+                    </p>
+                  )}
+                  {(order.labelUrl || order.trackingUrl) && (
+                    <p className="flex flex-wrap gap-x-3 text-[11px] text-stone-500">
+                      {order.labelUrl && (
+                        <a href={order.labelUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-chocolate underline">
+                          Descargar etiqueta (PDF)
+                        </a>
+                      )}
+                      {order.trackingUrl && (
+                        <a href={order.trackingUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                          Ver seguimiento
+                        </a>
+                      )}
+                      {order.enviaShipmentId && <span>Envia #{order.enviaShipmentId}</span>}
                     </p>
                   )}
                   {order.shippedAt && (

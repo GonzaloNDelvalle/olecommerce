@@ -5,7 +5,7 @@ import { ProductStatus } from "@prisma/client";
 import { db } from "@/lib/db";
 import { applyDiscount } from "@/modules/orders/pricing";
 import { packageWeight, type ShippingQuote } from "@/modules/orders/shipping-rates";
-import { buildZipnovaItems, quoteMethod, quoteZipnovaHome } from "@/modules/orders/zipnova-shipping";
+import { quoteEnvia, quoteMethod } from "@/modules/shipping/envia-shipping";
 import { getActiveShippingMethods } from "@/modules/settings/store-settings";
 import { consumeRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 
@@ -18,7 +18,7 @@ const inputSchema = z.object({
 export interface ProductShippingOption {
   id: string;
   name: string;
-  type: "HOME_DELIVERY" | "PICKUP";
+  type: "HOME_DELIVERY" | "CARRIER_BRANCH" | "PICKUP";
   estimatedDelivery: string | null;
   quote: ShippingQuote;
 }
@@ -30,7 +30,7 @@ export type ProductShippingResult =
 /**
  * Cotiza el envío (y el retiro) de un producto para un código postal, desde la
  * ficha. Usa los mismos métodos y tarifas que el checkout, con precios y pesos
- * de la base. Solo lectura. Los métodos con proveedor Zipnova se cotizan en vivo.
+ * de la base. Solo lectura. Los métodos con proveedor Envia cotizan Andreani en vivo.
  */
 export async function quoteShippingForProduct(
   input: z.input<typeof inputSchema>
@@ -50,7 +50,7 @@ export async function quoteShippingForProduct(
       select: {
         priceOverride: true,
         product: {
-          select: { name: true, basePrice: true, discountPercentage: true, weightInGrams: true, length: true, width: true, height: true },
+          select: { basePrice: true, discountPercentage: true, weightInGrams: true },
         },
       },
     }),
@@ -64,21 +64,8 @@ export async function quoteShippingForProduct(
   const subtotal = unit * quantity;
   const packageItems = [{ weightGrams: variant.product.weightInGrams, quantity }];
 
-  const zipnova = methods.some((m) => m.provider === "ZIPNOVA")
-    ? await quoteZipnovaHome({
-        postalCode,
-        declaredValue: subtotal,
-        items: buildZipnovaItems([
-          {
-            productName: variant.product.name,
-            quantity,
-            weightGrams: variant.product.weightInGrams,
-            lengthCm: variant.product.length === null ? null : Number(variant.product.length),
-            widthCm: variant.product.width === null ? null : Number(variant.product.width),
-            heightCm: variant.product.height === null ? null : Number(variant.product.height),
-          },
-        ]),
-      })
+  const envia = methods.some((m) => m.provider === "ENVIA")
+    ? await quoteEnvia({ postalCode, declaredValue: subtotal, lines: packageItems })
     : null;
 
   const options = methods.map((method): ProductShippingOption => ({
@@ -93,7 +80,7 @@ export async function quoteShippingForProduct(
         weightGrams: method.rateTable ? packageWeight(packageItems, method.rateTable) : 0,
         subtotal,
       },
-      zipnova,
+      envia,
     ),
   }));
 

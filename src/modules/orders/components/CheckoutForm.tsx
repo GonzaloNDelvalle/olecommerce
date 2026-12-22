@@ -33,6 +33,7 @@ import {
   type CheckoutFormValues,
 } from "@/modules/orders/schemas/checkout.schema";
 import { processCheckoutOrder } from "@/modules/orders/checkout.actions";
+import { BranchPicker } from "@/modules/orders/components/BranchPicker";
 import {
   computeOrderTotals,
   isShippingAvailableFor,
@@ -108,6 +109,7 @@ export function CheckoutForm({
       apartment: "",
       postalCode: "",
       city: "",
+      branchCode: "",
       state: DEFAULT_PROVINCE,
       notes: "",
       shippingMethodId: initialMethod?.id ?? "",
@@ -141,8 +143,10 @@ export function CheckoutForm({
   const selectedShippingMethodId = useWatch({ control, name: "shippingMethodId" });
   const postalCode = useWatch({ control, name: "postalCode" });
 
-  // Cotización por CP y peso (solo para métodos con tabla de tarifas)
-  const needsQuote = (m: ShippingRule) => Boolean(m.rateTable) || m.provider === "ZIPNOVA";
+  const branchCode = useWatch({ control, name: "branchCode" });
+
+  // Cotización por CP (métodos con tabla de tarifas o Andreani en vivo vía Envia)
+  const needsQuote = (m: ShippingRule) => Boolean(m.rateTable) || m.provider === "ENVIA";
   const hasRateTables = shippingMethods.some(needsQuote);
   const [quoted, setQuoted] = useState<{ key: string; quotes: ShippingQuotesResult | null } | null>(null);
   const [quoteAttempt, setQuoteAttempt] = useState(0);
@@ -191,7 +195,8 @@ export function CheckoutForm({
   );
   const selectedMethod =
     availableMethods.find((m) => m.id === selectedShippingMethodId) ?? null;
-  const isHomeDelivery = selectedMethod?.type !== "PICKUP";
+  const needsAddress = selectedMethod?.type !== "PICKUP";
+  const isBranchDelivery = selectedMethod?.type === "CARRIER_BRANCH";
 
   function selectShippingMethod(method: ShippingRule) {
     // El efectivo es solo para retiro: al pasar a envío se vuelve a Mercado Pago
@@ -651,7 +656,7 @@ export function CheckoutForm({
               </p>
             )}
 
-            {isHomeDelivery && (
+            {needsAddress && (
               <div className="mt-7 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-6">
               <div className="sm:col-span-2">
                 <label htmlFor="postalCode" className={labelMinimalClass}>
@@ -663,7 +668,11 @@ export function CheckoutForm({
                   autoComplete="postal-code"
                   placeholder="1425"
                   {...register("postalCode", {
-                    onChange: () => setQuoted((previous) => (previous?.quotes ? previous : null)),
+                    onChange: () => {
+                      setQuoted((previous) => (previous?.quotes ? previous : null));
+                      // La sucursal elegida es del CP anterior
+                      if (getValues("branchCode")) setValue("branchCode", "");
+                    },
                   })}
                   {...errorProps("postalCode")}
                   className={inputMinimalClass}
@@ -672,6 +681,7 @@ export function CheckoutForm({
                   <p id="postalCode-error" className="mt-1.5 text-xs font-normal text-brick">{errors.postalCode.message}</p>
                 )}
               </div>
+              {!isBranchDelivery && (
               <div className="sm:col-span-4">
                 <label htmlFor="city" className={labelMinimalClass}>
                   Localidad / Ciudad *
@@ -689,6 +699,7 @@ export function CheckoutForm({
                   <p id="city-error" className="mt-1.5 text-xs font-normal text-brick">{errors.city.message}</p>
                 )}
               </div>
+              )}
               <div className="sm:col-span-6">
                 <label htmlFor="state" className={labelMinimalClass}>
                   Provincia *
@@ -712,6 +723,17 @@ export function CheckoutForm({
                   <p id="state-error" className="mt-1.5 text-xs font-normal text-brick">{errors.state.message}</p>
                 )}
               </div>
+              {isBranchDelivery ? (
+                <div className="sm:col-span-6">
+                  <BranchPicker
+                    postalCode={postalCode}
+                    value={branchCode}
+                    onChange={(code) => setValue("branchCode", code, { shouldValidate: true })}
+                    error={errors.branchCode?.message}
+                  />
+                </div>
+              ) : (
+              <>
               <div className="sm:col-span-4">
                 <label htmlFor="street" className={labelMinimalClass}>
                   Calle *
@@ -784,6 +806,8 @@ export function CheckoutForm({
                   </button>
                 )}
               </div>
+              </>
+              )}
               </div>
             )}
           </section>
