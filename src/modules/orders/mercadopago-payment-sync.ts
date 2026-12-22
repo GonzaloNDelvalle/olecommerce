@@ -15,6 +15,7 @@ import {
 import { revalidateStockForVariants } from "@/lib/cache-tags";
 import { mapMercadoPagoStatus } from "@/modules/orders/mercadopago-status";
 import { paymentSnapshot } from "@/modules/orders/mercadopago-payment-snapshot";
+import { enqueueOrderEvent, kickOutbox } from "@/modules/connector/outbox";
 
 /** Pago completo tal como lo devuelve `Payment.get` del SDK. */
 export type MercadoPagoPayment = Awaited<ReturnType<Payment["get"]>>;
@@ -132,6 +133,15 @@ export async function syncMercadoPagoPayment(
             mappedPaymentStatus === PaymentStatus.REFUNDED ||
             mappedPaymentStatus === PaymentStatus.CHARGED_BACK
           ) {
+            // Aviso al sistema de gestión (un solo evento por orden y motivo, aunque MP repita la notificación)
+            const refunded = Number(mpPayment.transaction_amount_refunded ?? mpPayment.transaction_amount ?? order.totalAmount);
+            await enqueueOrderEvent(tx, "order.refunded", order.id, {
+              seed: mappedPaymentStatus,
+              refund: {
+                amount: refunded.toFixed(2),
+                reason: mappedPaymentStatus === PaymentStatus.CHARGED_BACK ? "CHARGEBACK" : "REFUND",
+              },
+            });
             return { kind: "reversal", order } as const;
           }
           return { kind: "noop" } as const;
@@ -199,6 +209,8 @@ export async function syncMercadoPagoPayment(
       }
 
       await upsertPayment({ paidAt: new Date() });
+      // Aviso al sistema de gestión, en la misma transacción que el cambio de la orden
+      await enqueueOrderEvent(tx, "order.paid", order.id);
       return { kind: "paid", order } as const;
     });
   } catch (error) {
@@ -210,6 +222,11 @@ export async function syncMercadoPagoPayment(
       where: { orderId },
       data: { ...paymentData, statusDetail: "approved_without_stock" },
     });
+    // El sistema de gestión se entera para revisarlo (no crea venta)
+    await db.$transaction((tx) => enqueueOrderEvent(tx, "order.paid_without_stock", orderId)).catch((e) =>
+      console.error("[connector] no se pudo anotar paid_without_stock", e)
+    );
+    kickOutbox();
     after(() =>
       sendAdminAlertEmail(
         `Pago aprobado sin stock — Orden #${error.orderNumber}`,
@@ -225,6 +242,7 @@ export async function syncMercadoPagoPayment(
 
   switch (outcome.kind) {
     case "paid": {
+      kickOutbox();
       await revalidateStockForVariants(
         outcome.order.items.map((item) => item.variantId)
       );
@@ -251,6 +269,7 @@ export async function syncMercadoPagoPayment(
       );
       break;
     case "reversal":
+      kickOutbox();
       after(() =>
         sendAdminAlertEmail(
           `${mappedPaymentStatus === PaymentStatus.REFUNDED ? "Reintegro" : "Contracargo"} — Orden #${outcome.order.orderNumber}`,

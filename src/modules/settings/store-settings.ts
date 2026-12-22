@@ -49,13 +49,15 @@ const DEFAULT_SETTINGS: StoreSettingsDTO = {
 export async function readStoreSettings(): Promise<StoreSettingsDTO> {
   let row;
   try {
-    row = await db.storeSettings.findUnique({ where: { id: 1 } });
+    // `storeOpen` se lee aparte (store-access.ts): así una base sin esa columna
+    // no rompe la tienda.
+    row = await db.storeSettings.findUnique({ where: { id: 1 }, omit: { storeOpen: true } });
   } catch (error) {
     // P2022: columna inexistente (la migración de redes sociales no se aplicó todavía)
     if ((error as { code?: string } | null)?.code !== "P2022") throw error;
     const legacy = await db.storeSettings.findUnique({
       where: { id: 1 },
-      omit: { tiktokUrl: true, facebookUrl: true },
+      omit: { tiktokUrl: true, facebookUrl: true, storeOpen: true },
     });
     row = legacy ? { ...legacy, tiktokUrl: null, facebookUrl: null } : null;
   }

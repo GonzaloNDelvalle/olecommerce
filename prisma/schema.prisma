@@ -187,6 +187,8 @@ model Category {
 
 model Product {
   id           String  @id @default(uuid()) @db.Uuid
+  /// Id del producto en el sistema de gestión (conector). Null = creado en esta tienda.
+  externalKey  String? @unique @map("external_key") @db.VarChar(100)
   name         String  @db.VarChar(200)
   slug         String  @unique @db.VarChar(220)
   description  String  @db.Text
@@ -264,6 +266,8 @@ model ProductVariant {
 
   imageUrl      String?  @map("image_url") @db.Text
   priceOverride Decimal? @map("price_override") @db.Decimal(10, 2)
+  /// Precio de transferencia / efectivo fijado por el sistema de gestión (conector). Null = rige el % global.
+  cashPrice     Decimal? @map("cash_price") @db.Decimal(10, 2)
   isActive      Boolean  @default(true) @map("is_active")
 
   cartItems  CartItem[]
@@ -549,6 +553,10 @@ model StoreSettings {
   bankCbu                        String? @map("bank_cbu") @db.VarChar(30)
   bankAlias                      String? @map("bank_alias") @db.VarChar(60)
 
+  // Modo "Próximamente": cerrada, el público solo ve la página de aviso y las
+  // cuentas ADMIN ven la tienda completa. Se cambia desde el panel.
+  storeOpen Boolean @default(true) @map("store_open")
+
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("store_settings")
@@ -795,4 +803,39 @@ model ShippingWebhookEvent {
   receivedAt DateTime @default(now()) @map("received_at")
 
   @@map("shipping_webhook_events")
+}
+
+enum ConnectorEventStatus {
+  PENDING
+  SENT
+  FAILED
+  NEEDS_REVIEW
+}
+
+/// Outbox hacia el sistema de gestión: se escribe en la misma transacción que el cambio de la orden.
+model ConnectorEvent {
+  id            String               @id @default(uuid()) @db.Uuid
+  eventId       String               @unique @map("event_id") @db.Uuid
+  type          String               @db.VarChar(40)
+  payload       Json                 @db.JsonB
+  status        ConnectorEventStatus @default(PENDING)
+  attempts      Int                  @default(0)
+  nextAttemptAt DateTime             @default(now()) @map("next_attempt_at")
+  lastError     String?              @map("last_error") @db.Text
+  httpStatus    Int?                 @map("http_status")
+  createdAt     DateTime             @default(now()) @map("created_at")
+  sentAt        DateTime?            @map("sent_at")
+
+  @@index([status, nextAttemptAt])
+  @@map("connector_events")
+}
+
+/// Pedidos ya procesados que llegaron del sistema de gestión (idempotencia por eventId).
+model ConnectorInbound {
+  eventId   String   @id @map("event_id") @db.VarChar(64)
+  status    Int
+  response  Json     @db.JsonB
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("connector_inbound")
 }

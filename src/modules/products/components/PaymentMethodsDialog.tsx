@@ -20,6 +20,8 @@ interface PaymentMethodsDialogProps {
   price: number;
   /** % de descuento por efectivo o transferencia (0 si no está disponible). */
   discount: number;
+  /** Total por transferencia / efectivo si la variante tiene precio propio; pisa el % global. */
+  transferPrice?: number;
   transferEnabled: boolean;
   storeAddress: string;
 }
@@ -39,7 +41,7 @@ const sectionTitle = "eyebrow border-b border-stone-200 pb-2 text-chocolate";
  * Ventana "Medios de pago": Mercado Pago (con las cuotas, el CFT y la TEA que
  * informa la cuenta) y Efectivo / Transferencia (con su descuento).
  */
-export function PaymentMethodsDialog({ price, discount, transferEnabled, storeAddress }: PaymentMethodsDialogProps) {
+export function PaymentMethodsDialog({ price, discount, transferPrice, transferEnabled, storeAddress }: PaymentMethodsDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [tab, setTab] = useState<"mp" | "cash">("mp");
   const [card, setCard] = useState<CardBrandId>("visa");
@@ -51,7 +53,8 @@ export function PaymentMethodsDialog({ price, discount, transferEnabled, storeAd
   const loading = providerPlans === undefined;
   // De 1 a 3 sin interés siempre; las demás dependen de la respuesta de Mercado Pago
   const plans = buildPaymentPlans(amount, providerPlans ?? []);
-  const discounted = discount > 0 ? applyDiscount(amount, discount) : amount;
+  const discounted = transferPrice !== undefined ? Math.min(Math.round(transferPrice), amount) : discount > 0 ? applyDiscount(amount, discount) : amount;
+  const off = amount > 0 ? Math.round((1 - discounted / amount) * 100) : 0;
 
   async function load(brand: CardBrandId) {
     const requestKey = `${brand}-${amount}`;
@@ -121,8 +124,8 @@ export function PaymentMethodsDialog({ price, discount, transferEnabled, storeAd
             </button>
             <button type="button" role="tab" aria-selected={tab === "cash"} onClick={() => setTab("cash")} className={tabClass(tab === "cash")}>
               Efectivo / Transferencia
-              {discount > 0 && (
-                <span className="rounded-full bg-cream px-2 py-0.5 text-[11px] text-chocolate">{discount}% OFF</span>
+              {off > 0 && (
+                <span className="rounded-full bg-cream px-2 py-0.5 text-[11px] text-chocolate">{off}% OFF</span>
               )}
             </button>
           </div>
@@ -212,7 +215,7 @@ export function PaymentMethodsDialog({ price, discount, transferEnabled, storeAd
               <div className="flex flex-col gap-6">
                 <p className="text-[15px]">
                   Total: <strong className="tabular text-2xl">{formatARS(discounted)}</strong>
-                  {discount > 0 && <span className="ml-2 text-stone-600 line-through">{formatARS(amount)}</span>}
+                  {off > 0 && <span className="ml-2 text-stone-600 line-through">{formatARS(amount)}</span>}
                 </p>
                 {transferEnabled && (
                   <section className="flex flex-col gap-2">

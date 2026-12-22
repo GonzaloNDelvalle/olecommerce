@@ -11,6 +11,7 @@ import { ShippingCalculator } from "@/modules/products/components/ShippingCalcul
 import { PaymentMethodsDialog } from "@/modules/products/components/PaymentMethodsDialog";
 import { buttonVariants } from "@/components/ui/button";
 import { formatARS } from "@/lib/format";
+import { cashFinalPrice, transferUnitPrice } from "@/modules/orders/pricing";
 import { cn } from "@/lib/cn";
 
 
@@ -99,6 +100,10 @@ export function ProductView({
       : product.compareAtPrice !== null && product.compareAtPrice > finalPrice
         ? product.compareAtPrice
         : null;
+  // Precio por transferencia / efectivo: el propio de la variante si lo tiene, si no el % global de la tienda
+  const cashUnit = cashFinalPrice(variant?.cashPrice, product.discountPercentage);
+  const transferPrice = transferUnitPrice(finalPrice, cashUnit, transferDiscount);
+  const transferOff = finalPrice > 0 ? Math.round((1 - transferPrice / finalPrice) * 100) : 0;
   const percentOff = strikethrough ? Math.round((1 - finalPrice / strikethrough) * 100) : 0;
 
   const colorName = colors.find((c) => c.id === colorId)?.name;
@@ -141,6 +146,7 @@ export function ProductView({
       colorName: variant.color.name,
       colorHex: variant.color.hexCode,
       unitPrice: finalPrice,
+      cashUnitPrice: cashUnit,
       maxStock: variant.availableStock,
       imageUrl: variant.imageUrl ?? images[0]?.url ?? null,
       quantity: qty,
@@ -209,10 +215,10 @@ export function ProductView({
               <span className="tabular font-semibold text-ink">{formatARS(Math.ceil(finalPrice / installments))}</span>
             </p>
           )}
-          {transferDiscount > 0 && (
+          {transferEnabled && transferOff > 0 && (
             <p className="text-sm text-stone-700">
-              <span className="tabular font-semibold text-chocolate">{formatARS(Math.round(finalPrice * (1 - transferDiscount / 100)))}</span>{" "}
-              pagando en efectivo o transferencia ({transferDiscount}% off)
+              <span className="tabular font-semibold text-chocolate">{formatARS(transferPrice)}</span>{" "}
+              pagando en efectivo o transferencia ({transferOff}% off)
             </p>
           )}
           {freeShippingThreshold !== null && texts["product.freeShipping"] && (
@@ -226,6 +232,7 @@ export function ProductView({
         <PaymentMethodsDialog
           price={finalPrice * qty}
           discount={transferDiscount}
+          transferPrice={transferEnabled ? transferPrice * qty : undefined}
           transferEnabled={transferEnabled}
           storeAddress={storeAddress}
         />

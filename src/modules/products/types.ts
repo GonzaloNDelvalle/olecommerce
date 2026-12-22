@@ -56,6 +56,8 @@ export interface ProductListItemDTO {
   compareAtPrice: number | null;
   discountPercentage: number;
   finalPrice: number;
+  /** Precio por transferencia / efectivo propio (conector); null = rige el % global de la tienda. */
+  transferPrice: number | null;
   isFeatured: boolean;
   category: {
     name: string;
@@ -83,6 +85,8 @@ export interface ProductVariantDTO {
   availableStock: number;
   imageUrl: string | null;
   priceOverride: number | null;
+  /** Precio de transferencia / efectivo propio de la variante (conector); null = rige el % global. */
+  cashPrice: number | null;
   size: {
     id: string;
     name: string;

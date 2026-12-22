@@ -20,6 +20,8 @@ import {
   Boxes,
   Type,
   Ticket,
+  Calculator,
+  ArrowUpRight,
 } from "lucide-react";
 
 const ADMIN_NAV_ITEMS = [
@@ -109,7 +111,7 @@ const ADMIN_NAV_ITEMS = [
   },
 ];
 
-export function AdminSidebar() {
+export function AdminSidebar({ systemUrl }: { systemUrl?: string | null }) {
   const pathname = usePathname();
 
   return (
@@ -155,8 +157,25 @@ export function AdminSidebar() {
         })}
       </nav>
 
-      {/* Pie del Sidebar: Acceso directo a la Tienda Pública */}
-      <div className="border-t border-cream/15 p-4">
+      {/* Pie del Sidebar: accesos al sistema de gestión y a la tienda pública */}
+      <div className="space-y-2 border-t border-cream/15 p-4">
+        {systemUrl && (
+          <a
+            href={systemUrl}
+            className="flex min-h-11 items-center justify-between gap-3 rounded-lg bg-cream px-3.5 py-2.5 text-xs font-semibold text-ink transition-colors hover:bg-paper"
+          >
+            <span className="flex items-center gap-2.5">
+              <Calculator className="h-4 w-4 shrink-0 text-chocolate" aria-hidden="true" />
+              <span>
+                Sistema de gestión
+                <span className="block text-[11px] font-medium text-stone-500">
+                  Stock, ventas y costos
+                </span>
+              </span>
+            </span>
+            <ArrowUpRight className="h-3.5 w-3.5 text-chocolate" aria-hidden="true" />
+          </a>
+        )}
         <Link
           href="/"
           target="_blank"

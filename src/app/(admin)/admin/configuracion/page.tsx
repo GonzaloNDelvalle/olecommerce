@@ -1,14 +1,26 @@
 import { Suspense } from "react";
-import { getAdminStoreSettings } from "@/modules/admin/actions/admin-settings.actions";
+import {
+  getAdminStoreAccess,
+  getAdminStoreSettings,
+} from "@/modules/admin/actions/admin-settings.actions";
 import { StoreSettingsForm } from "@/modules/admin/components/StoreSettingsForm";
+import { StoreAccessCard } from "@/modules/admin/components/StoreAccessCard";
 import {
   AdminPageHeader,
   AdminSkeleton,
 } from "@/modules/admin/components/AdminUi";
 
 async function SettingsContent() {
-  const settings = await getAdminStoreSettings();
-  return <StoreSettingsForm initial={settings} />;
+  const [settings, access] = await Promise.all([
+    getAdminStoreSettings(),
+    getAdminStoreAccess(),
+  ]);
+  return (
+    <div className="space-y-6">
+      <StoreAccessCard initial={access} />
+      <StoreSettingsForm initial={settings} />
+    </div>
+  );
 }
 
 export default function AdminSettingsPage() {

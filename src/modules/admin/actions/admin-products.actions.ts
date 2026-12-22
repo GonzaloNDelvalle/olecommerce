@@ -5,7 +5,9 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth-guards";
 import { CACHE_TAGS, expireTagsNow } from "@/lib/cache-tags";
 import { resolveProductImageUrl } from "@/lib/cloudinary";
-import { ProductStatus } from "@prisma/client";
+import { Prisma, ProductStatus } from "@prisma/client";
+import { ADMIN_CATALOG_PAGE_SIZE } from "@/modules/admin/catalog-filters";
+import { connectorEnabled } from "@/modules/connector/config";
 import {
   createProductFormSchema,
   type CreateProductFormValues,
@@ -108,16 +110,68 @@ function slugifyProductName(name: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+export interface AdminCatalogPageDTO {
+  products: AdminCatalogProductDTO[];
+  /** Cantidad de prendas en cada estado (respetando la búsqueda), para las pestañas. */
+  counts: Record<ProductStatus, number>;
+  /** Total del estado elegido, para la paginación. */
+  total: number;
+  page: number;
+  pageCount: number;
+  pageSize: number;
+}
+
 /**
- * Consulta todas las prendas del catálogo con la suma consolidada de stock
- * físico, reservado y disponible agrupando todas sus variantes.
+ * Consulta una página del catálogo filtrada por estado y búsqueda, con la suma
+ * consolidada de stock físico, reservado y disponible de sus variantes.
+ * El filtro y la paginación se hacen en la base: solo viajan las filas que se
+ * muestran.
  */
-export async function getAdminCatalogProducts(): Promise<
-  AdminCatalogProductDTO[]
-> {
+export async function getAdminCatalogProducts({
+  status,
+  query,
+  page,
+}: {
+  status: ProductStatus;
+  query: string;
+  page: number;
+}): Promise<AdminCatalogPageDTO> {
   await requireAdmin();
 
+  const pageSize = ADMIN_CATALOG_PAGE_SIZE;
+  const searchWhere: Prisma.ProductWhereInput = query
+    ? {
+        OR: [
+          { name: { contains: query, mode: "insensitive" } },
+          { slug: { contains: query, mode: "insensitive" } },
+          { variants: { some: { sku: { contains: query, mode: "insensitive" } } } },
+        ],
+      }
+    : {};
+  const where: Prisma.ProductWhereInput = { ...searchWhere, status };
+
+  const grouped = await db.product.groupBy({
+    by: ["status"],
+    where: searchWhere,
+    _count: { _all: true },
+  });
+  const counts: Record<ProductStatus, number> = {
+    [ProductStatus.ACTIVE]: 0,
+    [ProductStatus.DRAFT]: 0,
+    [ProductStatus.ARCHIVED]: 0,
+  };
+  for (const row of grouped) counts[row.status] = row._count._all;
+
+  const total = counts[status];
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+  // Si la página pedida ya no existe (por ejemplo, tras archivar la última
+  // prenda de la página), se muestra la última que sí tiene datos.
+  const currentPage = Math.min(page, pageCount);
+
   const products = await db.product.findMany({
+    where,
+    skip: (currentPage - 1) * pageSize,
+    take: pageSize,
     include: {
       category: { select: { name: true } },
       collection: { select: { name: true } },
@@ -134,10 +188,12 @@ export async function getAdminCatalogProducts(): Promise<
         orderBy: [{ size: { sortOrder: "asc" } }, { color: { name: "asc" } }],
       },
     },
-    orderBy: { createdAt: "desc" },
+    // El id desempata: sin un orden único, dos prendas con la misma fecha
+    // podrían repetirse o saltearse entre páginas.
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
   });
 
-  return products.map((product) => {
+  const rows = products.map((product) => {
     let totalPhysicalStock = 0;
     let totalReservedStock = 0;
     let totalAvailableStock = 0;
@@ -184,6 +240,8 @@ export async function getAdminCatalogProducts(): Promise<
       createdAt: product.createdAt.toISOString(),
     };
   });
+
+  return { products: rows, counts, total, page: currentPage, pageCount, pageSize };
 }
 
 /**
@@ -498,6 +556,16 @@ export async function updateAdminProduct(
         throw new Error("El producto que intentás editar no existe.");
       }
 
+      // Con el conector activo, los productos que vienen del sistema de gestión no se editan acá:
+      // stock, precio, descuento y variantes los manda el sistema (se pueden cambiar fotos y textos).
+      const managed = connectorEnabled() && Boolean(existingProduct.externalKey);
+      if (managed) {
+        const known = new Set(existingProduct.variants.map((v) => `${v.sizeId}:${v.colorId}`));
+        if (data.variants.some((v) => !known.has(`${v.sizeId}:${v.colorId}`))) {
+          throw new Error("Las variantes de este producto las gestiona el sistema de gestión: agregalas allá.");
+        }
+      }
+
       // 1. Verificar que los SKUs no colisionen con variantes de OTROS productos
       const requestedSkus = data.variants.map((v) =>
         v.sku.trim().toUpperCase()
@@ -520,13 +588,13 @@ export async function updateAdminProduct(
       await tx.product.update({
         where: { id: productId },
         data: {
-          name: data.name,
           description: data.description,
-          basePrice: data.basePrice,
+          name: managed ? existingProduct.name : data.name,
+          basePrice: managed ? existingProduct.basePrice : data.basePrice,
+          discountPercentage: managed ? existingProduct.discountPercentage : data.discountPercentage,
+          categoryId: managed ? existingProduct.categoryId : data.categoryId,
           compareAtPrice: data.compareAtPrice || null,
-          discountPercentage: data.discountPercentage,
           weightInGrams: data.weightInGrams,
-          categoryId: data.categoryId,
           collectionId: data.collectionId || null,
           status: data.status as ProductStatus,
           composition: data.composition || null,
@@ -563,7 +631,7 @@ export async function updateAdminProduct(
         const previous = existingByCombo.get(
           `${variant.sizeId}:${variant.colorId}`
         );
-        if (previous && variant.stock < previous.reservedStock) {
+        if (!managed && previous && variant.stock < previous.reservedStock) {
           throw new Error(
             `El SKU ${previous.sku} tiene ${previous.reservedStock} u. reservadas por órdenes pendientes: el stock no puede ser menor a ${previous.reservedStock}.`
           );
@@ -586,9 +654,10 @@ export async function updateAdminProduct(
           },
           update: {
             sku: variant.sku.trim().toUpperCase(),
-            stock: variant.stock,
+            // Con el conector el stock no se pisa desde el formulario: lo maneja el sistema
+            stock: managed ? (existingByCombo.get(comboKey)?.stock ?? 0) : variant.stock,
             imageUrl: resolvedVariantImage,
-            isActive: true,
+            isActive: managed ? (existingByCombo.get(comboKey)?.isActive ?? true) : true,
           },
           create: {
             productId,
@@ -606,7 +675,7 @@ export async function updateAdminProduct(
       // 5. Desactivar (soft-delete) las variantes previas que fueron quitadas del formulario
       for (const oldVariant of existingProduct.variants) {
         const oldKey = `${oldVariant.sizeId}:${oldVariant.colorId}`;
-        if (!activeComboKeys.has(oldKey) && oldVariant.isActive) {
+        if (!managed && !activeComboKeys.has(oldKey) && oldVariant.isActive) {
           // Se conserva solo lo reservado por órdenes pendientes (si se cancelan,
           // la reserva se libera y el stock queda en 0 para una variante inactiva).
           await tx.productVariant.update({

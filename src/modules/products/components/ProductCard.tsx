@@ -40,7 +40,12 @@ export function ProductCard({ product, priority = false, sizes, transferDiscount
   const { strikethrough, percent } = getPriceDisplay(product);
   const href = productHref(product.slug);
   const hasSecondary = Boolean(product.secondaryImage?.url);
-  const transferPrice = transferDiscount > 0 ? applyDiscount(product.finalPrice, transferDiscount) : null;
+  const transferPrice =
+    product.transferPrice !== null && product.transferPrice !== undefined
+      ? Math.min(product.transferPrice, product.finalPrice)
+      : transferDiscount > 0
+        ? applyDiscount(product.finalPrice, transferDiscount)
+        : null;
   const imageSizes = sizes ?? "(max-width: 1024px) 50vw, 25vw";
 
   return (

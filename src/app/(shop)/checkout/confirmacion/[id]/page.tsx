@@ -333,7 +333,7 @@ async function OrderConfirmationContent({
             {order.discountAmount - order.couponDiscount > 0 && (
               <div className="flex justify-between text-chocolate">
                 <span className="text-sm">
-                  Descuento {isCash ? "Efectivo" : "Transferencia"} ({store.bankTransferDiscountPercentage}% OFF)
+                  Descuento {isCash ? "Efectivo" : "Transferencia"} ({Math.round(((order.discountAmount - order.couponDiscount) / Math.max(1, order.subtotal - order.couponDiscount)) * 100)}% OFF)
                 </span>
                 <span className="font-medium">
                   -{arsFormatter.format(order.discountAmount - order.couponDiscount)}

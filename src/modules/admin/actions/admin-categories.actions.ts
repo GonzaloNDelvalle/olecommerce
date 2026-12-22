@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth-guards";
 import { CACHE_TAGS, expireTagsNow } from "@/lib/cache-tags";
+import { categorySlugCandidates } from "../category-slug";
 
 export interface AdminCategoryDTO {
   id: string;
@@ -114,9 +115,9 @@ export async function createAdminCategory(input: {
   }
 
   const { name, description, parentId } = parsed.data;
-  const slug = slugifyCategoryName(name);
+  const baseSlug = slugifyCategoryName(name);
 
-  if (!slug) {
+  if (!baseSlug) {
     return {
       success: false,
       error: "El nombre ingresado no permite generar un slug válido.",
@@ -124,11 +125,12 @@ export async function createAdminCategory(input: {
   }
 
   try {
+    let parentSlug: string | null = null;
     if (parentId) {
       // Un solo nivel: la categoría padre tiene que ser principal
       const parent = await db.category.findUnique({
         where: { id: parentId },
-        select: { parentId: true },
+        select: { parentId: true, name: true, slug: true },
       });
       if (!parent) {
         return { success: false, error: "La categoría principal elegida no existe." };
@@ -139,17 +141,36 @@ export async function createAdminCategory(input: {
           error: "Solo se permite un nivel de subcategorías: elegí una categoría principal.",
         };
       }
+      const sameName = await db.category.findFirst({
+        where: { parentId, name: { equals: name, mode: "insensitive" } },
+        select: { id: true },
+      });
+      if (sameName) {
+        return {
+          success: false,
+          error: `"${parent.name}" ya tiene una subcategoría llamada "${name}".`,
+        };
+      }
+      parentSlug = parent.slug;
     }
 
-    const existing = await db.category.findUnique({
-      where: { slug },
-      select: { id: true },
-    });
+    // El slug es único en toda la tienda: una subcategoría con nombre repetido toma el de su principal
+    // como prefijo ("Short" dentro de "Denim" → "denim-short").
+    let slug: string | null = null;
+    for (const candidate of categorySlugCandidates(baseSlug, parentSlug)) {
+      const taken = await db.category.findUnique({ where: { slug: candidate }, select: { id: true } });
+      if (!taken) {
+        slug = candidate;
+        break;
+      }
+    }
 
-    if (existing) {
+    if (!slug) {
       return {
         success: false,
-        error: `Ya existe una categoría con el identificador (slug) "${slug}".`,
+        error: parentId
+          ? `Ya existe una categoría con el identificador "${parentSlug}-${baseSlug}". Probá con otro nombre.`
+          : `Ya existe una categoría llamada "${name}". Si querés usarla dentro de otra, creala como subcategoría.`,
       };
     }
 

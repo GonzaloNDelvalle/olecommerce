@@ -9,6 +9,8 @@ import {
 } from "lucide-react";
 import { getAdminDashboardSummary } from "@/modules/admin/actions/admin-orders.actions";
 import { OrderStatusBadge } from "@/modules/admin/components/OrderStatusBadge";
+import { getAdminStoreAccess } from "@/modules/admin/actions/admin-settings.actions";
+import { StoreAccessCard } from "@/modules/admin/components/StoreAccessCard";
 
 const arsFormatter = new Intl.NumberFormat("es-AR", {
   style: "currency",
@@ -190,6 +192,11 @@ async function DashboardContent() {
   );
 }
 
+async function StoreAccessContent() {
+  const access = await getAdminStoreAccess();
+  return <StoreAccessCard initial={access} />;
+}
+
 export default function AdminDashboardPage() {
   return (
     <div>
@@ -202,6 +209,12 @@ export default function AdminDashboardPage() {
           tiempo real.
         </p>
       </header>
+
+      <div className="mb-8">
+        <Suspense fallback={<div className="h-24 animate-pulse rounded-2xl bg-stone-200/70" />}>
+          <StoreAccessContent />
+        </Suspense>
+      </div>
 
       <Suspense
         fallback={

@@ -11,6 +11,8 @@ export interface CartItem {
   colorName: string;
   colorHex: string;
   unitPrice: number;
+  /** Precio unitario por transferencia / efectivo si la variante tiene uno propio (con el descuento del producto). */
+  cashUnitPrice?: number | null;
   quantity: number;
   maxStock: number;
   imageUrl: string | null;
@@ -63,6 +65,7 @@ export const useCartStore = create<CartStore>()(
               quantity: nextQuantity,
               maxStock: incomingItem.maxStock,
               unitPrice: incomingItem.unitPrice,
+              cashUnitPrice: incomingItem.cashUnitPrice ?? null,
               imageUrl: incomingItem.imageUrl ?? currentItem.imageUrl,
             };
 

@@ -1,6 +1,8 @@
 import { Suspense, type ReactNode } from "react";
 import type { Metadata } from "next";
+import { Calculator } from "lucide-react";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
+import { getManagementSystemUrl } from "@/lib/app-url";
 
 export const metadata: Metadata = {
   title: "Panel | OL. Indumenti",
@@ -13,6 +15,8 @@ export const metadata: Metadata = {
 };
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
+  const systemUrl = getManagementSystemUrl();
+
   return (
     <div className="flex min-h-screen flex-col bg-bone text-ink lg:flex-row">
       {/* Menú de Navegación Lateral */}
@@ -21,7 +25,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           <aside className="h-16 w-full bg-espresso lg:h-screen lg:w-64 lg:shrink-0" />
         }
       >
-        <AdminSidebar />
+        <AdminSidebar systemUrl={systemUrl} />
       </Suspense>
 
       {/* Área Principal de Trabajo */}
@@ -35,6 +39,15 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           </div>
 
           <div className="flex items-center gap-3">
+            {systemUrl && (
+              <a
+                href={systemUrl}
+                className="hidden min-h-11 items-center gap-2 rounded-full border border-stone-300 px-4 text-xs font-semibold text-ink transition-colors hover:border-chocolate hover:text-chocolate sm:inline-flex"
+              >
+                <Calculator className="h-3.5 w-3.5" aria-hidden="true" />
+                Sistema de gestión
+              </a>
+            )}
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
               Sesión Admin Activa
